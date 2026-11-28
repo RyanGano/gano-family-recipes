@@ -25,7 +25,7 @@ export const sugarCookies: Recipe = {
         { id: 'orange-extract', label: 'Orange extract', emoji: '🍊' },
       ],
     },
-    { id: 'frosting', label: 'Frosting', options: [], recipesTagged: 'frosting' },
+    { id: 'frosting', label: 'Frosting', options: [], recipesTagged: 'frosting', default: 'white-buttercream-frosting' },
   ],
   equipment: [
     'Stand mixer or hand mixer, and a large mixing bowl',

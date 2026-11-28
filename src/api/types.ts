@@ -67,6 +67,8 @@ export interface Choice {
    * `recipeFrom` set to this choice link to the picked recipe.
    */
   recipesTagged?: string;
+  /** Id of the option picked until the cook picks another. Defaults to the first option. */
+  default?: string;
 }
 
 /** Shows an ingredient or step only when `choice` is set to `option`. */

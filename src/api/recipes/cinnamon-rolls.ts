@@ -1,7 +1,4 @@
-import type { Recipe, When } from '../types';
-
-const CREAM_CHEESE: When = { choice: 'frosting', option: 'cream-cheese' };
-const CHOCOLATE: When = { choice: 'frosting', option: 'chocolate' };
+import type { Recipe } from '../types';
 
 export const cinnamonRolls: Recipe = {
   slug: 'cinnamon-rolls',
@@ -15,14 +12,7 @@ export const cinnamonRolls: Recipe = {
   waitTime: { minutes: 105, label: 'rising' },
   sections: ['Dough', 'Filling', 'Frosting'],
   choices: [
-    {
-      id: 'frosting',
-      label: 'Frosting',
-      options: [
-        { id: 'cream-cheese', label: 'Cream cheese', emoji: '🧁' },
-        { id: 'chocolate', label: 'Chocolate', emoji: '🍫' },
-      ],
-    },
+    { id: 'frosting', label: 'Frosting', options: [], recipesTagged: 'frosting', default: 'cream-cheese-frosting' },
   ],
   equipment: [
     'Microwave-safe measuring cup',
@@ -59,26 +49,7 @@ export const cinnamonRolls: Recipe = {
     { id: 'butter', section: 'Filling', name: 'butter', note: 'softened' },
     { id: 'brown-sugar', section: 'Filling', name: 'brown sugar' },
     { id: 'cinnamon', section: 'Filling', name: 'ground cinnamon' },
-    {
-      id: 'frosting',
-      section: 'Frosting',
-      quantity: 1,
-      unit: 'batch',
-      name: 'cream cheese frosting',
-      recipe: 'cream-cheese-frosting',
-      buy: 'Cream cheese (for the frosting)',
-      when: CREAM_CHEESE,
-    },
-    {
-      id: 'chocolate-frosting',
-      section: 'Frosting',
-      quantity: 1,
-      unit: 'batch',
-      name: 'chocolate frosting',
-      recipe: 'chocolate-frosting',
-      buy: 'Unsweetened cocoa powder (for the frosting)',
-      when: CHOCOLATE,
-    },
+    { id: 'frosting', section: 'Frosting', quantity: 1, unit: 'batch', name: 'frosting', recipeFrom: 'frosting' },
   ],
   steps: [
     {
@@ -87,17 +58,7 @@ export const cinnamonRolls: Recipe = {
       title: 'Set out the butter',
       text: 'Set the butter for the filling out now, so it has time to soften before you spread it.',
       uses: [{ ref: 'butter' }],
-      tip: 'Set out the cream cheese and butter for the frosting now too.',
-      when: CREAM_CHEESE,
-    },
-    {
-      id: 'soften-butter-chocolate',
-      section: 'Filling',
-      title: 'Set out the butter',
-      text: 'Set the butter for the filling out now, so it has time to soften before you spread it.',
-      uses: [{ ref: 'butter' }],
-      tip: 'Set out the butter for the chocolate frosting now too.',
-      when: CHOCOLATE,
+      tip: 'Set out any butter or cream cheese the frosting needs now too.',
     },
     {
       id: 'warm-milk',
@@ -249,21 +210,10 @@ export const cinnamonRolls: Recipe = {
       id: 'make-frosting',
       section: 'Frosting',
       title: 'Make the frosting',
-      text: 'While the rolls bake and cool, make the cream cheese frosting. Its steps come next.',
+      text: 'While the rolls bake and cool, make the frosting. Its steps come next.',
       uses: [{ ref: 'frosting' }],
       makesRecipe: 'frosting',
       whileWaiting: true,
-      when: CREAM_CHEESE,
-    },
-    {
-      id: 'make-chocolate-frosting',
-      section: 'Frosting',
-      title: 'Make the frosting',
-      text: 'While the rolls bake and cool, make the chocolate frosting. Its steps come next.',
-      uses: [{ ref: 'chocolate-frosting' }],
-      makesRecipe: 'chocolate-frosting',
-      whileWaiting: true,
-      when: CHOCOLATE,
     },
     {
       id: 'cool',
@@ -275,17 +225,8 @@ export const cinnamonRolls: Recipe = {
       id: 'frost',
       section: 'Frosting',
       title: 'Frost',
-      text: 'When cool, frost with cream cheese frosting.',
+      text: 'When cool, spread the frosting over the rolls.',
       uses: [{ ref: 'frosting' }],
-      when: CREAM_CHEESE,
-    },
-    {
-      id: 'frost-chocolate',
-      section: 'Frosting',
-      title: 'Frost',
-      text: 'When cool, frost with chocolate frosting.',
-      uses: [{ ref: 'chocolate-frosting' }],
-      when: CHOCOLATE,
     },
   ],
   photos: [
