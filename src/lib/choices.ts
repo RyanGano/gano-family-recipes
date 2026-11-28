@@ -1,7 +1,7 @@
 import type { Recipe } from '../api/types';
 import { useStored } from './storage';
 
-/** Choice id → option id. Missing or unknown entries fall back to the first option. */
+/** Choice id → option id. Missing or unknown entries fall back to the choice's default, else its first option. */
 export type Picks = Record<string, string>;
 
 const parsePicks = (raw: unknown): Picks | undefined =>
@@ -15,7 +15,10 @@ export const usePicks = (slug: string) => useStored<Picks>(`picks.${slug}`, pars
 /** The option in effect for each of the recipe's choices. */
 export function resolvePicks(recipe: Recipe, picks: Picks): Picks {
   return Object.fromEntries(
-    (recipe.choices ?? []).map((c) => [c.id, c.options.some((o) => o.id === picks[c.id]) ? picks[c.id] : c.options[0].id]),
+    (recipe.choices ?? []).map((c) => {
+      const has = (id: string | undefined) => id !== undefined && c.options.some((o) => o.id === id);
+      return [c.id, has(picks[c.id]) ? picks[c.id] : has(c.default) ? c.default! : c.options[0].id];
+    }),
   );
 }
 

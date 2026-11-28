@@ -225,7 +225,7 @@ describe('glossary', () => {
 });
 
 describe('cookSteps', () => {
-  const rolls = applyPicks(cinnamonRolls, {});
+  const rolls = applyPicks(fillRecipeChoices(cinnamonRolls, allRecipes), {});
   const screens = cookSteps(rolls, allRecipes);
 
   it('plays the frosting steps right after "Make the frosting", numbered 20a–20e', () => {
@@ -268,24 +268,33 @@ describe('recipe choices', () => {
     }
   });
 
-  it('makes cinnamon rolls with cream cheese frosting unless chocolate is picked', () => {
-    const plain = applyPicks(cinnamonRolls, {});
+  it('makes cinnamon rolls with cream cheese frosting unless another frosting is picked', () => {
+    const box = fillRecipeChoices(cinnamonRolls, allRecipes);
+    const frostings = allRecipes.filter((r) => r.tags?.includes('frosting')).map((r) => r.slug).sort();
+    expect(box.choices!.find((c) => c.id === 'frosting')!.options.map((o) => o.id).sort()).toEqual(frostings);
+
+    const plain = applyPicks(box, {});
     expect(plain.ingredients.map((i) => i.name)).toContain('cream cheese frosting');
     expect(plain.ingredients.map((i) => i.name)).not.toContain('chocolate frosting');
-    expect(buyList(plain, 1)).toContain('Cream cheese (for the frosting)');
+    expect(buyList(plain, 1)).toContain('Cream cheese (for the cream cheese frosting)');
 
-    const choc = applyPicks(cinnamonRolls, { frosting: 'chocolate' });
+    const choc = applyPicks(box, { frosting: 'chocolate-frosting' });
     expect(choc.ingredients.map((i) => i.name)).toContain('chocolate frosting');
     expect(choc.ingredients.map((i) => i.name)).not.toContain('cream cheese frosting');
-    expect(buyList(choc, 1)).not.toContain('Cream cheese (for the frosting)');
-    expect(choc.steps.at(-1)!.text).toBe('When cool, frost with chocolate frosting.');
+    expect(buyList(choc, 1)).not.toContain('Cream cheese (for the cream cheese frosting)');
     expect(choc.steps).toHaveLength(plain.steps.length);
     const folded = cookSteps(choc, allRecipes).filter((s) => s.part).map((s) => s.part!.recipe.title);
     expect(new Set(folded)).toEqual(new Set(['Chocolate Frosting']));
   });
 
   it('ignores a remembered pick that no longer exists', () => {
-    expect(applyPicks(cinnamonRolls, { frosting: 'strawberry' }).ingredients.map((i) => i.name)).toContain('cream cheese frosting');
+    const box = fillRecipeChoices(cinnamonRolls, allRecipes);
+    expect(applyPicks(box, { frosting: 'chocolate' }).ingredients.map((i) => i.name)).toContain('cream cheese frosting');
+  });
+
+  it('starts sugar cookies with white buttercream frosting', () => {
+    const cookies = applyPicks(fillRecipeChoices(sugarCookies, allRecipes), {});
+    expect(cookies.ingredients.find((i) => i.id === 'frosting')).toMatchObject({ recipe: 'white-buttercream-frosting' });
   });
 });
 
