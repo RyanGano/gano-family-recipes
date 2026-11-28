@@ -67,4 +67,10 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'The thin, colored outer skin of a lemon or orange. Rub the fruit over the small holes of a grater, turning it as you go, and stop at the white layer underneath. The white part is bitter.',
   },
+  {
+    term: 'Sift',
+    forms: ['sift', 'sifted', 'sifting'],
+    definition:
+      'Shake powdered sugar or flour through a fine-mesh strainer (or a sifter) over a bowl, tapping the side. It breaks up lumps so they do not end up in what you are making.',
+  },
 ];
