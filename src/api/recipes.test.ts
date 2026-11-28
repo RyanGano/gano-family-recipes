@@ -15,7 +15,10 @@ import {
 } from '../lib/format';
 import { matchCommand } from '../lib/voice';
 import { cookSteps } from '../lib/cookSteps';
-import { applyPicks } from '../lib/choices';
+import { applyPicks, fillRecipeChoices } from '../lib/choices';
+import { sugarCookies } from './recipes/sugar-cookies';
+import { findSubstitution, substituteFor } from '../lib/substitutions';
+import { substitutions } from './substitutions';
 import { cinnamonRolls } from './recipes/cinnamon-rolls';
 import { forSpeech } from '../lib/speech';
 import { breakfastPuffs } from './recipes/breakfast-puffs';
@@ -69,7 +72,7 @@ describe.each(allRecipes.map((r) => [r.slug, r] as const))('recipe %s', (_slug, 
   it('folds in only linked ingredients', () => {
     for (const s of recipe.steps.filter((x) => x.makesRecipe)) {
       const ing = recipe.ingredients.find((i) => i.id === s.makesRecipe);
-      expect(ing?.recipe, `${s.id} makesRecipe → ${s.makesRecipe}`).toBeTruthy();
+      expect(ing?.recipe ?? ing?.recipeFrom, `${s.id} makesRecipe → ${s.makesRecipe}`).toBeTruthy();
     }
   });
 
@@ -259,6 +262,9 @@ describe('recipe choices', () => {
         expect(choice, `${r.slug}/${x.id} → ${x.when.choice}`).toBeTruthy();
         expect(choice!.options.map((o) => o.id)).toContain(x.when.option);
       }
+      for (const i of r.ingredients.filter((x) => x.recipeFrom)) {
+        expect(r.choices?.find((c) => c.id === i.recipeFrom)?.recipesTagged, `${r.slug}/${i.id} → ${i.recipeFrom}`).toBeTruthy();
+      }
     }
   });
 
@@ -280,5 +286,78 @@ describe('recipe choices', () => {
 
   it('ignores a remembered pick that no longer exists', () => {
     expect(applyPicks(cinnamonRolls, { frosting: 'strawberry' }).ingredients.map((i) => i.name)).toContain('cream cheese frosting');
+  });
+});
+
+describe('frosting picked from the box', () => {
+  const cookies = fillRecipeChoices(sugarCookies, allRecipes);
+
+  it('offers every frosting recipe in the box', () => {
+    const frostings = allRecipes.filter((r) => r.tags?.includes('frosting')).map((r) => r.slug);
+    expect(frostings.length).toBeGreaterThan(1);
+    expect(cookies.choices!.find((c) => c.id === 'frosting')!.options.map((o) => o.id).sort()).toEqual(frostings.sort());
+  });
+
+  it('links the frosting to the picked recipe and folds in its steps', () => {
+    const made = applyPicks(cookies, { frosting: 'chocolate-frosting' });
+    const frosting = made.ingredients.filter((i) => i.id === 'frosting');
+    expect(frosting).toMatchObject([{ name: 'chocolate frosting', recipe: 'chocolate-frosting', quantity: 2 }]);
+    expect(buyList(made, 1)).toContain('Unsweetened cocoa powder (for the chocolate frosting)');
+    const folded = cookSteps(made, allRecipes).filter((s) => s.part);
+    expect(new Set(folded.map((s) => s.part!.recipe.title))).toEqual(new Set(['Chocolate Frosting']));
+    expect(folded[0].factor).toBe(2);
+  });
+
+  it('shows only the picked flavoring on the step that adds it', () => {
+    const step = (picks: Record<string, string>) => applyPicks(cookies, picks).steps.find((s) => s.id === 'eggs')!;
+    expect(step({}).uses!.map((u) => u.ref)).toEqual(['eggs', 'lemon']);
+    expect(step({ flavoring: 'orange-extract' }).uses!.map((u) => u.ref)).toEqual(['eggs', 'orange-extract']);
+  });
+});
+
+describe('substitutions', () => {
+  const buttermilk = sugarCookies.ingredients.find((i) => i.id === 'buttermilk')!;
+  const text = (view: ReturnType<typeof substituteFor>) =>
+    view!.options.map((o) => o.lines.map((l) => [l.amount, l.name].filter(Boolean).join(' ')));
+
+  it('measures the buttermilk swap for the amount in the recipe', () => {
+    const one = substituteFor(buttermilk, { scale: 1 })!;
+    expect(one.heading).toBe('Instead of 1 cup buttermilk');
+    expect(text(one)).toEqual([['1 tablespoon lemon juice or vinegar', 'enough milk to make 1 cup'], ['1 cup plain yogurt']]);
+    expect(one.options[0].note).toBe('Stir, then let it stand 5 minutes before using.');
+  });
+
+  it('converts spoons and cups as it scales', () => {
+    expect(text(substituteFor(buttermilk, { scale: 2 }))[0]).toEqual(['2 tablespoons lemon juice or vinegar', 'enough milk to make 2 cups']);
+    expect(text(substituteFor(buttermilk, { scale: 0.5 }))[0]).toEqual(['1½ teaspoons lemon juice or vinegar', 'enough milk to make ½ cup']);
+    const bakingPowder = { id: 'bp', section: 'x', quantity: 2, unit: 'tablespoon', name: 'baking powder' };
+    expect(text(substituteFor(bakingPowder, { scale: 1 }))).toEqual([['1 tablespoon cream of tartar', '1½ teaspoons baking soda']]);
+  });
+
+  it('counts eggs', () => {
+    const eggs = sugarCookies.ingredients.find((i) => i.id === 'eggs')!;
+    expect(text(substituteFor(eggs, { scale: 1 }))).toEqual([['4 egg whites'], ['4 egg yolks'], ['½ cup frozen egg product, thawed']]);
+  });
+
+  it('measures only the part a step uses', () => {
+    const sugar = sugarCookies.ingredients.find((i) => i.id === 'sugar')!;
+    expect(substituteFor(sugar, { scale: 1, fraction: 1 / 3 })!.heading).toBe('Instead of ½ cup sugar');
+  });
+
+  it('shows the chart as written when the amount cannot be measured', () => {
+    const milk = { id: 'm', section: 'x', name: 'milk' };
+    expect(substituteFor(milk, { scale: 1 })!.heading).toBe('For every 1 cup whole milk');
+  });
+
+  it('matches whole names only, and can be turned off', () => {
+    expect(findSubstitution({ id: 'a', section: 'x', name: 'buttermilk' })?.name).toBe('Buttermilk');
+    expect(findSubstitution({ id: 'a', section: 'x', name: 'powdered sugar' })).toBeUndefined();
+    expect(findSubstitution({ id: 'a', section: 'x', name: 'all-purpose flour' })).toBeUndefined();
+    expect(findSubstitution({ id: 'a', section: 'x', name: 'milk', substitute: false })).toBeUndefined();
+  });
+
+  it('gives each name to one entry only', () => {
+    const forms = substitutions.flatMap((s) => s.forms);
+    expect(new Set(forms).size).toBe(forms.length);
   });
 });

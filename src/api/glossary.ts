@@ -56,6 +56,18 @@ export const glossary: GlossaryTerm[] = [
       'Work cold butter into flour with a pastry blender or two forks, pressing and cutting until the butter is in small crumbs coated with flour. Do not let it melt or turn smooth.',
   },
   {
+    term: 'Cream',
+    forms: ['cream the butter', 'creamed', 'creaming'],
+    definition:
+      'Beat soft butter (or shortening) and sugar together with a mixer on medium speed until the mixture turns lighter in color and looks fluffy, about 2 to 3 minutes. It beats in air that helps cookies and cakes rise.',
+  },
+  {
+    term: 'Zest',
+    forms: ['zest', 'grated rind', 'grate the rind'],
+    definition:
+      'The thin, colored outer skin of a lemon or orange. Rub the fruit over the small holes of a grater, turning it as you go, and stop at the white layer underneath. The white part is bitter.',
+  },
+  {
     term: 'Sift',
     forms: ['sift', 'sifted', 'sifting'],
     definition:

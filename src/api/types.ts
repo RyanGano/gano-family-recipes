@@ -59,7 +59,14 @@ export interface Choice {
   id: string;
   /** Shown above the options, e.g. "Frosting". */
   label: string;
+  /** Leave empty with `recipesTagged`; the box fills it in. */
   options: { id: string; label: string; emoji?: string }[];
+  /**
+   * Offer every recipe in the box with this tag as an option, e.g. "frosting".
+   * New recipes with the tag show up without editing this one. Ingredients with
+   * `recipeFrom` set to this choice link to the picked recipe.
+   */
+  recipesTagged?: string;
 }
 
 /** Shows an ingredient or step only when `choice` is set to `option`. */
@@ -118,6 +125,18 @@ export interface Ingredient {
    * and opening it sets the linked recipe's scaler to the scaled number of batches.
    */
   recipe?: string;
+  /**
+   * Id of a choice with `recipesTagged`: this ingredient becomes the recipe the cook
+   * picks, e.g. "2 batches of chocolate frosting". Use in place of `recipe`; the
+   * ingredient's name and buy line come from the picked recipe.
+   */
+  recipeFrom?: string;
+  /**
+   * Which entry of `src/api/substitutions.ts` to offer for this ingredient, by its
+   * `name`. Usually left out: an ingredient whose name matches an entry's `forms`
+   * gets it automatically. `false` turns substitutes off for this ingredient.
+   */
+  substitute?: string | false;
   /** Only for one option of a recipe choice. */
   when?: When;
 }

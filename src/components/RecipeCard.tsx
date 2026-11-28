@@ -8,6 +8,7 @@ import { useCookSteps, useRecipe } from '../lib/useRecipes';
 import { Amount } from './Amount';
 import { BuyLink } from './BuyList';
 import { RecipeLink } from './RecipeLink';
+import { SubstituteButton } from './SubstituteButton';
 import { Stamps } from './Stamps';
 import { ScalePicker } from './ScalePicker';
 import { WakeToggle } from './WakeToggle';
@@ -135,6 +136,7 @@ function RecipeCardView({ recipe: base }: { recipe: Recipe }) {
                           </span>
                         </button>
                         <RecipeLink ingredient={ing} scale={scale} />
+                        <SubstituteButton ingredient={ing} use={{ scale }} />
                       </li>
                     );
                   })}
