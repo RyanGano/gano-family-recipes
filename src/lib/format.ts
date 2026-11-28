@@ -47,6 +47,9 @@ const UNIT_PLURALS: Record<string, string> = {
   pint: 'pints',
   slice: 'slices',
   batch: 'batches',
+  cube: 'cubes',
+  cake: 'cakes',
+  'small onion': 'small onions',
 };
 
 function isPlural(value: number): boolean {

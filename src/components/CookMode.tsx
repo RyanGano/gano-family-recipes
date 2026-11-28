@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import type { Recipe } from '../api/types';
 import type { CookStep } from '../lib/cookSteps';
-import { formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse } from '../lib/format';
+import { findIngredient, formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse } from '../lib/format';
 import { toggle, useChecked, useLastStep, useScale, useTextSize } from '../lib/prefs';
 import { go, href } from '../lib/route';
 import { playBlip } from '../lib/sound';
@@ -13,6 +13,7 @@ import { speak, speechSupported, stopSpeaking, useVoiceCommands, type VoiceComma
 import { isVoiceProblem, VoiceHelp } from './VoiceHelp';
 import { Amount } from './Amount';
 import { GlossaryText } from './GlossaryText';
+import { SubstituteButton } from './SubstituteButton';
 import { ScalePicker } from './ScalePicker';
 import { ChoicePicker } from './ChoicePicker';
 import { applyPicks, usePicks, type Picks } from '../lib/choices';
@@ -429,6 +430,7 @@ function GatherScreen({
                         <Amount line={scaleIngredient(ing, { scale })} />
                       </span>
                     </button>
+                    <SubstituteButton ingredient={ing} use={{ scale }} />
                     {folded?.part && (
                       <ul className="cook-ingredients cook-ingredients--made-from" aria-label={`For the ${ing.name}`}>
                         {folded.part.recipe.ingredients.map((x) => {
@@ -442,6 +444,7 @@ function GatherScreen({
                                   <Amount line={scaleIngredient(x, { scale: scale * folded.factor })} />
                                 </span>
                               </button>
+                              <SubstituteButton ingredient={x} use={{ scale: scale * folded.factor }} />
                             </li>
                           );
                         })}
@@ -525,6 +528,7 @@ function StepScreen({
                     <Amount line={scaleUse(recipe, u, scale)} />
                   </span>
                 </button>
+                <SubstituteButton ingredient={findIngredient(recipe, u.ref)} use={{ scale, fraction: u.fraction, quantity: u.quantity, maxQuantity: u.maxQuantity }} />
               </li>
             );
           })}
