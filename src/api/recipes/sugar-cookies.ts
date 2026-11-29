@@ -10,7 +10,7 @@ export const sugarCookies: Recipe = {
   from: 'Anita Gano',
   category: 'Cookies',
   tags: ['cookies', 'cut-out cookies', 'rolled', 'buttermilk', 'lemon', 'frosted', 'baked'],
-  yield: { amount: 72, unit: 'cookies' },
+  yield: { amount: 60, unit: 'cookies' },
   prepMinutes: 60,
   cookMinutes: 40,
   waitTime: { minutes: 9 * 60, label: 'chilling' },
