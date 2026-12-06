@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Recipe } from '../api/types';
+import { applyPicks, usePicks } from '../lib/choices';
 import { buyList } from '../lib/format';
 import { useScale } from '../lib/prefs';
 
@@ -10,8 +11,10 @@ import { useScale } from '../lib/prefs';
 export function BuyLink({ recipe, className = '' }: { recipe: Recipe; className?: string }) {
   const [open, setOpen] = useState(false);
   const [scale] = useScale(recipe.slug);
+  const [picks] = usePicks(recipe.slug);
   const [copied, setCopied] = useState(false);
-  const items = buyList(recipe, scale);
+  // Only what the cook picked: the high-altitude yeast, not both amounts.
+  const items = buyList(applyPicks(recipe, picks), scale);
   if (!items.length) return null;
 
   const copy = async () => {

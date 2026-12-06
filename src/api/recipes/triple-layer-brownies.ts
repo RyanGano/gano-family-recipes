@@ -1,8 +1,9 @@
+import { withHighAltitude } from '../altitude';
 import type { Recipe, When } from '../types';
 
 const WITH_WALNUTS: When = { choice: 'walnuts', option: 'with' };
 
-export const tripleLayerBrownies: Recipe = {
+export const tripleLayerBrownies: Recipe = withHighAltitude({
   slug: 'triple-layer-brownies',
   title: 'Triple Layer Brownies',
   from: 'Lisa Gano',
@@ -306,4 +307,24 @@ export const tripleLayerBrownies: Recipe = {
     'Cover and keep in the fridge for up to 5 days, because the frosting has cream cheese.',
     'A ½ batch fits an 8 × 8 inch dish. A double batch needs two 13 × 9 inch dishes.',
   ],
-};
+}, {
+  ingredients: {
+    'crust-baking-powder': { quantity: 1 / 8 },
+    'choc-baking-powder': { quantity: 3 / 8 },
+    'brown-sugar': { quantity: 7 / 8 },
+  },
+  steps: {
+    'bake-chocolate': {
+      text: 'Bake at 325°F for 22 to 28 minutes, or until a toothpick poked in the middle comes out with moist crumbs. Do not overbake.',
+      timers: [
+        {
+          label: 'Bake brownies',
+          seconds: 22 * 60,
+          maxSeconds: 28 * 60,
+          doneWhen: 'a toothpick in the middle comes out with moist crumbs',
+        },
+      ],
+      tip: 'Brownies bake a little faster up high, so check at 22 minutes. A perfectly clean toothpick means it went a bit too long. These high-altitude changes are a starting point. If your first batch rises too much or comes out dry, adjust from there.',
+    },
+  },
+});

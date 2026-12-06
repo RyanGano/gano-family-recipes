@@ -1,6 +1,7 @@
+import { withHighAltitude } from '../altitude';
 import type { Recipe } from '../types';
 
-export const homemadeBread: Recipe = {
+export const homemadeBread: Recipe = withHighAltitude({
   slug: 'homemade-bread',
   title: 'Homemade Bread',
   from: 'Diana Van Liew',
@@ -178,4 +179,24 @@ export const homemadeBread: Recipe = {
   photos: [
     { src: 'photos/homemade-bread-loaf.jpg', caption: 'A finished loaf cooling on the rack' },
   ],
-};
+}, {
+  ingredients: {
+    yeast: { quantity: 0.75, note: 'about 1¾ teaspoons' },
+  },
+  steps: {
+    'rise-1': {
+      timers: [
+        {
+          label: 'First rise',
+          seconds: 30 * 60,
+          maxSeconds: 45 * 60,
+          doneWhen: 'nearly doubled, and a finger pressed an inch in leaves a dent',
+        },
+      ],
+      tip: "The hot pad keeps the plastic bowl from melting on the oven rack. Dough rises faster up high, so start checking at 30 minutes; it is ready when a finger pressed in an inch leaves a dent that doesn't spring back. These high-altitude changes are a starting point. If your first batch rises too much or comes out dry, adjust from there.",
+    },
+    'rise-2': {
+      timers: [{ label: 'Second rise', seconds: 20 * 60, maxSeconds: 30 * 60, doneWhen: 'light and about 1 inch above the pan' }],
+    },
+  },
+});

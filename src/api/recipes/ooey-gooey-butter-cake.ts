@@ -1,6 +1,7 @@
+import { withHighAltitude } from '../altitude';
 import type { Recipe } from '../types';
 
-export const ooeyGooeyButterCake: Recipe = {
+export const ooeyGooeyButterCake: Recipe = withHighAltitude({
   slug: 'ooey-gooey-butter-cake',
   title: 'Ooey Gooey Butter Cake',
   category: 'Desserts',
@@ -167,4 +168,31 @@ export const ooeyGooeyButterCake: Recipe = {
     'Cover and keep in the fridge for up to 5 days, because the topping has cream cheese and eggs.',
     'A ½ batch fits an 8 × 8 inch dish. A double batch needs two 9 × 13 inch dishes.',
   ],
-};
+}, {
+  add: [
+    {
+      id: 'altitude-flour',
+      section: 'Cake Layer',
+      quantity: 2,
+      unit: 'tablespoon',
+      name: 'all-purpose flour',
+      note: 'stirred into the cake mix',
+      addTo: 'mix-cake',
+    },
+  ],
+  steps: {
+    'mix-cake': { text: 'In a large bowl, stir the flour into the cake mix, then mix in the 2 eggs.' },
+    bake: {
+      text: 'Bake until the sides of the cake have pulled away from the dish and are browned, 22 to 32 minutes.',
+      timers: [
+        {
+          label: 'Bake butter cake',
+          seconds: 22 * 60,
+          maxSeconds: 32 * 60,
+          doneWhen: 'sides pulled away from the dish and browned; middle still a little jiggly',
+        },
+      ],
+      tip: 'The middle should still jiggle a little when you nudge the dish. It sets as it cools. Cakes bake a little faster up high, so check at 22 minutes. These high-altitude changes are a starting point. If your first batch rises too much or comes out dry, adjust from there.',
+    },
+  },
+});

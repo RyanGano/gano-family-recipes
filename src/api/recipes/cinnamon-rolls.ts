@@ -1,6 +1,7 @@
+import { withHighAltitude } from '../altitude';
 import type { Recipe } from '../types';
 
-export const cinnamonRolls: Recipe = {
+export const cinnamonRolls: Recipe = withHighAltitude({
   slug: 'cinnamon-rolls',
   title: 'Cinnamon Rolls',
   from: 'Lisa Gano',
@@ -233,4 +234,17 @@ export const cinnamonRolls: Recipe = {
     { src: 'photos/cinnamon-rolls-frosted.jpg', caption: 'Frosted and ready to eat' },
     { src: 'photos/cinnamon-rolls-rising.jpg', caption: 'Shaped and risen, ready for the oven' },
   ],
-};
+}, {
+  ingredients: {
+    yeast: { quantity: 1.5, note: 'about 3⅜ teaspoons' },
+  },
+  steps: {
+    'rise-1': {
+      timers: [{ label: 'First rise', seconds: 30 * 60, maxSeconds: 45 * 60, doneWhen: 'doubled, and a finger pressed an inch in leaves a dent' }],
+      tip: "The hot pad keeps the plastic bowl from melting on the oven rack. Dough rises faster up high, so start checking at 30 minutes; it is ready when a finger pressed in an inch leaves a dent that doesn't spring back. These high-altitude changes are a starting point. If your first batch rises too much or comes out dry, adjust from there.",
+    },
+    'rise-2': {
+      timers: [{ label: 'Second rise', seconds: 20 * 60, maxSeconds: 30 * 60, doneWhen: 'light and fluffy' }],
+    },
+  },
+});

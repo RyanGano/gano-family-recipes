@@ -183,15 +183,19 @@ describe('recipe box card extras', () => {
   });
 
   it('lists what to buy once each, scaled', () => {
-    expect(buyList(orangeTwists, 1)).toEqual([
+    expect(buyList(applyPicks(orangeTwists, {}), 1)).toEqual([
       '1 package yeast',
       '½ cup orange juice',
       'Fresh oranges (for the grated rind)',
       'Almond flavoring',
       'Orange flavoring',
     ]);
-    expect(buyList(orangeTwists, 2)[1]).toBe('1 cup orange juice');
-    expect(buyList(breakfastPuffs, 1)).toEqual([]);
+    expect(buyList(applyPicks(orangeTwists, {}), 2)[1]).toBe('1 cup orange juice');
+    expect(buyList(applyPicks(breakfastPuffs, {}), 1)).toEqual([]);
+  });
+
+  it('lists the high-altitude amount to buy when high altitude is picked', () => {
+    expect(buyList(applyPicks(orangeTwists, { altitude: 'high' }), 1)[0]).toBe('¾ package yeast');
   });
 });
 
@@ -390,5 +394,26 @@ describe('yield ranges', () => {
     expect(yieldLine({ amount: 4, maxAmount: 6, unit: 'servings' }, 1)).toBe('4–6 servings');
     expect(yieldLine({ amount: 4, maxAmount: 6, unit: 'servings' }, 2)).toBe('8–12 servings');
     expect(yieldLine({ amount: 2, unit: 'cup' }, 0.5)).toBe('1 cup');
+  });
+});
+
+describe('high altitude', () => {
+  const pick = (altitude: string) => applyPicks(breakfastPuffs, { altitude });
+
+  it('swaps in the high-altitude amounts, checklist items and bake step', () => {
+    const high = pick('high');
+    const combine = high.steps.find((s) => s.id === 'combine')!;
+    expect(combine.checklist!.map((c) => c.use?.ref)).toEqual([
+      'flour', 'milk-high', 'baking-powder-high', 'milk-high', 'salt', 'milk-high', 'nutmeg',
+    ]);
+    expect(high.ingredients.find((i) => i.id === 'baking-powder-high')!.quantity).toBe(2.5);
+    const bakes = high.steps.filter((s) => s.title === 'Bake');
+    expect(bakes.map((s) => [s.id, s.temperature?.degrees, s.timers?.[0].seconds])).toEqual([['bake-high', 365, 17 * 60]]);
+  });
+
+  it('keeps the original recipe at normal altitude', () => {
+    const normal = pick('normal');
+    expect(normal.ingredients.map((i) => i.id)).not.toContain('baking-powder-high');
+    expect(normal.steps.find((s) => s.id.startsWith('bake'))!.temperature!.degrees).toBe(350);
   });
 });

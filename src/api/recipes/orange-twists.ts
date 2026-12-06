@@ -1,6 +1,7 @@
+import { withHighAltitude } from '../altitude';
 import type { Recipe } from '../types';
 
-export const orangeTwists: Recipe = {
+export const orangeTwists: Recipe = withHighAltitude({
   slug: 'orange-twists',
   title: 'Orange Twists',
   from: 'Anita Gano',
@@ -201,4 +202,22 @@ export const orangeTwists: Recipe = {
       text: 'Spread or drizzle the thin frosting over the cooled twists.',
     },
   ],
-};
+}, {
+  ingredients: {
+    yeast: { quantity: 0.75, note: 'about 1¾ teaspoons' },
+  },
+  steps: {
+    'rise-1': {
+      text: 'Place the dough in a greased plastic bowl. Seal the lid and burp it. Set the bowl on a hot pad or towel in the warm (turned-off) oven, and let the dough rise 40 to 50 minutes.',
+      timers: [{ label: 'First rise', seconds: 40 * 60, maxSeconds: 50 * 60, doneWhen: 'about doubled' }],
+      tip: 'The hot pad keeps the plastic bowl from melting on the oven rack. Dough rises faster up high, so it needs less time. These high-altitude changes are a starting point. If your first batch rises too much or comes out dry, adjust from there.',
+    },
+    'rise-2': {
+      text: 'Punch the dough down. Seal the lid and burp it again, and put the bowl back on the hot pad in the oven to rise 20 to 25 minutes.',
+      timers: [{ label: 'Second rise', seconds: 20 * 60, maxSeconds: 25 * 60, doneWhen: 'about doubled' }],
+    },
+    'rise-3': {
+      timers: [{ label: 'Last rise', seconds: 30 * 60, maxSeconds: 45 * 60, doneWhen: 'doubled in size' }],
+    },
+  },
+});

@@ -1,10 +1,11 @@
+import { withHighAltitude } from '../altitude';
 import type { Recipe, When } from '../types';
 
 const LEMON_RIND: When = { choice: 'flavoring', option: 'lemon-rind' };
 const LEMON_EXTRACT: When = { choice: 'flavoring', option: 'lemon-extract' };
 const ORANGE_EXTRACT: When = { choice: 'flavoring', option: 'orange-extract' };
 
-export const sugarCookies: Recipe = {
+export const sugarCookies: Recipe = withHighAltitude({
   slug: 'sugar-cookies',
   title: 'Sugar Cookies',
   from: 'Anita Gano',
@@ -230,4 +231,23 @@ export const sugarCookies: Recipe = {
     'Wrapped dough keeps in the refrigerator for up to 3 days.',
   ],
   photos: [{ src: 'photos/sugar-cookies-frosted.jpg', caption: 'Frosted with buttercream and cooling on the rack' }],
-};
+}, {
+  ingredients: {
+    'baking-soda': { quantity: 0.75 },
+    sugar: { quantity: 1.375 },
+  },
+  steps: {
+    bake: {
+      text: 'Bake at 375°F for 6 to 8 minutes.',
+      timers: [
+        {
+          label: 'Bake cookies',
+          seconds: 6 * 60,
+          maxSeconds: 8 * 60,
+          doneWhen: 'the edges are just barely golden and the tops are still pale',
+        },
+      ],
+      tip: 'Cookies bake a little faster up high, so check at 6 minutes. Bake one sheet at a time on the middle rack. These high-altitude changes are a starting point. If your first batch rises too much or comes out dry, adjust from there.',
+    },
+  },
+});
