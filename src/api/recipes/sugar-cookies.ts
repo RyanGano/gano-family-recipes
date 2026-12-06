@@ -229,4 +229,5 @@ export const sugarCookies: Recipe = {
     'Cookies frosted with cream cheese frosting go in the refrigerator.',
     'Wrapped dough keeps in the refrigerator for up to 3 days.',
   ],
+  photos: [{ src: 'photos/sugar-cookies-frosted.jpg', caption: 'Frosted with buttercream and cooling on the rack' }],
 };
