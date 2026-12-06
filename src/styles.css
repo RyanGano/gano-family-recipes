@@ -1413,6 +1413,36 @@ button {
   text-decoration: underline;
 }
 
+/* Recipes served alongside this one (Recipe.goesWith). */
+.goes-with {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.goes-with li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+.goes-with__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--tomato-dark);
+  text-decoration: underline;
+}
+
+.goes-with__note {
+  font-size: 0.95rem;
+}
+
 /* Steps of a linked recipe folded into cook mode (Step.makesRecipe). */
 .progress__seg--part {
   flex: 0.5;

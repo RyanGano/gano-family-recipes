@@ -36,7 +36,10 @@ export function screenSpeech(recipe: Recipe, screens: CookStep[], index: number,
     const ahead = nightBeforeNotice(recipe);
     return forSpeech(`${recipe.title}. ${ahead ? `${ahead} ` : ''}First, gather your ingredients: ${all}. Say next when you're ready.`);
   }
-  if (index > total) return forSpeech(`All done. Enjoy your ${recipe.title}!`);
+  if (index > total) {
+    const pairings = (recipe.goesWith ?? []).map((g) => g.note).join(' ');
+    return forSpeech(`All done. Enjoy your ${recipe.title}!${pairings ? ` ${pairings}` : ''}`);
+  }
   const { step, owner, factor, num, part } = screens[index - 1];
   const amount = scale * factor;
   const parts = [`Step ${num} of ${recipe.steps.length}.`];

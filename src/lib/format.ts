@@ -60,6 +60,22 @@ export function formatUnit(unit: string, value: number): string {
   return isPlural(value) ? (UNIT_PLURALS[unit] ?? unit) : unit;
 }
 
+/** What a recipe makes at a scale, as amount and unit: { amount: "8–12", unit: "servings" }. */
+export function formatYield(recipeYield: Recipe['yield'], scale: number): { amount: string; unit: string } {
+  const low = recipeYield.amount * scale;
+  const high = recipeYield.maxAmount === undefined ? undefined : recipeYield.maxAmount * scale;
+  return {
+    amount: high === undefined ? formatAmount(low) : `${formatAmount(low)}–${formatAmount(high)}`,
+    unit: formatUnit(recipeYield.unit, high ?? low),
+  };
+}
+
+/** "4–6 servings", "24 puffs". */
+export function yieldLine(recipeYield: Recipe['yield'], scale: number): string {
+  const { amount, unit } = formatYield(recipeYield, scale);
+  return `${amount} ${unit}`;
+}
+
 export interface ScaledLine {
   /** "1½ cups" — empty when the ingredient has no quantity. */
   amount: string;
