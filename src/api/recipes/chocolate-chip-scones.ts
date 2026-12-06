@@ -1,6 +1,7 @@
+import { withHighAltitude } from '../altitude';
 import type { Recipe } from '../types';
 
-export const chocolateChipScones: Recipe = {
+export const chocolateChipScones: Recipe = withHighAltitude({
   slug: 'chocolate-chip-scones',
   title: 'Chocolate Chip Scones',
   from: 'Lisa Gano',
@@ -146,4 +147,19 @@ export const chocolateChipScones: Recipe = {
     { src: 'photos/chocolate-chip-scones-wedge.jpg', caption: 'Cut into wedges and cooling on the rack' },
     { src: 'photos/chocolate-chip-scones-squares.jpg', caption: 'Cut into squares and ready to eat' },
   ],
-};
+}, {
+  ingredients: {
+    'baking-powder': { quantity: 1.5 },
+    'baking-soda': { quantity: 0.75 },
+    sugar: { quantity: 7 / 8 },
+  },
+  steps: {
+    preheat: { text: 'Heat the oven to 365°F.', temperature: { degrees: 365, unit: 'F' } },
+    bake: {
+      text: 'Bake 11 to 14 minutes, until golden brown on the bottom.',
+      temperature: { degrees: 365, unit: 'F' },
+      timers: [{ label: 'Bake scones', seconds: 11 * 60, maxSeconds: 14 * 60, doneWhen: 'golden brown on the bottom' }],
+      tip: 'To check the bottom, lift the edge of one scone with a spatula. The tops stay fairly pale. These high-altitude changes are a starting point. If your first batch rises too much or comes out dry, adjust from there.',
+    },
+  },
+});

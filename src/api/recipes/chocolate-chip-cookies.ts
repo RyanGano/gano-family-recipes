@@ -1,10 +1,10 @@
-import { altitudeChoice, HIGH_ALTITUDE, SEA_LEVEL } from '../altitude';
+import { withHighAltitude } from '../altitude';
 import type { Recipe, When } from '../types';
 
 const NO_NUTS: When = { choice: 'nuts', option: 'no-nuts' };
 const WITH_NUTS: When = { choice: 'nuts', option: 'with-nuts' };
 
-export const chocolateChipCookies: Recipe = {
+export const chocolateChipCookies: Recipe = withHighAltitude({
   slug: 'chocolate-chip-cookies',
   title: 'Chocolate Chip Cookies',
   category: 'Cookies',
@@ -22,7 +22,6 @@ export const chocolateChipCookies: Recipe = {
         { id: 'with-nuts', label: 'With nuts', emoji: '🥜' },
       ],
     },
-    altitudeChoice,
   ],
   equipment: [
     'Stand mixer or hand mixer, and a large mixing bowl',
@@ -35,8 +34,7 @@ export const chocolateChipCookies: Recipe = {
     'Cooling racks',
   ],
   ingredients: [
-    { id: 'flour', section: 'Dough', quantity: 2.25, unit: 'cup', name: 'all-purpose flour', when: SEA_LEVEL },
-    { id: 'flour-high', section: 'Dough', quantity: 2.5, unit: 'cup', name: 'all-purpose flour', when: HIGH_ALTITUDE },
+    { id: 'flour', section: 'Dough', quantity: 2.25, unit: 'cup', name: 'all-purpose flour' },
     {
       id: 'extra-flour',
       section: 'Dough',
@@ -49,20 +47,9 @@ export const chocolateChipCookies: Recipe = {
     },
     { id: 'baking-soda', section: 'Dough', quantity: 1, unit: 'teaspoon', name: 'baking soda' },
     { id: 'salt', section: 'Dough', quantity: 0.5, unit: 'teaspoon', name: 'salt' },
-    { id: 'water', section: 'Dough', quantity: 2, unit: 'teaspoon', name: 'water', when: HIGH_ALTITUDE },
     { id: 'butter', section: 'Dough', quantity: 1, unit: 'cup', name: 'salted butter', note: 'softened' },
-    { id: 'sugar', section: 'Dough', quantity: 0.75, unit: 'cup', name: 'granulated sugar', when: SEA_LEVEL },
-    { id: 'sugar-high', section: 'Dough', quantity: 2 / 3, unit: 'cup', name: 'granulated sugar', when: HIGH_ALTITUDE },
-    { id: 'brown-sugar', section: 'Dough', quantity: 0.75, unit: 'cup', name: 'light brown sugar', note: 'packed', when: SEA_LEVEL },
-    {
-      id: 'brown-sugar-high',
-      section: 'Dough',
-      quantity: 2 / 3,
-      unit: 'cup',
-      name: 'light brown sugar',
-      note: 'packed',
-      when: HIGH_ALTITUDE,
-    },
+    { id: 'sugar', section: 'Dough', quantity: 0.75, unit: 'cup', name: 'granulated sugar' },
+    { id: 'brown-sugar', section: 'Dough', quantity: 0.75, unit: 'cup', name: 'light brown sugar', note: 'packed' },
     { id: 'vanilla', section: 'Dough', quantity: 1, unit: 'teaspoon', name: 'vanilla extract' },
     { id: 'eggs', section: 'Dough', quantity: 2, name: 'large eggs', singular: 'large egg' },
     {
@@ -115,11 +102,9 @@ export const chocolateChipCookies: Recipe = {
       text: 'In a small bowl, combine the flour, baking soda and salt (and the water, at high altitude).',
       uses: [
         { ref: 'flour' },
-        { ref: 'flour-high' },
         { ref: 'extra-flour' },
         { ref: 'baking-soda' },
         { ref: 'salt' },
-        { ref: 'water' },
       ],
       tip: 'Spoon the flour into the measuring cup and level it off with the back of a knife; scooping straight from the bag packs in too much. Stir with a whisk or fork until the soda and salt are spread through.',
     },
@@ -131,9 +116,7 @@ export const chocolateChipCookies: Recipe = {
       uses: [
         { ref: 'butter' },
         { ref: 'sugar' },
-        { ref: 'sugar-high' },
         { ref: 'brown-sugar' },
-        { ref: 'brown-sugar-high' },
         { ref: 'vanilla' },
       ],
       timers: [{ label: 'Cream', seconds: 2 * 60, maxSeconds: 3 * 60, doneWhen: 'light, fluffy and paler in color' }],
@@ -189,24 +172,6 @@ export const chocolateChipCookies: Recipe = {
         },
       ],
       tip: 'Bake one sheet at a time on the middle rack. Take them out while the centers look slightly underdone. They finish setting on the hot sheet.',
-      when: SEA_LEVEL,
-    },
-    {
-      id: 'bake-high',
-      section: 'Baking',
-      title: 'Bake',
-      text: 'Bake for 10 to 12 minutes, until golden brown.',
-      temperature: { degrees: 375, unit: 'F' },
-      timers: [
-        {
-          label: 'Bake cookies',
-          seconds: 10 * 60,
-          maxSeconds: 12 * 60,
-          doneWhen: 'the edges are golden brown and the centers still look a little soft',
-        },
-      ],
-      tip: 'At high altitude cookies bake a little faster, so check at 10 minutes. Bake one sheet at a time on the middle rack.',
-      when: HIGH_ALTITUDE,
     },
     {
       id: 'cool',
@@ -230,4 +195,25 @@ export const chocolateChipCookies: Recipe = {
     'Store in an airtight container at room temperature for up to a week.',
   ],
   photos: [{ src: 'photos/chocolate-chip-cookies-rack.jpg', caption: 'Cooling on the rack' }],
-};
+}, {
+  ingredients: {
+    flour: { quantity: 2.5 },
+    sugar: { quantity: 2 / 3 },
+    'brown-sugar': { quantity: 2 / 3 },
+  },
+  add: [{ id: 'water', section: 'Dough', quantity: 2, unit: 'teaspoon', name: 'water', addTo: 'dry' }],
+  steps: {
+    bake: {
+      text: 'Bake for 10 to 12 minutes, until golden brown.',
+      timers: [
+        {
+          label: 'Bake cookies',
+          seconds: 10 * 60,
+          maxSeconds: 12 * 60,
+          doneWhen: 'the edges are golden brown and the centers still look a little soft',
+        },
+      ],
+      tip: 'Cookies bake a little faster up high, so check at 10 minutes. Bake one sheet at a time on the middle rack.',
+    },
+  },
+});

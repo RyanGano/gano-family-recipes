@@ -1,6 +1,7 @@
+import { withHighAltitude } from '../altitude';
 import type { Recipe } from '../types';
 
-export const breakfastPuffs: Recipe = {
+export const breakfastPuffs: Recipe = withHighAltitude({
   slug: 'breakfast-puffs',
   title: 'Breakfast Puffs',
   category: 'Breakfast',
@@ -116,4 +117,19 @@ export const breakfastPuffs: Recipe = {
       tip: 'They coat best while still hot. Let them cool in the pan for just a minute or two so they are easy to handle.',
     },
   ],
-};
+}, {
+  ingredients: {
+    'baking-powder': { quantity: 2.5 },
+    sugar: { quantity: 7 / 8 },
+    milk: { quantity: 1.125 },
+  },
+  steps: {
+    preheat: { text: 'Heat the oven to 365°F.', temperature: { degrees: 365, unit: 'F' } },
+    bake: {
+      text: 'Bake until golden brown, 17 to 22 minutes.',
+      temperature: { degrees: 365, unit: 'F' },
+      timers: [{ label: 'Bake puffs', seconds: 17 * 60, maxSeconds: 22 * 60, doneWhen: 'golden brown' }],
+      tip: 'Start the timer, then go to the next step. The coating is made while they bake. These high-altitude changes are a starting point. If your first batch rises too much or comes out dry, adjust from there.',
+    },
+  },
+});
