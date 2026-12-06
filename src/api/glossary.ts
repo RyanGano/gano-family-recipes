@@ -97,4 +97,16 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'Water boiling so hard that the bubbles keep going even when you stir it. Big pots of pasta water take 15 to 20 minutes on high to get there; a lid speeds it up.',
   },
+  {
+    term: 'Packed',
+    forms: ['packed'],
+    definition:
+      'Press the brown sugar firmly into the measuring cup with the back of a spoon until it is level with the top. When you tip it out, it should hold the shape of the cup.',
+  },
+  {
+    term: 'Moist crumbs',
+    forms: ['moist crumbs'],
+    definition:
+      'Poke a toothpick into the middle of the pan and pull it out. A few damp crumbs stuck to it means it is done. Wet, shiny batter means it needs a few more minutes. A perfectly clean toothpick means it baked a little too long.',
+  },
 ];
