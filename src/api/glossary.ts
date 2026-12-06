@@ -73,4 +73,28 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'Shake powdered sugar or flour through a fine-mesh strainer (or a sifter) over a bowl, tapping the side. It breaks up lumps so they do not end up in what you are making.',
   },
+  {
+    term: 'Dice',
+    forms: ['dice', 'diced', 'dicing'],
+    definition:
+      'Cut into small, even cubes, about ¼ inch on each side. For an onion: cut off both ends, peel it, halve it, then slice each half one way and then the other.',
+  },
+  {
+    term: 'Mince',
+    forms: ['mince', 'minced', 'mincing'],
+    definition:
+      'Chop very finely, into pieces smaller than a grain of rice. For garlic: peel the clove, slice it thin, then rock a knife back and forth over the slices until they are tiny bits.',
+  },
+  {
+    term: 'Simmer',
+    forms: ['simmer', 'simmers', 'simmered', 'simmering'],
+    definition:
+      'Cook on low heat so the liquid shows small, lazy bubbles breaking the surface now and then, not a big rolling boil. Turn the heat down if it bubbles hard.',
+  },
+  {
+    term: 'Rolling boil',
+    forms: ['rolling boil'],
+    definition:
+      'Water boiling so hard that the bubbles keep going even when you stir it. Big pots of pasta water take 15 to 20 minutes on high to get there; a lid speeds it up.',
+  },
 ];

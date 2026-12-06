@@ -8,6 +8,7 @@ import { useCookSteps, useRecipe } from '../lib/useRecipes';
 import { Amount } from './Amount';
 import { BuyLink } from './BuyList';
 import { RecipeLink } from './RecipeLink';
+import { GoesWith } from './GoesWith';
 import { SubstituteButton } from './SubstituteButton';
 import { Stamps } from './Stamps';
 import { ScalePicker } from './ScalePicker';
@@ -190,6 +191,13 @@ function RecipeCardView({ recipe: base }: { recipe: Recipe }) {
             );
           })}
         </section>
+
+        {recipe.goesWith?.length ? (
+          <section>
+            <h2 className="card-section">Goes with</h2>
+            <GoesWith recipe={recipe} />
+          </section>
+        ) : null}
 
         {recipe.notes?.length ? (
           <section>

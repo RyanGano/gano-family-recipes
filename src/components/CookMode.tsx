@@ -6,6 +6,7 @@ import { toggle, useChecked, useLastStep, useScale, useTextSize } from '../lib/p
 import { go, href } from '../lib/route';
 import { playBlip } from '../lib/sound';
 import { ingredientsSpeech, screenSpeech } from '../lib/speech';
+import { GoesWith } from './GoesWith';
 import { parseBoolean, useStored } from '../lib/storage';
 import { useTimers } from '../lib/timers';
 import { useCookSteps, useRecipe } from '../lib/useRecipes';
@@ -592,6 +593,12 @@ function FinishScreen({ recipe, onRestart }: { recipe: Recipe; onRestart: () => 
       <p className="finish__heart" aria-hidden>
         ♥
       </p>
+      {recipe.goesWith?.length ? (
+        <>
+          <p className="cook-section">Goes with</p>
+          <GoesWith recipe={recipe} />
+        </>
+      ) : null}
       {recipe.notes?.length ? (
         <ul className="plain-list">
           {recipe.notes.map((n) => (

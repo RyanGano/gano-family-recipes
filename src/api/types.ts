@@ -20,8 +20,12 @@ export interface Recipe {
   story?: string;
   category: Category;
   tags?: string[];
-  /** What one batch makes. `amount` is what the scaler multiplies; units listed in `src/lib/format.ts` ("cup") get automatic plurals. */
-  yield: { amount: number; unit: string };
+  /**
+   * What one batch makes. `amount` is what the scaler multiplies; units listed in
+   * `src/lib/format.ts` ("cup") get automatic plurals. `maxAmount` is the top of a
+   * range: `{ amount: 4, maxAmount: 6, unit: 'servings' }` shows "4–6 servings".
+   */
+  yield: { amount: number; maxAmount?: number; unit: string };
   /** Minutes. Optional, shown as badges. */
   prepMinutes?: number;
   cookMinutes?: number;
@@ -42,6 +46,12 @@ export interface Recipe {
   /** Equipment worth gathering up front ("24-cup muffin tin"). */
   equipment?: string[];
   steps: Step[];
+  /**
+   * Other recipes in the box served with this one, where neither is an ingredient of
+   * the other (a sauce and the noodles it goes on). Shown as "Goes with" links on the
+   * recipe card and the cook-mode finish screen. The other recipe must link back.
+   */
+  goesWith?: GoesWith[];
   /** Extra notes shown at the bottom of the card and on the finish screen. */
   notes?: string[];
   /** Photos shown on the recipe card, in order: the finished dish, the original card, ... */
@@ -51,6 +61,14 @@ export interface Recipe {
    * steps tagged `when` only appear for their option. The first option is the default.
    */
   choices?: Choice[];
+}
+
+/** A link to a recipe served alongside this one (`Recipe.goesWith`). */
+export interface GoesWith {
+  /** Slug of the other recipe in the box. */
+  slug: string;
+  /** One sentence on how they go together, shown under the link and read aloud: "Spoon this sauce over the noodles." */
+  note: string;
 }
 
 /** A pick-one choice on a recipe, e.g. "Frosting": Cream cheese or Chocolate. */

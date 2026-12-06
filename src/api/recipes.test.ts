@@ -12,6 +12,7 @@ import {
   scaleIngredient,
   scaleUse,
   timeLine,
+  yieldLine,
 } from '../lib/format';
 import { matchCommand } from '../lib/voice';
 import { cookSteps } from '../lib/cookSteps';
@@ -81,6 +82,19 @@ describe.each(allRecipes.map((r) => [r.slug, r] as const))('recipe %s', (_slug, 
       expect(t.seconds).toBeGreaterThan(0);
       if (t.maxSeconds !== undefined) expect(t.maxSeconds).toBeGreaterThan(t.seconds);
     }
+  });
+
+  it('goes with recipes in the box that link back', () => {
+    for (const g of recipe.goesWith ?? []) {
+      const other = allRecipes.find((r) => r.slug === g.slug);
+      expect(other, `goesWith ${g.slug}`).toBeTruthy();
+      expect(g.slug).not.toBe(recipe.slug);
+      expect(other?.goesWith?.map((x) => x.slug), `${g.slug} should link back to ${recipe.slug}`).toContain(recipe.slug);
+    }
+  });
+
+  it('has a sensible yield range', () => {
+    if (recipe.yield.maxAmount !== undefined) expect(recipe.yield.maxAmount).toBeGreaterThan(recipe.yield.amount);
   });
 
   it('has unique slugs across the box', () => {
@@ -368,5 +382,13 @@ describe('substitutions', () => {
   it('gives each name to one entry only', () => {
     const forms = substitutions.flatMap((s) => s.forms);
     expect(new Set(forms).size).toBe(forms.length);
+  });
+});
+
+describe('yield ranges', () => {
+  it('shows and scales a range of servings', () => {
+    expect(yieldLine({ amount: 4, maxAmount: 6, unit: 'servings' }, 1)).toBe('4–6 servings');
+    expect(yieldLine({ amount: 4, maxAmount: 6, unit: 'servings' }, 2)).toBe('8–12 servings');
+    expect(yieldLine({ amount: 2, unit: 'cup' }, 0.5)).toBe('1 cup');
   });
 });
