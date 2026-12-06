@@ -77,6 +77,7 @@ Walk the instructions one sentence at a time and decide the cook-mode screens. F
 | A yield given as a range ("serves 4–6") | "Makes 4–6 servings", scaled to "8–12" at 2× | `yield.maxAmount` |
 | An ingredient on the substitution chart (buttermilk, eggs, sugar, milk, baking powder, ...) | Automatic: a "⇄ Substitute" button under the ingredient on the card, gather screen and steps opens a popup with the swap measured for that amount (scaled, spoons/cups converted). Add new chart entries to `src/api/substitutions.ts`; set `substitute` only to pick a different entry or turn it off | `src/api/substitutions.ts`, `Ingredient.substitute` |
 | One step that adds whichever option of a choice was picked (rind or extract) | List every option's ingredient in `uses`; only the picked one shows | `uses` + `when` on the ingredients |
+| Amounts, times or temperatures that change above 3,500 ft (a "high altitude" note, or a baked good whose rise or spread depends on altitude) | An "Altitude" picker (Below 3,500 ft / High altitude) on the card and gather screen; tagged ingredients and steps swap in for the picked altitude | `altitudeChoice`, `SEA_LEVEL`, `HIGH_ALTITUDE` from `src/api/altitude.ts`, as `when` on duplicated ingredients/steps |
 
 Shape the steps like this:
 
