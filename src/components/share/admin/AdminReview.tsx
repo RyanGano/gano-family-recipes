@@ -368,7 +368,9 @@ function Actions({ api, s, reload }: { api: AdminApi; s: Submission; reload: () 
   const action = useAction();
   const ready = s.stage === 'approval';
   const canDecline = !['live', 'declined', 'withdrawn', 'publishing'].includes(s.stage);
-  if (!ready && !canDecline) return null;
+  if (!ready && !canDecline && s.stage !== 'publishing') return null;
+  const last = s.messages[s.messages.length - 1];
+  const failed = ready && last?.kind === 'publish-failed' ? last : null;
 
   const submit = () =>
     void action.run(async () => {
@@ -381,11 +383,31 @@ function Actions({ api, s, reload }: { api: AdminApi; s: Submission; reload: () 
 
   return (
     <div className="admin-actions">
+      {failed && (
+        <p className="share-error">
+          The last publish failed: {failed.body}{' '}
+          {failed.url && (
+            <a href={failed.url} target="_blank" rel="noreferrer">
+              Open the run
+            </a>
+          )}
+        </p>
+      )}
       {ready && (
-        <button className="btn btn--primary btn--big" disabled title="Publishing comes with the import step">
-          ✓ Make it live
+        <button
+          className="btn btn--primary btn--big"
+          disabled={action.busy}
+          onClick={() =>
+            void action.run(async () => {
+              await api.approve(s.id);
+              await reload();
+            })
+          }
+        >
+          {action.busy ? 'Starting the publish…' : '✓ Make it live'}
         </button>
       )}
+      {s.stage === 'publishing' && <p className="share-muted">Publishing: it's in the box in a few minutes, once the site deploys.</p>}
       <div className="admin-actions__pair">
         {ready && (
           <button className={`btn ${open === 'send-back' ? 'is-on' : ''}`} onClick={() => setOpen(open === 'send-back' ? null : 'send-back')}>

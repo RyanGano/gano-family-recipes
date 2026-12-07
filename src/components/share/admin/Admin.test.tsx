@@ -109,3 +109,20 @@ describe('review desk', () => {
     expect(await screen.findByText(/The box already has "Breakfast Puffs"/)).toBeTruthy();
   });
 });
+
+describe('make it live', () => {
+  it('starts the publish and shows that it is publishing', async () => {
+    const api = fakeApi(submission());
+    api.get.mockResolvedValueOnce(submission()).mockResolvedValue(submission({ stage: 'publishing', updatedAt: '2026-12-03T00:00:00Z' }));
+    wrap(<Desk api={api} id="abc123" />);
+    fireEvent.click(await screen.findByRole('button', { name: '✓ Make it live' }));
+    await waitFor(() => expect(api.approve).toHaveBeenCalledWith('abc123'));
+    expect(await screen.findByText(/it's in the box in a few minutes/)).toBeTruthy();
+  });
+
+  it('says why the last publish failed', async () => {
+    const failed = { id: 9, author: 'admin' as const, kind: 'publish-failed', body: 'npm test failed', url: 'https://github.com/run/1', private: true, at: '' };
+    wrap(<Desk api={fakeApi(submission({ messages: [failed] }))} id="abc123" />);
+    expect(await screen.findByText(/The last publish failed: npm test failed/)).toBeTruthy();
+  });
+});
