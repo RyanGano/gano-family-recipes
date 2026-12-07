@@ -1798,6 +1798,9 @@ button {
   color: var(--ink-soft);
   font-size: 0.92rem;
 }
+.share-notify {
+  margin-top: 1rem;
+}
 .share-error {
   color: var(--tomato-dark);
   font-weight: 600;

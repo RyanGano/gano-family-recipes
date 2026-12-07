@@ -9,6 +9,7 @@ import { ReadingStep } from './ReadingStep';
 import { QuestionsStep } from './QuestionsStep';
 import { ReviewStep } from './ReviewStep';
 import { LiveStep } from './LiveStep';
+import { NotifyMe } from './NotifyMe';
 
 const STOPPABLE: Stage[] = ['new', 'reading', 'check-reading', 'thinking', 'questions', 'review', 'revising', 'approval'];
 
@@ -149,6 +150,7 @@ function Waiting({ submission: s }: { submission: Submission }) {
       </div>
       <h2 className="share-hand">{w.title}</h2>
       <p className="share-muted">{w.text(s)}</p>
+      <NotifyMe />
     </article>
   );
 }
