@@ -1,14 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { photoUrl } from '../lib/recipeHost';
 import type { Recipe } from '../api/types';
-import { recipeStamps, timeLine, yieldLine } from '../lib/format';
 import { href } from '../lib/route';
 import { useRecipeList } from '../lib/useRecipes';
-import { BuyLink } from './BuyList';
-import { handPlaced } from '../lib/handPlaced';
-import { Stamps } from './Stamps';
 import { WakeToggle } from './WakeToggle';
 import { BoxEntry } from './share/BoxEntry';
+import { BoxCard } from './BoxCard';
 
 const ALL = 'All';
 
@@ -65,31 +61,9 @@ export function RecipeBox() {
         {list.kind === 'ready' && shown.length === 0 && <p className="box-empty">No cards match that search.</p>}
         <ul className="card-stack">
           {tab === ALL && !query && <BoxEntry />}
-          {shown.map((r) => {
-            const stamps = recipeStamps(r);
-            const time = timeLine(r);
-            const buys = r.ingredients.some((i) => i.buy);
-            const hero = r.photos?.[0];
-            return (
-              <li key={r.slug} className="card-stack__item">
-                <a
-                  className={`index-card index-card--link ${stamps.length ? 'has-stamps' : ''} ${buys ? 'has-buy' : ''} ${hero ? 'has-photo' : ''}`}
-                  href={href({ kind: 'recipe', slug: r.slug })}
-                >
-                  {hero && <img className="card-thumb" style={handPlaced(r.slug, { tilt: [1, 5], shift: 5 })} src={photoUrl(hero.src)} alt="" />}
-                  <Stamps stamps={stamps} seed={r.slug} />
-                  <span className="index-card__category">{r.category}</span>
-                  <span className="index-card__title">{r.title}</span>
-                  <span className="index-card__meta">
-                    Makes {yieldLine(r.yield, 1)}
-                    {time ? ` · ${time}` : ''}
-                    {r.from ? ` · from ${r.from}` : ''}
-                  </span>
-                </a>
-                <BuyLink recipe={r} className="buy-link--on-card" />
-              </li>
-            );
-          })}
+          {shown.map((r) => (
+            <BoxCard key={r.slug} recipe={r} to={href({ kind: 'recipe', slug: r.slug })} />
+          ))}
         </ul>
       </main>
       <footer className="box-footer">Collected over the years, one card at a time.</footer>

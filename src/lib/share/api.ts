@@ -231,3 +231,18 @@ export function previewRecipe(s: Submission, opts: { cardPhotos?: boolean; dishP
   ];
   return { ...s.draft, photos: photos.length ? photos : s.draft.photos };
 }
+
+/** The admin's calls. `token` comes from the Microsoft sign-in (adminAuth.ts). */
+export const adminApi = (token: () => Promise<string>) => {
+  const auth = { admin: token };
+  return {
+    list: () => call<AdminSummary[]>('GET', '/api/admin/recipes', undefined, auth),
+    get: (id: string) => call<Submission>('GET', `/api/admin/recipes/${id}`, undefined, auth),
+    edit: (id: string, body: { recipe?: Recipe; cardPhotos?: boolean; dishPhoto?: boolean }) =>
+      call<void>('PUT', `/api/admin/recipes/${id}`, body, auth),
+    approve: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/approve`, undefined, auth),
+    sendBack: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/send-back`, { note }, auth),
+    decline: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/decline`, { note }, auth),
+  };
+};
+export type AdminApi = ReturnType<typeof adminApi>;

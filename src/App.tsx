@@ -9,6 +9,9 @@ import { ShareStart } from './components/share/ShareStart';
 import { ShareFlow } from './components/share/ShareFlow';
 import { ShareCook } from './components/share/ShareCook';
 import { MyRecipes } from './components/share/MyRecipes';
+import { AdminInbox } from './components/share/admin/AdminInbox';
+import { AdminReview } from './components/share/admin/AdminReview';
+import { AdminCook } from './components/share/admin/AdminCook';
 
 export function App() {
   const route = useRoute();
@@ -23,6 +26,9 @@ export function App() {
         {route.kind === 'share' && <ShareFlow id={route.id} />}
         {route.kind === 'share-cook' && <ShareCook id={route.id} step={route.step} />}
         {route.kind === 'mine' && <MyRecipes />}
+        {route.kind === 'admin' && <AdminInbox />}
+        {route.kind === 'admin-item' && <AdminReview id={route.id} />}
+        {route.kind === 'admin-cook' && <AdminCook id={route.id} step={route.step} />}
         {route.kind !== 'cook' && route.kind !== 'share-cook' && route.kind !== 'admin-cook' && <TimerTray placement="floating" />}
         <RingingAlert />
       </TimersProvider>
