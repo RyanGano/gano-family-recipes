@@ -31,7 +31,7 @@ recipe goes back through the same review and approval as a new one.
 
 | | |
 |---|---|
-| ![](img/01-entry.jpg) | **1. Entry point.** A dashed "＋ Add your family's recipe" card at the top of the box. Recipes in progress show under "My recipes" with a badge such as *Needs you*. Live submissions get a "Shared by Jo" stamp, using the existing `stamps` feature. |
+| ![](img/01-entry.jpg) | **1. Entry point.** A dashed "＋ Add your family's recipe" card at the top of the box. Recipes in progress show under "My recipes" with a badge such as *Needs you*. Live submissions show "Shared by Jo" on the recipe card (not as a stamp: stamps are kept for what makes a recipe unusual). |
 | ![](img/02-start.jpg) | **2. Start.** Title, whose recipe it is (`from`), your name (`sharedBy`), an optional line of story, then **Take photos** or **Type it in**. |
 | ![](img/03-photos.jpg) | **3. Photos.** Add as many pages of the card as needed, plus an optional photo of the finished dish. The phone shrinks each photo to about 1600 px before upload. Typing gets one big text box instead. |
 | ![](img/04-check-reading.jpg) | **4. Check our reading.** This step is new compared with `/add-recipe`. The agent's word-for-word transcript appears in handwriting, with the parts it couldn't read highlighted and offered as tap-to-pick guesses. The submitter fixes what the agent misread before anything is built on it. Typed recipes skip this step. |
@@ -96,7 +96,7 @@ photos into `public/photos/`. The workflow then runs `npm test` and `npm run bui
 live in about two minutes. The API watches the workflow and marks the recipe live, then notifies
 the submitter.
 
-**5. New fields:** `sharedBy?: string` on `Recipe`, shown as a "Shared by" stamp and on the card.
+**5. New fields:** `sharedBy?: string` on `Recipe`, shown as a "Shared by" line on the recipe card.
 
 **6. Routes** are real paths, never `#`:
 
