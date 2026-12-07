@@ -1,0 +1,161 @@
+{
+  "recipe": {
+    "slug": "sunday-pot-roast",
+    "title": "Sunday Pot Roast",
+    "from": "Grandma",
+    "category": "Mains",
+    "yield": {
+      "amount": 6,
+      "unit": "servings"
+    },
+    "prepMinutes": 20,
+    "cookMinutes": 210,
+    "sections": [
+      "Pot Roast"
+    ],
+    "ingredients": [
+      {
+        "id": "roast",
+        "section": "Pot Roast",
+        "quantity": 3,
+        "maxQuantity": 4,
+        "unit": "lb",
+        "name": "chuck roast",
+        "buy": true
+      },
+      {
+        "id": "butter",
+        "section": "Pot Roast",
+        "quantity": 2,
+        "unit": "tbsp",
+        "name": "butter"
+      },
+      {
+        "id": "onion-mix",
+        "section": "Pot Roast",
+        "quantity": 1,
+        "unit": "envelope",
+        "name": "onion soup mix",
+        "buy": true
+      },
+      {
+        "id": "mushroom",
+        "section": "Pot Roast",
+        "quantity": 1,
+        "unit": "can",
+        "name": "cream of mushroom soup",
+        "buy": true
+      },
+      {
+        "id": "water",
+        "section": "Pot Roast",
+        "quantity": 1,
+        "unit": "can",
+        "name": "water",
+        "note": "use the empty soup can"
+      },
+      {
+        "id": "carrots",
+        "section": "Pot Roast",
+        "quantity": 4,
+        "name": "carrots",
+        "singular": "carrot",
+        "note": "peeled, cut in chunks"
+      },
+      {
+        "id": "potatoes",
+        "section": "Pot Roast",
+        "quantity": 6,
+        "name": "potatoes",
+        "singular": "potato",
+        "note": "scrubbed, skins on, cut in halves"
+      }
+    ],
+    "equipment": [
+      "Dutch oven with a lid"
+    ],
+    "steps": [
+      {
+        "id": "heat",
+        "section": "Pot Roast",
+        "title": "Heat the oven",
+        "text": "Heat the oven to 325°F.",
+        "temperature": {
+          "degrees": 325,
+          "unit": "F"
+        }
+      },
+      {
+        "id": "brown",
+        "section": "Pot Roast",
+        "title": "Brown the meat",
+        "text": "Melt the butter in the Dutch oven over medium-high heat. Brown the roast on every side, about 4 minutes a side.",
+        "uses": [
+          {
+            "ref": "butter"
+          },
+          {
+            "ref": "roast"
+          }
+        ],
+        "timers": [
+          {
+            "label": "Each side",
+            "seconds": 240,
+            "doneWhen": "deep brown crust"
+          }
+        ]
+      },
+      {
+        "id": "sauce",
+        "section": "Pot Roast",
+        "title": "Add the soup",
+        "text": "Stir the soup mix, mushroom soup and water together and pour it over the roast.",
+        "uses": [
+          {
+            "ref": "onion-mix"
+          },
+          {
+            "ref": "mushroom"
+          },
+          {
+            "ref": "water"
+          }
+        ]
+      },
+      {
+        "id": "roast-it",
+        "section": "Pot Roast",
+        "title": "Roast covered",
+        "text": "Put the lid on and roast for 2½ hours.",
+        "timers": [
+          {
+            "label": "Roast",
+            "seconds": 9000
+          }
+        ]
+      },
+      {
+        "id": "veg",
+        "section": "Pot Roast",
+        "title": "Add the vegetables",
+        "text": "Tuck the carrots and potatoes around the roast, cover again, and roast until a fork slides into the meat.",
+        "uses": [
+          {
+            "ref": "carrots"
+          },
+          {
+            "ref": "potatoes"
+          }
+        ],
+        "timers": [
+          {
+            "label": "Last hour",
+            "seconds": 3600,
+            "doneWhen": "fork tender"
+          }
+        ]
+      }
+    ]
+  }
+}
