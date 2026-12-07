@@ -10,6 +10,7 @@ import { GoesWith } from './GoesWith';
 import { parseBoolean, useStored } from '../lib/storage';
 import { useTimers } from '../lib/timers';
 import { useCookSteps, useRecipe } from '../lib/useRecipes';
+import { liveHost, type RecipeHost } from '../lib/recipeHost';
 import { speak, speechSupported, stopSpeaking, useVoiceCommands, type VoiceCommand } from '../lib/voice';
 import { isVoiceProblem, VoiceHelp } from './VoiceHelp';
 import { Amount } from './Amount';
@@ -30,36 +31,45 @@ import { WakeToggle } from './WakeToggle';
  */
 export function CookMode({ slug, step }: { slug: string; step: number }) {
   const loaded = useRecipe(slug);
-  const [picks, setPicks] = usePicks(slug);
-  const recipe = useMemo<typeof loaded>(
-    () => (loaded.kind === 'ready' ? { kind: 'ready', value: applyPicks(loaded.value, picks) } : loaded),
-    [loaded, picks],
-  );
-  const screens = useCookSteps(recipe.kind === 'ready' ? recipe.value : undefined);
-  if (recipe.kind === 'missing') {
+  const host = useMemo(() => liveHost(slug), [slug]);
+  if (loaded.kind === 'missing') {
     go({ kind: 'box' }, { replace: true });
     return null;
   }
-  if (recipe.kind === 'loading' || !screens) return <div className="cook" />;
-  return <CookView recipe={recipe.value} screens={screens} requested={step} picks={picks} setPicks={setPicks} />;
+  if (loaded.kind === 'loading') return <div className="cook" />;
+  return <CookLoaded base={loaded.value} host={host} step={step} />;
+}
+
+/** Cook mode for a recipe that isn't in the box: a draft sent in through "Share a recipe". */
+export function DraftCookMode({ recipe, host, step }: { recipe: Recipe; host: RecipeHost; step: number }) {
+  return <CookLoaded base={recipe} host={host} step={step} />;
+}
+
+function CookLoaded({ base, host, step }: { base: Recipe; host: RecipeHost; step: number }) {
+  const [picks, setPicks] = usePicks(host.key);
+  const recipe = useMemo(() => applyPicks(base, picks), [base, picks]);
+  const screens = useCookSteps(recipe);
+  if (!screens) return <div className="cook" />;
+  return <CookView recipe={recipe} host={host} screens={screens} requested={step} picks={picks} setPicks={setPicks} />;
 }
 
 function CookView({
   recipe,
+  host,
   screens,
   requested,
   picks,
   setPicks,
-}: { recipe: Recipe; screens: CookStep[]; requested: number; picks: Picks; setPicks: (p: Picks) => void }) {
+}: { recipe: Recipe; host: RecipeHost; screens: CookStep[]; requested: number; picks: Picks; setPicks: (p: Picks) => void }) {
   const total = screens.length;
   const last = total + 1;
   const index = Math.min(Math.max(requested, 0), last);
   const screen: CookStep | undefined = index >= 1 && index <= total ? screens[index - 1] : undefined;
   const step = screen?.step;
 
-  const [scale, setScale] = useScale(recipe.slug);
-  const [checked, setChecked] = useChecked(recipe.slug);
-  const [, setLastStep] = useLastStep(recipe.slug);
+  const [scale, setScale] = useScale(host.key);
+  const [checked, setChecked] = useChecked(host.key);
+  const [, setLastStep] = useLastStep(host.key);
   const [textSize, setTextSize] = useTextSize();
   const [readAloud, setReadAloud] = useStored('readAloud.enabled', parseBoolean, false);
   const [speaking, setSpeaking] = useState(false);
@@ -68,8 +78,8 @@ function CookView({
   const timers = useTimers();
 
   const goTo = useCallback(
-    (n: number) => go({ kind: 'cook', slug: recipe.slug, step: Math.min(Math.max(n, 0), last) }, { replace: true }),
-    [recipe.slug, last],
+    (n: number) => go(host.cook(Math.min(Math.max(n, 0), last)), { replace: true }),
+    [host, last],
   );
   const next = useCallback(() => goTo(index + 1), [goTo, index]);
   const back = useCallback(() => goTo(index - 1), [goTo, index]);
@@ -101,14 +111,14 @@ function CookView({
       flash('No timer on this step');
       return;
     }
-    const running = timers.timers.some((t) => t.recipeSlug === recipe.slug && t.step === index && t.label === timer.label);
+    const running = timers.timers.some((t) => t.recipeSlug === host.key && t.step === index && t.label === timer.label);
     if (running) {
       flash(`${timer.label} timer is already going`);
       return;
     }
-    timers.start({ timer, recipeSlug: recipe.slug, step: index });
+    timers.start({ timer, recipeSlug: host.key, step: index, jumpTo: host.draft ? href(host.cook(index)) : undefined });
     flash(`Started ${formatTimerLength(timer)} timer`);
-  }, [step, timers, recipe.slug, index, flash]);
+  }, [step, timers, host, index, flash]);
 
   const onVoice = useCallback(
     (cmd: VoiceCommand, heard: string) => {
@@ -165,12 +175,12 @@ function CookView({
         e.preventDefault();
         back();
       } else if (e.key === 'Escape') {
-        go({ kind: 'recipe', slug: recipe.slug });
+        go(host.card);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [next, back, recipe.slug]);
+  }, [next, back, host]);
 
   // Swipe left/right anywhere on the step.
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -216,9 +226,12 @@ function CookView({
   };
 
   return (
-    <div className={`cook cook--size-${textSize}`}>
+    <div className={`cook cook--size-${textSize} ${host.draft ? 'is-draft' : ''}`}>
+      {host.draft && (
+        <div className="draft-ribbon">Draft · not in the recipe box yet</div>
+      )}
       <header className="cook-top">
-        <a className="icon-btn icon-btn--light" href={href({ kind: 'recipe', slug: recipe.slug })} aria-label="Close cook mode">
+        <a className="icon-btn icon-btn--light" href={href(host.card)} aria-label="Close cook mode">
           ✕
         </a>
         <button className="cook-top__title" onClick={() => setShowSteps(true)} aria-label="Show all steps">
@@ -283,7 +296,7 @@ function CookView({
           {index === 0 && <GatherScreen recipe={recipe} screens={screens} scale={scale} setScale={setScale} picks={picks} setPicks={setPicks} checked={checked} setChecked={setChecked} />}
           {screen && (
             <StepScreen
-              recipeSlug={recipe.slug}
+              recipeSlug={host.key}
               screen={screen}
               index={index}
               scale={scale}
@@ -316,7 +329,7 @@ function CookView({
             {nextStep && index > 0 && <small>{nextStep.title}</small>}
           </button>
         ) : (
-          <a className="btn btn--primary cook-nav__next" href={href({ kind: 'recipe', slug: recipe.slug })}>
+          <a className="btn btn--primary cook-nav__next" href={href(host.card)}>
             <span>Back to the card</span>
           </a>
         )}

@@ -17,6 +17,8 @@ export interface ActiveTimer {
   label: string;
   doneWhen?: string;
   recipeSlug: string;
+  /** Path of the cook-mode screen the timer was started from, for drafts that aren't at /recipe/<slug>. */
+  jumpTo?: string;
   /** Cook-mode step index this timer belongs to (for "jump to step"). */
   step: number;
   totalMs: number;
@@ -29,7 +31,7 @@ export interface ActiveTimer {
 interface TimersApi {
   timers: ActiveTimer[];
   now: number;
-  start: (args: { timer: Timer; recipeSlug: string; step: number }) => void;
+  start: (args: { timer: Timer; recipeSlug: string; step: number; jumpTo?: string }) => void;
   pause: (id: string) => void;
   resume: (id: string) => void;
   addTime: (id: string, ms: number) => void;
@@ -88,6 +90,7 @@ function parseTimer(raw: unknown): ActiveTimer | undefined {
     label: r.label,
     doneWhen: typeof r.doneWhen === 'string' ? r.doneWhen : undefined,
     recipeSlug: r.recipeSlug,
+    jumpTo: typeof r.jumpTo === 'string' && r.jumpTo.startsWith('/') ? r.jumpTo : undefined,
     step: r.step,
     totalMs: r.totalMs,
     checkAtRemainingMs: typeof r.checkAtRemainingMs === 'number' ? r.checkAtRemainingMs : undefined,
@@ -160,7 +163,7 @@ export function TimersProvider({ children }: { children: ReactNode }) {
     () => ({
       timers,
       now,
-      start: ({ timer, recipeSlug, step }) => {
+      start: ({ timer, recipeSlug, step, jumpTo }) => {
         unlockAudio();
         const totalMs = (timer.maxSeconds ?? timer.seconds) * 1000;
         const id = `${recipeSlug}:${step}:${timer.label}`;
@@ -169,6 +172,7 @@ export function TimersProvider({ children }: { children: ReactNode }) {
           label: timer.label,
           doneWhen: timer.doneWhen,
           recipeSlug,
+          jumpTo,
           step,
           totalMs,
           checkAtRemainingMs: timer.maxSeconds ? (timer.maxSeconds - timer.seconds) * 1000 : undefined,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { photoUrl } from '../lib/recipeHost';
 import type { Photo } from '../api/types';
 
 /** A full-screen slideshow of a recipe's photos: arrows (or ← →) step through, Esc or a tap outside closes. */
@@ -24,7 +25,7 @@ export function PhotoViewer({ title, photos, onClose }: { title: string; photos:
         <button className="icon-btn viewer__close" onClick={onClose} aria-label="Close">
           ✕
         </button>
-        <img className="viewer__photo" src={`${import.meta.env.BASE_URL}${photo.src}`} alt={`${title}: ${photo.caption}`} />
+        <img className="viewer__photo" src={photoUrl(photo.src)} alt={`${title}: ${photo.caption}`} />
         <figcaption className="viewer__caption">
           {photo.caption}
           {many && <span className="viewer__count">{at + 1} of {photos.length}</span>}

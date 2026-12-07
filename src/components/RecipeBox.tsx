@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { photoUrl } from '../lib/recipeHost';
 import type { Recipe } from '../api/types';
 import { recipeStamps, timeLine, yieldLine } from '../lib/format';
 import { href } from '../lib/route';
@@ -73,7 +74,7 @@ export function RecipeBox() {
                   className={`index-card index-card--link ${stamps.length ? 'has-stamps' : ''} ${buys ? 'has-buy' : ''} ${hero ? 'has-photo' : ''}`}
                   href={href({ kind: 'recipe', slug: r.slug })}
                 >
-                  {hero && <img className="card-thumb" style={handPlaced(r.slug, { tilt: [1, 5], shift: 5 })} src={`${import.meta.env.BASE_URL}${hero.src}`} alt="" />}
+                  {hero && <img className="card-thumb" style={handPlaced(r.slug, { tilt: [1, 5], shift: 5 })} src={photoUrl(hero.src)} alt="" />}
                   <Stamps stamps={stamps} seed={r.slug} />
                   <span className="index-card__category">{r.category}</span>
                   <span className="index-card__title">{r.title}</span>

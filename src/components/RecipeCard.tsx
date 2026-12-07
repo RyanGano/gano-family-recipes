@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { photoUrl } from '../lib/recipeHost';
 import type { Recipe } from '../api/types';
 import { formatMinutes, formatTimerLength, nightBeforeNotice, recipeStamps, scaleIngredient } from '../lib/format';
 import { toggle, useChecked, useLastStep, useScale } from '../lib/prefs';
@@ -17,6 +18,7 @@ import { handPlaced } from '../lib/handPlaced';
 import { PhotoViewer } from './PhotoViewer';
 import { ChoicePicker } from './ChoicePicker';
 import { applyPicks, usePicks } from '../lib/choices';
+import { liveHost, type RecipeHost } from '../lib/recipeHost';
 
 /** The classic recipe card: ingredients and directions on lined paper. */
 export function RecipeCard({ slug }: { slug: string }) {
@@ -38,15 +40,20 @@ export function RecipeCard({ slug }: { slug: string }) {
       </div>
     );
   }
-  return <RecipeCardView recipe={recipe.value} />;
+  return <RecipeCardView recipe={recipe.value} host={liveHost(slug)} />;
 }
 
-function RecipeCardView({ recipe: base }: { recipe: Recipe }) {
-  const [picks, setPicks] = usePicks(base.slug);
+/** The recipe card for a recipe that isn't in the box: a draft sent in through "Share a recipe". */
+export function DraftRecipeCard({ recipe, host }: { recipe: Recipe; host: RecipeHost }) {
+  return <RecipeCardView recipe={recipe} host={host} />;
+}
+
+function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHost }) {
+  const [picks, setPicks] = usePicks(host.key);
   const recipe = useMemo(() => applyPicks(base, picks), [base, picks]);
-  const [scale, setScale] = useScale(recipe.slug);
-  const [checked, setChecked] = useChecked(recipe.slug);
-  const [lastStep] = useLastStep(recipe.slug);
+  const [scale, setScale] = useScale(host.key);
+  const [checked, setChecked] = useChecked(host.key);
+  const [lastStep] = useLastStep(host.key);
   const stepCount = recipe.steps.length;
   // Cook mode numbers its screens with linked recipes folded in, so card steps map through it.
   const screens = useCookSteps(recipe) ?? cookSteps(recipe, []);
@@ -59,13 +66,16 @@ function RecipeCardView({ recipe: base }: { recipe: Recipe }) {
   return (
     <div className="card-page">
       <nav className="topbar">
-        <a className="pill" href={href({ kind: 'box' })}>
-          ← Recipe box
+        <a className="pill" href={href(host.back.to)}>
+          {host.back.label}
         </a>
         <WakeToggle compact />
       </nav>
 
-      <article className={`index-card index-card--full ${hero ? 'has-photo' : ''}`}>
+      <article className={`index-card index-card--full ${hero ? 'has-photo' : ''} ${host.draft ? 'is-draft' : ''}`}>
+        {host.draft && (
+          <div className="draft-ribbon">Draft · not in the recipe box yet</div>
+        )}
         <header className={`card-head ${recipeStamps(recipe).length ? 'has-stamps' : ''}`}>
           {hero && (
             <button
@@ -74,7 +84,7 @@ function RecipeCardView({ recipe: base }: { recipe: Recipe }) {
               onClick={() => setViewing(true)}
               aria-label={`See ${photoCount === 1 ? 'the photo' : `all ${photoCount} photos`} of ${recipe.title}`}
             >
-              <img src={`${import.meta.env.BASE_URL}${hero.src}`} alt="" />
+              <img src={photoUrl(hero.src)} alt="" />
               {photoCount > 1 && <span className="card-thumb__count">{photoCount}</span>}
             </button>
           )}
@@ -82,6 +92,7 @@ function RecipeCardView({ recipe: base }: { recipe: Recipe }) {
           <span className="index-card__category">{recipe.category}</span>
           <h1 className="hand-title">{recipe.title}</h1>
           {recipe.from && <p className="from-line">From the kitchen of <span className="hand">{recipe.from}</span></p>}
+          {recipe.sharedBy && <p className="from-line">Shared by <span className="hand">{recipe.sharedBy}</span></p>}
           {recipe.story && <p className="story">{recipe.story}</p>}
           <div className="badges">
             {recipe.prepMinutes ? <span className="badge">Prep {recipe.prepMinutes} min</span> : null}
@@ -103,11 +114,11 @@ function RecipeCardView({ recipe: base }: { recipe: Recipe }) {
         )}
 
         <div className="cook-cta">
-          <a className="btn btn--primary btn--big" href={href({ kind: 'cook', slug: recipe.slug, step: 0 })}>
+          <a className="btn btn--primary btn--big" href={href(host.cook(0))}>
             Start cooking · step by step
           </a>
           {resumeAt && (
-            <a className="btn btn--ghost" href={href({ kind: 'cook', slug: recipe.slug, step: lastStep })}>
+            <a className="btn btn--ghost" href={href(host.cook(lastStep))}>
               Pick up at step {resumeAt.num}
             </a>
           )}
@@ -176,7 +187,7 @@ function RecipeCardView({ recipe: base }: { recipe: Recipe }) {
                     const stepNumber = recipe.steps.indexOf(s) + 1;
                     return (
                       <li key={s.id} value={stepNumber}>
-                        <a className="direction" href={href({ kind: 'cook', slug: recipe.slug, step: screenOf(screens, s) })}>
+                        <a className="direction" href={href(host.cook(screenOf(screens, s)))}>
                           {s.nightBefore && <span className="badge badge--night">🌙 Night before</span>}
                           {s.text}
                           {s.timers?.map((t) => (

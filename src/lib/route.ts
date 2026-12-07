@@ -49,6 +49,11 @@ function navigate(path: string, replace: boolean): void {
   notify();
 }
 
+/** Navigate to a path on this site, e.g. one saved with a timer. */
+export function goPath(path: string, { replace = false }: { replace?: boolean } = {}): void {
+  navigate(path, replace);
+}
+
 /** Navigate. `replace` swaps the history entry so step changes don't flood "back". */
 export function go(route: Route, { replace = false }: { replace?: boolean } = {}): void {
   navigate(href(route), replace);
