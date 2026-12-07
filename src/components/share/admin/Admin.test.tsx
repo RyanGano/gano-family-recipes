@@ -1,0 +1,111 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { Recipe } from '../../../api/types';
+import type { AdminApi, AdminSummary, Submission } from '../../../lib/share/api';
+import { TimersProvider } from '../../../lib/timers';
+import { WakeLockProvider } from '../../../lib/wakeLock';
+import { Inbox } from './AdminInbox';
+import { Desk } from './AdminReview';
+
+const draft: Recipe = {
+  slug: 'moms-pot-roast',
+  title: "Mom's Pot Roast",
+  from: 'Grandma Ruth',
+  category: 'Mains',
+  yield: { amount: 6, unit: 'servings' },
+  sections: ['Roast'],
+  ingredients: [{ id: 'roast', section: 'Roast', quantity: 3, unit: 'pound', name: 'chuck roast' }],
+  steps: [{ id: 'roast', section: 'Roast', title: 'Roast it', text: 'Roast the meat until fork tender.', uses: [{ ref: 'roast' }] }],
+};
+
+const submission = (over: Partial<Submission> = {}): Submission => ({
+  id: 'abc123',
+  title: "Mom's Pot Roast",
+  from: 'Grandma Ruth',
+  stage: 'approval',
+  ownerName: 'Jenny',
+  isChange: false,
+  createdAt: '2026-12-01T00:00:00Z',
+  updatedAt: '2026-12-02T00:00:00Z',
+  photos: [
+    { id: 'c1', role: 'card', url: 'https://api.test/c1' },
+    { id: 'd1', role: 'dish', url: 'https://api.test/d1' },
+  ],
+  transcript: { text: 'Pot Roast\n3 lb chuck roast', unclear: [] },
+  openQuestions: [],
+  draft,
+  filled: [{ text: 'Roast about 3 hours', where: 'Roast it' }],
+  changed: [],
+  flags: [],
+  cardPhotosOnRecipe: false,
+  dishPhotoOnRecipe: true,
+  messages: [{ id: 1, author: 'agent', kind: 'notes', body: 'Could use a resting timer.', private: true, at: '2026-12-02T00:00:00Z' }],
+  ...over,
+});
+
+function fakeApi(s: Submission, list: AdminSummary[] = []) {
+  return {
+    list: vi.fn(async () => list),
+    get: vi.fn(async () => s),
+    edit: vi.fn(async () => undefined),
+    approve: vi.fn(async () => undefined),
+    sendBack: vi.fn(async () => undefined),
+    decline: vi.fn(async () => undefined),
+  } satisfies AdminApi;
+}
+
+const wrap = (ui: React.ReactNode) =>
+  render(
+    <WakeLockProvider>
+      <TimersProvider>{ui}</TimersProvider>
+    </WakeLockProvider>,
+  );
+
+beforeAll(() => {
+  window.scrollTo = () => {};
+});
+afterEach(cleanup);
+
+describe('admin inbox', () => {
+  it('puts recipes waiting on the admin first, and says what the rest wait on', async () => {
+    const row = (id: string, title: string, stage: AdminSummary['stage'], flags = 0): AdminSummary => ({ id, title, stage, ownerName: 'Sam', flags, isChange: false, updatedAt: '' });
+    wrap(<Inbox api={fakeApi(submission(), [row('a', 'Lemon Bars', 'approval', 1), row('b', 'Tamales', 'questions'), row('c', 'Aunt Jo’s Chili', 'live')])} name="Ryan" />);
+    const heads = await screen.findAllByRole('heading', { level: 2 });
+    expect(heads.map((h) => h.textContent)).toEqual(['Ready for you · 1', 'In progress · 1', 'Done · 1']);
+    expect(screen.getByText("Waiting on Sam's answers")).toBeTruthy();
+    expect(screen.getByText(/⚠ 1 flag$/)).toBeTruthy();
+  });
+});
+
+describe('review desk', () => {
+  it('shows the draft, the private notes, and the photo choices as decided', async () => {
+    wrap(<Desk api={fakeApi(submission())} id="abc123" />);
+    expect((await screen.findAllByRole('heading', { level: 1, name: "Mom's Pot Roast" })).length).toBeGreaterThan(0);
+    expect(screen.getByText('Could use a resting timer.')).toBeTruthy();
+    expect((screen.getByLabelText('Put the card photos on the recipe too') as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByLabelText("Use Jenny's dish photo") as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText(/Recipe checks pass/)).toBeTruthy();
+  });
+
+  it('sends the draft back to the agent with the note', async () => {
+    const api = fakeApi(submission());
+    wrap(<Desk api={api} id="abc123" />);
+    fireEvent.click(await screen.findByRole('button', { name: /Send back with a note/ }));
+    fireEvent.change(screen.getByLabelText('Note for the agent'), { target: { value: 'Rest the meat 10 minutes' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send it back' }));
+    await waitFor(() => expect(api.sendBack).toHaveBeenCalledWith('abc123', 'Rest the meat 10 minutes'));
+  });
+
+  it('saves a photo choice', async () => {
+    const api = fakeApi(submission());
+    wrap(<Desk api={api} id="abc123" />);
+    fireEvent.click(await screen.findByLabelText('Put the card photos on the recipe too'));
+    await waitFor(() => expect(api.edit).toHaveBeenCalledWith('abc123', { cardPhotos: true, dishPhoto: true }));
+  });
+
+  it('flags a title already in the box', async () => {
+    wrap(<Desk api={fakeApi(submission({ draft: { ...draft, title: 'Breakfast Puffs' } }))} id="abc123" />);
+    expect(await screen.findByText(/The box already has "Breakfast Puffs"/)).toBeTruthy();
+  });
+});
