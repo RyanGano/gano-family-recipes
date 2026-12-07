@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
-import type { Recipe } from '../api/types';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import type { Recipe, Step } from '../api/types';
 import type { CookStep } from '../lib/cookSteps';
 import { findIngredient, formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse } from '../lib/format';
 import { toggle, useChecked, useLastStep, useScale, useTextSize } from '../lib/prefs';
@@ -40,27 +40,31 @@ export function CookMode({ slug, step }: { slug: string; step: number }) {
   return <CookLoaded base={loaded.value} host={host} step={step} />;
 }
 
+/** Extra controls a draft shows over cook mode, given the step on screen (none on gather and done). */
+type Extra = (step: Step | undefined) => ReactNode;
+
 /** Cook mode for a recipe that isn't in the box: a draft sent in through "Share a recipe". */
-export function DraftCookMode({ recipe, host, step }: { recipe: Recipe; host: RecipeHost; step: number }) {
-  return <CookLoaded base={recipe} host={host} step={step} />;
+export function DraftCookMode({ recipe, host, step, extra }: { recipe: Recipe; host: RecipeHost; step: number; extra?: Extra }) {
+  return <CookLoaded base={recipe} host={host} step={step} extra={extra} />;
 }
 
-function CookLoaded({ base, host, step }: { base: Recipe; host: RecipeHost; step: number }) {
+function CookLoaded({ base, host, step, extra }: { base: Recipe; host: RecipeHost; step: number; extra?: Extra }) {
   const [picks, setPicks] = usePicks(host.key);
   const recipe = useMemo(() => applyPicks(base, picks), [base, picks]);
   const screens = useCookSteps(recipe);
   if (!screens) return <div className="cook" />;
-  return <CookView recipe={recipe} host={host} screens={screens} requested={step} picks={picks} setPicks={setPicks} />;
+  return <CookView recipe={recipe} host={host} screens={screens} requested={step} picks={picks} setPicks={setPicks} extra={extra} />;
 }
 
 function CookView({
   recipe,
   host,
+  extra,
   screens,
   requested,
   picks,
   setPicks,
-}: { recipe: Recipe; host: RecipeHost; screens: CookStep[]; requested: number; picks: Picks; setPicks: (p: Picks) => void }) {
+}: { recipe: Recipe; host: RecipeHost; screens: CookStep[]; requested: number; picks: Picks; setPicks: (p: Picks) => void; extra?: Extra }) {
   const total = screens.length;
   const last = total + 1;
   const index = Math.min(Math.max(requested, 0), last);
@@ -335,6 +339,7 @@ function CookView({
         )}
       </nav>
 
+      {extra?.(step)}
       {toast && <div className="toast" role="status">{toast}</div>}
 
       {voiceProblem && (

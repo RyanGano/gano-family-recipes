@@ -1,0 +1,233 @@
+import type { Recipe } from '../../api/types';
+
+/**
+ * The client for "Share a recipe". The server is the shared Build My App API, which keeps the
+ * submissions, photos and conversation; this site only shows them. Its address is set at build
+ * time (VITE_SHARE_API_URL); without one, sharing is turned off.
+ */
+export const apiBase = (import.meta.env.VITE_SHARE_API_URL ?? '').replace(/\/$/, '');
+export const sharingEnabled = apiBase.length > 0;
+
+export type Stage =
+  | 'new'
+  | 'reading'
+  | 'check-reading'
+  | 'thinking'
+  | 'questions'
+  | 'review'
+  | 'revising'
+  | 'approval'
+  | 'publishing'
+  | 'live'
+  | 'declined'
+  | 'withdrawn';
+
+export interface Question {
+  id: string;
+  text: string;
+  choices: string[];
+}
+
+export interface Answer {
+  questionId: string;
+  question: string;
+  answer: string;
+}
+
+export interface StepNote {
+  step: string;
+  note: string;
+}
+
+export interface FilledCheck {
+  index: number;
+  ok: boolean;
+  note?: string | null;
+}
+
+export interface Message {
+  id: number;
+  author: 'user' | 'agent' | 'admin';
+  kind: string;
+  body: string;
+  questions?: Question[] | null;
+  answers?: Answer[] | null;
+  notes?: StepNote[] | null;
+  filled?: FilledCheck[] | null;
+  url?: string | null;
+  private: boolean;
+  at: string;
+}
+
+export interface SubmissionPhoto {
+  id: string;
+  role: 'card' | 'dish';
+  url: string;
+}
+
+export interface Submission {
+  id: string;
+  title: string;
+  from?: string | null;
+  story?: string | null;
+  sourceText?: string | null;
+  stage: Stage;
+  ownerName: string;
+  slug?: string | null;
+  liveSlug?: string | null;
+  isChange: boolean;
+  createdAt: string;
+  updatedAt: string;
+  photos: SubmissionPhoto[];
+  transcript?: { text: string; unclear: { text: string; guesses: string[] }[] } | null;
+  openQuestions: Question[];
+  draft?: Recipe | null;
+  filled: { text: string; where: string }[];
+  changed: string[];
+  flags: string[];
+  cardPhotosOnRecipe: boolean;
+  dishPhotoOnRecipe: boolean;
+  messages: Message[];
+}
+
+export interface SubmissionSummary {
+  id: string;
+  title: string;
+  stage: Stage;
+  needsYou: boolean;
+  hasNews: boolean;
+  liveSlug?: string | null;
+  updatedAt: string;
+}
+
+export interface AdminSummary {
+  id: string;
+  title: string;
+  stage: Stage;
+  ownerName: string;
+  flags: number;
+  isChange: boolean;
+  liveSlug?: string | null;
+  updatedAt: string;
+}
+
+/** A refusal from the API, with its short reason and a title fit to show. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly reason: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const USER_KEY = 'share.user';
+
+export interface ShareUser {
+  id: string;
+  name: string;
+  token: string;
+}
+
+/** The browser's sharing identity: a name and a secret token, no account. */
+export function currentUser(): ShareUser | null {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(USER_KEY) ?? 'null');
+    if (raw && typeof raw === 'object' && 'token' in raw && 'name' in raw && 'id' in raw) {
+      const { id, name, token } = raw as Record<string, unknown>;
+      if (typeof id === 'string' && typeof name === 'string' && typeof token === 'string') return { id, name, token };
+    }
+  } catch {
+    // fall through
+  }
+  return null;
+}
+
+/** The user for this browser, made on first use with the name they gave, renamed if it changed. */
+export async function ensureUser(name: string): Promise<ShareUser> {
+  const existing = currentUser();
+  if (existing) {
+    if (existing.name !== name.trim()) {
+      const renamed = await call<{ id: string; name: string }>('PUT', '/api/users/me', { name: name.trim() });
+      const user = { ...existing, name: renamed.name };
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      return user;
+    }
+    return existing;
+  }
+  const created = await call<ShareUser>('POST', '/api/users', { name: name.trim() });
+  localStorage.setItem(USER_KEY, JSON.stringify(created));
+  return created;
+}
+
+type Auth = { user?: boolean; admin?: () => Promise<string> };
+
+export async function call<T>(method: string, path: string, body?: unknown, auth: Auth = { user: true }): Promise<T> {
+  const headers: Record<string, string> = {};
+  let payload: BodyInit | undefined;
+  if (body instanceof Blob) {
+    headers['Content-Type'] = body.type || 'image/jpeg';
+    payload = body;
+  } else if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    payload = JSON.stringify(body);
+  }
+  const user = auth.user ? currentUser() : null;
+  if (user) headers['X-User'] = user.token;
+  if (auth.admin) headers.Authorization = `Bearer ${await auth.admin()}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase}${path}`, { method, headers, body: payload });
+  } catch {
+    throw new ApiError(0, 'offline', "We couldn't reach the server. Check your connection and try again.");
+  }
+  const text = await response.text();
+  if (!response.ok) {
+    let reason = 'error';
+    let title = 'Something went wrong. Try again in a minute.';
+    try {
+      const problem = JSON.parse(text) as { reason?: string; title?: string };
+      reason = problem.reason ?? reason;
+      title = problem.title ?? title;
+    } catch {
+      if (response.status === 429) title = 'Too many tries. Wait a few minutes.';
+    }
+    throw new ApiError(response.status, reason, title);
+  }
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+/** A photo's full address; the API gives paths. */
+export const photoAddress = (url: string) => (url.startsWith('/') ? `${apiBase}${url}` : url);
+
+export const share = {
+  mine: () => call<SubmissionSummary[]>('GET', '/api/recipes/mine'),
+  get: (id: string) => call<Submission>('GET', `/api/recipes/submissions/${id}`),
+  create: (body: { title: string; from?: string; story?: string; text?: string }) =>
+    call<{ id: string }>('POST', '/api/recipes/submissions', body),
+  addPhoto: (id: string, role: 'card' | 'dish', photo: Blob) =>
+    call<SubmissionPhoto>('POST', `/api/recipes/submissions/${id}/photos?role=${role}`, photo),
+  removePhoto: (id: string, photoId: string) => call<void>('DELETE', `/api/recipes/submissions/${id}/photos/${photoId}`),
+  send: (id: string) => call<void>('POST', `/api/recipes/submissions/${id}/send`),
+  reading: (id: string, text: string) => call<void>('POST', `/api/recipes/submissions/${id}/reading`, { text }),
+  answers: (id: string, answers: { questionId: string; answer: string }[]) =>
+    call<void>('POST', `/api/recipes/submissions/${id}/answers`, { answers }),
+  review: (id: string, body: { send: boolean; notes: StepNote[]; filled: FilledCheck[] }) =>
+    call<void>('POST', `/api/recipes/submissions/${id}/review`, body),
+  withdraw: (id: string) => call<void>('POST', `/api/recipes/submissions/${id}/withdraw`),
+  change: (id: string, text: string) => call<void>('POST', `/api/recipes/submissions/${id}/change`, { text }),
+};
+
+/** The draft as the site shows it: with the photos that will go on it, at full addresses. */
+export function previewRecipe(s: Submission, opts: { cardPhotos?: boolean; dishPhoto?: boolean } = {}): Recipe | undefined {
+  if (!s.draft) return undefined;
+  const dish = opts.dishPhoto ?? s.dishPhotoOnRecipe;
+  const cards = opts.cardPhotos ?? s.cardPhotosOnRecipe;
+  const photos = [
+    ...s.photos.filter((p) => p.role === 'dish' && dish).map((p) => ({ src: photoAddress(p.url), caption: 'The finished dish' })),
+    ...s.photos.filter((p) => p.role === 'card' && cards).map((p, i) => ({ src: photoAddress(p.url), caption: `The recipe card, page ${i + 1}` })),
+  ];
+  return { ...s.draft, photos: photos.length ? photos : s.draft.photos };
+}

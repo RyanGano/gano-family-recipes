@@ -38,3 +38,12 @@ interface Window {
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
   webkitAudioContext?: typeof AudioContext;
 }
+
+// Build-time settings (see .github/workflows/deploy.yml).
+interface ImportMetaEnv {
+  /** The shared API that keeps recipes sent in through "Share a recipe". Unset: sharing is off. */
+  readonly VITE_SHARE_API_URL?: string;
+  /** Microsoft sign-in for /admin: the app registration and its tenant. */
+  readonly VITE_ADMIN_CLIENT_ID?: string;
+  readonly VITE_ADMIN_TENANT_ID?: string;
+}

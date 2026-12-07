@@ -6,11 +6,30 @@ import { useEffect, useState } from 'react';
  *   /                          recipe box
  *   /recipe/<slug>             recipe card
  *   /recipe/<slug>/cook/<n>    cook mode, step n (0 = "gather" screen)
+ *   /share                     "Share a recipe": start
+ *   /share/<id>                a recipe sent in: whatever step it is at
+ *   /share/<id>/cook/<n>       its draft in cook mode
+ *   /mine                      "My recipes"
+ *   /admin                     the admin's recipe inbox
+ *   /admin/<id>                the admin's review of one recipe
+ *   /admin/<id>/cook/<n>       its draft in cook mode
  */
 export type Route =
   | { kind: 'box' }
   | { kind: 'recipe'; slug: string }
-  | { kind: 'cook'; slug: string; step: number };
+  | { kind: 'cook'; slug: string; step: number }
+  | { kind: 'share-start' }
+  | { kind: 'share'; id: string }
+  | { kind: 'share-cook'; id: string; step: number }
+  | { kind: 'mine' }
+  | { kind: 'admin' }
+  | { kind: 'admin-item'; id: string }
+  | { kind: 'admin-cook'; id: string; step: number };
+
+const stepOf = (part: string | undefined) => {
+  const step = Number.parseInt(part ?? '0', 10);
+  return Number.isFinite(step) && step >= 0 ? step : 0;
+};
 
 export function parseRoute(path: string): Route {
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
@@ -20,6 +39,17 @@ export function parseRoute(path: string): Route {
       return { kind: 'cook', slug: parts[1], step: Number.isFinite(step) && step >= 0 ? step : 0 };
     }
     return { kind: 'recipe', slug: parts[1] };
+  }
+  if (parts[0] === 'share') {
+    if (!parts[1]) return { kind: 'share-start' };
+    if (parts[2] === 'cook') return { kind: 'share-cook', id: parts[1], step: stepOf(parts[3]) };
+    return { kind: 'share', id: parts[1] };
+  }
+  if (parts[0] === 'mine') return { kind: 'mine' };
+  if (parts[0] === 'admin') {
+    if (!parts[1]) return { kind: 'admin' };
+    if (parts[2] === 'cook') return { kind: 'admin-cook', id: parts[1], step: stepOf(parts[3]) };
+    return { kind: 'admin-item', id: parts[1] };
   }
   return { kind: 'box' };
 }
@@ -32,6 +62,20 @@ export function href(route: Route): string {
       return `/recipe/${encodeURIComponent(route.slug)}`;
     case 'cook':
       return `/recipe/${encodeURIComponent(route.slug)}/cook/${route.step}`;
+    case 'share-start':
+      return '/share';
+    case 'share':
+      return `/share/${encodeURIComponent(route.id)}`;
+    case 'share-cook':
+      return `/share/${encodeURIComponent(route.id)}/cook/${route.step}`;
+    case 'mine':
+      return '/mine';
+    case 'admin':
+      return '/admin';
+    case 'admin-item':
+      return `/admin/${encodeURIComponent(route.id)}`;
+    case 'admin-cook':
+      return `/admin/${encodeURIComponent(route.id)}/cook/${route.step}`;
     default: {
       const _exhaustive: never = route;
       return _exhaustive;

@@ -1,0 +1,183 @@
+import { useState } from 'react';
+import type { Step } from '../../api/types';
+import { ADMIN_NAME } from './names';
+import { formatTimerLength } from '../../lib/format';
+import { href } from '../../lib/route';
+import { share, type Submission } from '../../lib/share/api';
+import { readNotes, writeNotes, type ReviewNotes } from '../../lib/share/drafts';
+import { useAction } from '../../lib/share/useShare';
+
+/** The newest draft's message id: notes made on an older draft don't carry over. */
+export const draftKey = (s: Submission) => String([...s.messages].reverse().find((m) => m.kind === 'draft')?.id ?? 0);
+
+/** Short tags for what a step does on the phone: heat, timers, checklist, tip. */
+export function stepTags(step: Step): string[] {
+  const tags: string[] = [];
+  if (step.temperature) tags.push(`🌡 ${step.temperature.degrees}°${step.temperature.unit}`);
+  for (const t of step.timers ?? []) tags.push(`⏱ ${formatTimerLength(t)}`);
+  if (step.checklist?.length) tags.push('✓ checklist');
+  if (step.whileWaiting) tags.push('while you wait');
+  if (step.nightBefore) tags.push('night before');
+  if (step.tip) tags.push('tip');
+  return tags;
+}
+
+/** Step 4: every cook-mode screen of the draft, to mark right or to note what's off. */
+export function ReviewStep({ submission: s, reload }: { submission: Submission; reload: () => Promise<void> }) {
+  const recipe = s.draft;
+  const key = draftKey(s);
+  const [notes, setNotesState] = useState<ReviewNotes>(() => readNotes(s.id, key));
+  const [editing, setEditing] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(!s.isChange || s.changed.length === 0);
+  const action = useAction();
+  if (!recipe) return null;
+
+  const setNotes = (next: ReviewNotes) => {
+    setNotesState(next);
+    writeNotes(s.id, key, next);
+  };
+  const noteFor = (step: string) => notes.steps[step] ?? '';
+  const setNote = (step: string, note: string) => {
+    const steps = { ...notes.steps };
+    if (note) steps[step] = note;
+    else delete steps[step];
+    setNotes({ ...notes, steps, ok: notes.ok.filter((x) => x !== step) });
+  };
+  const toggleOk = (step: string) =>
+    setNotes({ ...notes, ok: notes.ok.includes(step) ? notes.ok.filter((x) => x !== step) : [...notes.ok, step] });
+  const setFilled = (index: number, value: { ok: boolean; note?: string } | undefined) => {
+    const filled = { ...notes.filled };
+    if (value) filled[index] = value;
+    else delete filled[index];
+    setNotes({ ...notes, filled });
+  };
+
+  const stepNotes = Object.entries(notes.steps)
+    .filter(([, note]) => note.trim())
+    .map(([step, note]) => ({ step, note: note.trim() }));
+  const filledChecks = Object.entries(notes.filled).map(([index, v]) => ({ index: Number(index), ok: v.ok, note: v.note?.trim() || null }));
+  const hasChanges = stepNotes.length > 0 || filledChecks.some((f) => !f.ok);
+
+  const submit = (send: boolean) =>
+    void action.run(async () => {
+      await share.review(s.id, { send, notes: send ? [] : stepNotes, filled: filledChecks });
+      await reload();
+    });
+
+  const steps = recipe.steps.map((step, i) => ({ step, num: i + 1 })).filter(({ step }) => showAll || s.changed.includes(step.id));
+
+  return (
+    <>
+      <article className="index-card share-card">
+        <a className="btn btn--sage btn--big" href={href({ kind: 'share-cook', id: s.id, step: 0 })}>
+          ▶ Try it in cook mode
+        </a>
+        <p className="share-kicker">
+          {s.isChange && !showAll ? `${steps.length} changed ${steps.length === 1 ? 'screen' : 'screens'}` : `${recipe.steps.length} screens`} · tap one to check it
+        </p>
+        {s.isChange && s.changed.length > 0 && (
+          <button className="link-btn" onClick={() => setShowAll(!showAll)}>
+            {showAll ? 'Show only what changed' : 'Show every screen'}
+          </button>
+        )}
+        <ol className="share-steps">
+          {steps.map(({ step, num }) => {
+            const note = noteFor(step.id);
+            const ok = notes.ok.includes(step.id);
+            return (
+              <li key={step.id} className="share-step">
+                <div className="share-step__row">
+                  <span className="share-step__num">{num}</span>
+                  <div className="share-step__body">
+                    <b className="share-step__title">
+                      {step.title}
+                      {s.changed.includes(step.id) && <span className="share-tag share-tag--changed">Changed</span>}
+                    </b>
+                    <p className="share-step__text">{step.text}</p>
+                    <div className="share-tags">
+                      {stepTags(step).map((t) => (
+                        <span key={t} className="share-tag">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="share-step__actions">
+                    <button className={`share-ok ${ok ? 'is-on' : ''}`} aria-pressed={ok} onClick={() => toggleOk(step.id)} disabled={!!note}>
+                      {ok ? '✓' : 'Looks right'}
+                    </button>
+                    <button className={`share-ok share-ok--flag ${note ? 'is-on' : ''}`} onClick={() => setEditing(editing === step.id ? null : step.id)} aria-label={`Note on step ${num}`}>
+                      ✎
+                    </button>
+                  </div>
+                </div>
+                {(editing === step.id || note) && (
+                  <textarea
+                    className="field__input share-note"
+                    rows={2}
+                    value={note}
+                    maxLength={1000}
+                    autoFocus={editing === step.id}
+                    placeholder="What's off? Say it in your own words."
+                    onChange={(e) => setNote(step.id, e.target.value)}
+                    aria-label={`Your note on step ${num}`}
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ol>
+
+        {s.filled.length > 0 && (
+          <>
+            <p className="share-kicker">We filled these in. Right?</p>
+            <ul className="share-filled">
+              {s.filled.map((f, i) => {
+                const check = notes.filled[i];
+                return (
+                  <li key={i}>
+                    <div className="share-filled__row">
+                      <span>
+                        {f.text} <small className="share-muted">({f.where})</small>
+                      </span>
+                      <button className={`share-ok ${check?.ok ? 'is-on' : ''}`} aria-pressed={check?.ok === true} onClick={() => setFilled(i, check?.ok ? undefined : { ok: true })}>
+                        ✓
+                      </button>
+                      <button className={`share-ok share-ok--flag ${check && !check.ok ? 'is-on' : ''}`} aria-pressed={check?.ok === false} onClick={() => setFilled(i, check && !check.ok ? undefined : { ok: false, note: '' })}>
+                        ✗
+                      </button>
+                    </div>
+                    {check && !check.ok && (
+                      <input
+                        className="field__input share-note"
+                        value={check.note ?? ''}
+                        maxLength={1000}
+                        placeholder="How does your family do it?"
+                        onChange={(e) => setFilled(i, { ok: false, note: e.target.value })}
+                        aria-label={`What's right instead of: ${f.text}`}
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+
+        <label className="field">
+          <span>Anything else?</span>
+          <textarea className="field__input" rows={2} maxLength={1000} value={noteFor('')} onChange={(e) => setNote('', e.target.value)} placeholder="A note about the whole recipe (optional)" />
+        </label>
+        {action.error && <p className="share-error">{action.error}</p>}
+      </article>
+      <nav className="share-bottom share-bottom--two">
+        <button className="btn btn--big" disabled={!hasChanges || action.busy} onClick={() => submit(false)}>
+          Ask for changes
+        </button>
+        <button className="btn btn--primary btn--big" disabled={hasChanges || action.busy} onClick={() => submit(true)} title={hasChanges ? 'Send your notes as changes first' : undefined}>
+          Send to {ADMIN_NAME} ›
+        </button>
+      </nav>
+    </>
+  );
+}
