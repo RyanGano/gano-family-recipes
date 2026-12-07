@@ -1,0 +1,85 @@
+import { execFile } from 'node:child_process'
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { runnerImport } from 'vite'
+import { describe, expect, it } from 'vitest'
+
+const run = promisify(execFile)
+const here = (p) => fileURLToPath(new URL(p, import.meta.url))
+const script = here('./import-submission.mjs')
+const submission = JSON.parse(readFileSync(here('./fixtures/submission.json'), 'utf8'))
+
+/** A copy of the repo's recipe folder to import into. */
+function sandbox() {
+  const root = mkdtempSync(join(tmpdir(), 'import-submission-'))
+  cpSync(here('../src/api'), join(root, 'src', 'api'), { recursive: true })
+  cpSync(here('../src/lib/validate.ts'), join(root, 'src', 'lib', 'validate.ts'))
+  return root
+}
+
+async function importInto(root, body) {
+  const file = join(root, `submission-${Math.random().toString(36).slice(2)}.json`)
+  writeFileSync(file, JSON.stringify(body))
+  try {
+    const { stdout } = await run(process.execPath, [script, file, '--root', root])
+    return { code: 0, out: stdout.trim() }
+  } catch (error) {
+    return { code: error.code, out: error.stderr.trim() }
+  }
+}
+
+const load = async (path) => (await runnerImport(path, { configFile: false, logLevel: 'silent' })).module
+
+describe('import-submission', { timeout: 60_000 }, () => {
+  it('writes the recipe file, adds it to the box, and saves the photos dish first', async () => {
+    const root = sandbox()
+    expect(await importInto(root, submission)).toEqual({ code: 0, out: 'Added sunday-pot-roast (sundayPotRoast) with 3 photos.' })
+
+    const source = readFileSync(join(root, 'src/api/recipes/sunday-pot-roast.ts'), 'utf8')
+    await expect(source).toMatchFileSnapshot('./fixtures/imported-recipe.ts.snap')
+    for (const f of ['sunday-pot-roast-dish.jpg', 'sunday-pot-roast-card-1.jpg', 'sunday-pot-roast-card-2.jpg']) {
+      expect(existsSync(join(root, 'public/photos', f))).toBe(true)
+    }
+
+    // Loaded back, it is the approved draft plus who shared it and its photos.
+    const { allRecipes } = await load(join(root, 'src/api/recipes/index.ts'))
+    const added = allRecipes.find((r) => r.slug === 'sunday-pot-roast')
+    expect(added).toEqual({
+      ...submission.recipe,
+      sharedBy: 'Jenny',
+      photos: [
+        { src: 'photos/sunday-pot-roast-dish.jpg', caption: 'The finished dish' },
+        { src: 'photos/sunday-pot-roast-card-1.jpg', caption: 'The original card, page 1' },
+        { src: 'photos/sunday-pot-roast-card-2.jpg', caption: 'The original card, page 2' },
+      ],
+    })
+    const { validateRecipe } = await load(join(root, 'src/lib/validate.ts'))
+    expect(validateRecipe(added, allRecipes)).toEqual([])
+  })
+
+  it('refuses a slug already in the box', async () => {
+    const root = sandbox()
+    const { code, out } = await importInto(root, { ...submission, slug: 'breakfast-puffs' })
+    expect(code).toBe(1)
+    expect(out).toContain('already has a recipe at breakfast-puffs')
+  })
+
+  it('replaces a live recipe on a change, keeping its export and dropping photos no longer chosen', async () => {
+    const root = sandbox()
+    await importInto(root, submission)
+    const index = readFileSync(join(root, 'src/api/recipes/index.ts'), 'utf8')
+    const changed = { ...submission, replaces: 'sunday-pot-roast', recipe: { ...submission.recipe, title: 'Sunday Pot Roast (fixed)' }, photos: [submission.photos[1]] }
+    expect(await importInto(root, changed)).toEqual({ code: 0, out: 'Updated sunday-pot-roast (sundayPotRoast) with 1 photo.' })
+    expect(readFileSync(join(root, 'src/api/recipes/index.ts'), 'utf8')).toBe(index)
+    expect(readFileSync(join(root, 'src/api/recipes/sunday-pot-roast.ts'), 'utf8')).toContain("title: 'Sunday Pot Roast (fixed)'")
+    expect(existsSync(join(root, 'public/photos/sunday-pot-roast-card-1.jpg'))).toBe(false)
+  })
+
+  it('refuses a change to a recipe that is not in the box', async () => {
+    const root = sandbox()
+    expect((await importInto(root, { ...submission, replaces: 'sunday-pot-roast' })).code).toBe(1)
+  })
+})
