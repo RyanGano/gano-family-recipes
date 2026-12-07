@@ -155,6 +155,10 @@ describe('recipe box card extras', () => {
     ]);
   });
 
+  it("doesn't stamp who shared a recipe", () => {
+    expect(recipeStamps({ ...breakfastPuffs, sharedBy: 'Jenny' })).toEqual([]);
+  });
+
   it('lists what to buy once each, scaled', () => {
     expect(buyList(applyPicks(orangeTwists, {}), 1)).toEqual([
       '1 package yeast',
