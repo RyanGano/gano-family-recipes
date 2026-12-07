@@ -1,0 +1,108 @@
+import { useRef, useState } from 'react';
+import { photoAddress, share, type Submission } from '../../lib/share/api';
+import { shrinkPhoto } from '../../lib/share/photos';
+import { useAction } from '../../lib/share/useShare';
+
+const MAX_PHOTOS = 8;
+
+/** Photos of the card, front and back and any more pages, plus one of the finished dish if they have it. */
+export function PhotoStep({ submission: s, reload }: { submission: Submission; reload: () => Promise<void> }) {
+  const cards = s.photos.filter((p) => p.role === 'card');
+  const dish = s.photos.find((p) => p.role === 'dish');
+  const [uploading, setUploading] = useState(0);
+  const action = useAction();
+  const cardInput = useRef<HTMLInputElement>(null);
+  const dishInput = useRef<HTMLInputElement>(null);
+  const full = s.photos.length >= MAX_PHOTOS;
+
+  const upload = (role: 'card' | 'dish', files: FileList | null) => {
+    const list = [...(files ?? [])].slice(0, MAX_PHOTOS - s.photos.length);
+    if (!list.length) return;
+    setUploading(list.length);
+    void action
+      .run(async () => {
+        for (const file of list) {
+          await share.addPhoto(s.id, role, await shrinkPhoto(file));
+          setUploading((n) => n - 1);
+        }
+      })
+      .finally(() => {
+        setUploading(0);
+        void reload();
+      });
+  };
+
+  const remove = (photoId: string) =>
+    void action.run(async () => {
+      await share.removePhoto(s.id, photoId);
+      await reload();
+    });
+
+  const send = () =>
+    void action.run(async () => {
+      await share.send(s.id);
+      await reload();
+    });
+
+  return (
+    <>
+      <article className="index-card share-card">
+        <p className="share-kicker">The recipe card</p>
+        <ul className="share-photos">
+          {cards.map((p, i) => (
+            <li key={p.id} className="share-polaroid">
+              <img src={photoAddress(p.url)} alt={`Page ${i + 1} of the card`} />
+              <span>Page {i + 1}</span>
+              <button className="share-polaroid__remove" onClick={() => remove(p.id)} aria-label={`Remove page ${i + 1}`} disabled={action.busy}>
+                ✕
+              </button>
+            </li>
+          ))}
+          {!full && (
+            <li>
+              <button className="share-add-photo" onClick={() => cardInput.current?.click()} disabled={action.busy}>
+                <b aria-hidden>＋</b>
+                {cards.length ? 'Another page' : 'Photo of the card'}
+              </button>
+            </li>
+          )}
+        </ul>
+
+        <p className="share-kicker">The finished dish · optional</p>
+        <ul className="share-photos">
+          {dish ? (
+            <li className="share-polaroid">
+              <img src={photoAddress(dish.url)} alt="The finished dish" />
+              <span>The dish</span>
+              <button className="share-polaroid__remove" onClick={() => remove(dish.id)} aria-label="Remove the dish photo" disabled={action.busy}>
+                ✕
+              </button>
+            </li>
+          ) : (
+            !full && (
+              <li>
+                <button className="share-add-photo share-add-photo--dish" onClick={() => dishInput.current?.click()} disabled={action.busy}>
+                  <b aria-hidden>🍽</b>
+                  Photo of the dish
+                  <small>Goes on the recipe card</small>
+                </button>
+              </li>
+            )
+          )}
+        </ul>
+
+        <input ref={cardInput} type="file" accept="image/*" multiple hidden onChange={(e) => (upload('card', e.target.files), (e.target.value = ''))} />
+        <input ref={dishInput} type="file" accept="image/*" hidden onChange={(e) => (upload('dish', e.target.files), (e.target.value = ''))} />
+
+        {uploading > 0 && <p className="share-muted">Sending {uploading === 1 ? 'a photo' : `${uploading} photos`}…</p>}
+        <p className="share-muted">Tip: lay the card flat near a window. Messy is fine: margin notes and crossed-out amounts help us.</p>
+        {action.error && <p className="share-error">{action.error}</p>}
+      </article>
+      <nav className="share-bottom">
+        <button className="btn btn--primary btn--big" disabled={!cards.length || action.busy} onClick={send}>
+          Send it in ›
+        </button>
+      </nav>
+    </>
+  );
+}

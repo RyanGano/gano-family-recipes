@@ -8,6 +8,7 @@ import { BuyLink } from './BuyList';
 import { handPlaced } from '../lib/handPlaced';
 import { Stamps } from './Stamps';
 import { WakeToggle } from './WakeToggle';
+import { BoxEntry } from './share/BoxEntry';
 
 const ALL = 'All';
 
@@ -63,6 +64,7 @@ export function RecipeBox() {
         {list.kind === 'loading' && <p className="box-empty">Opening the box…</p>}
         {list.kind === 'ready' && shown.length === 0 && <p className="box-empty">No cards match that search.</p>}
         <ul className="card-stack">
+          {tab === ALL && !query && <BoxEntry />}
           {shown.map((r) => {
             const stamps = recipeStamps(r);
             const time = timeLine(r);
