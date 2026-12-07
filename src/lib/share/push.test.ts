@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiBase } from './api';
 import { pushState, turnOnPush } from './push';
 
 const user = { id: 'u1', name: 'Ruth', token: 'secret-token' };
@@ -48,7 +49,7 @@ describe('turnOnPush', () => {
     expect(navigator.serviceWorker.register).toHaveBeenCalledWith('/sw.js');
     expect(registration.pushManager.subscribe).toHaveBeenCalledWith({ userVisibleOnly: true, applicationServerKey: new Uint8Array([4, 0, 0]) });
     const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
-    expect(url).toBe('http://localhost:5090/api/push/subscription');
+    expect(url).toBe(`${apiBase}/api/push/subscription`);
     expect(init.method).toBe('PUT');
     expect(init.headers).toEqual({ 'Content-Type': 'application/json', 'X-User': 'secret-token' });
     expect(JSON.parse(init.body as string)).toEqual({ endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'p-key', auth: 'a-key' } });
