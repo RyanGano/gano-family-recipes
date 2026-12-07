@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { share, type Submission } from '../../lib/share/api';
 import { useAction } from '../../lib/share/useShare';
+import { OptionList } from './OptionList';
 
 const LEAVE_OUT = "I don't know. Leave it out.";
 
@@ -25,35 +26,43 @@ export function QuestionsStep({ submission: s, reload }: { submission: Submissio
       await reload();
     });
 
+  const pick = (id: string, answer: string, typingNow = false) => {
+    setTyping((t) => ({ ...t, [id]: typingNow }));
+    set(id, answer);
+  };
+
   return (
     <>
       <article className="index-card share-card">
         {message && <p className="share-muted">{message}</p>}
+        {questions.some((q) => q.choices.length) && (
+          <p className="share-hint">We've ticked our best guess for each one. If it's right, leave it. Tap another answer to change it.</p>
+        )}
         {questions.map((q) => {
           const answer = answers[q.id] ?? '';
-          const custom = typing[q.id] || (answer && !q.choices.includes(answer) && answer !== LEAVE_OUT);
+          const custom = !!typing[q.id] || (!!answer && !q.choices.includes(answer) && answer !== LEAVE_OUT);
           return (
             <fieldset key={q.id} className="share-question">
               <legend className="share-question__text">{q.text}</legend>
-              <div className="share-chips">
-                {q.choices.map((c) => (
-                  <button
-                    key={c}
-                    className={`share-chip ${answer === c ? 'is-on' : ''}`}
-                    aria-pressed={answer === c}
-                    onClick={() => (setTyping((t) => ({ ...t, [q.id]: false })), set(q.id, c))}
-                  >
-                    {c}
-                  </button>
-                ))}
-                <button
-                  className={`share-chip share-chip--dashed ${custom ? 'is-on' : ''}`}
-                  aria-pressed={!!custom}
-                  onClick={() => (setTyping((t) => ({ ...t, [q.id]: true })), set(q.id, ''))}
-                >
-                  {q.choices.length ? 'Something else…' : 'Type an answer…'}
-                </button>
-              </div>
+              <OptionList
+                label={q.text}
+                options={[
+                  ...q.choices.map((c, i) => ({
+                    key: `c${i}`,
+                    label: c,
+                    note: i === 0 ? 'Our best guess' : undefined,
+                    on: !custom && answer === c,
+                    onPick: () => pick(q.id, c),
+                  })),
+                  {
+                    key: 'custom',
+                    label: q.choices.length ? 'Something else…' : 'Type an answer…',
+                    on: custom,
+                    onPick: () => !custom && pick(q.id, '', true),
+                  },
+                  { key: 'leave', label: "I don't know, leave it out", on: answer === LEAVE_OUT, onPick: () => pick(q.id, LEAVE_OUT) },
+                ]}
+              />
               {custom && (
                 <input
                   className="field__input"
@@ -65,9 +74,6 @@ export function QuestionsStep({ submission: s, reload }: { submission: Submissio
                   aria-label={`Your answer to: ${q.text}`}
                 />
               )}
-              <button className={`link-btn share-leave-out ${answer === LEAVE_OUT ? 'is-on' : ''}`} onClick={() => (setTyping((t) => ({ ...t, [q.id]: false })), set(q.id, LEAVE_OUT))}>
-                {answer === LEAVE_OUT ? '✓ ' : ''}I don't know, leave it out
-              </button>
             </fieldset>
           );
         })}

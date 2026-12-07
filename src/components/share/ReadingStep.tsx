@@ -1,15 +1,29 @@
 import { useState } from 'react';
 import { share, type Submission } from '../../lib/share/api';
 import { useAction } from '../../lib/share/useShare';
+import { OptionList } from './OptionList';
 
 /** "Here's what we read": the transcript, editable, with the parts we couldn't read offered as guesses. */
 export function ReadingStep({ submission: s, reload }: { submission: Submission; reload: () => Promise<void> }) {
   const transcript = s.transcript ?? { text: '', unclear: [] };
   const [text, setText] = useState(transcript.text);
   const action = useAction();
-  const open = transcript.unclear.filter((u) => text.includes(u.text));
+  // Which guess was picked for each unclear part, so the pick stays shown and can be changed or undone.
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  const showing = (part: string) => picked[part] ?? part;
+  const open = transcript.unclear.filter((u) => text.includes(showing(u.text)));
+  const waiting = open.filter((u) => !picked[u.text]);
 
-  const pick = (part: string, guess: string) => setText((t) => t.replace(part, guess));
+  const pick = (part: string, guess: string) => {
+    const next = picked[part] === guess ? part : guess;
+    setText((t) => t.replace(showing(part), next));
+    setPicked((p) => {
+      const rest = { ...p };
+      if (next === part) delete rest[part];
+      else rest[part] = next;
+      return rest;
+    });
+  };
   const confirm = () =>
     void action.run(async () => {
       await share.reading(s.id, text);
@@ -25,14 +39,11 @@ export function ReadingStep({ submission: s, reload }: { submission: Submission;
               <p className="share-question__text">
                 We couldn't quite read this: <mark>{u.text}</mark>
               </p>
-              <div className="share-chips">
-                {u.guesses.map((g) => (
-                  <button key={g} className="share-chip" onClick={() => pick(u.text, g)}>
-                    {g}
-                  </button>
-                ))}
-                <span className="share-muted">or fix it in the text below</span>
-              </div>
+              <OptionList
+                label={`We couldn't quite read: ${u.text}`}
+                options={u.guesses.map((g) => ({ key: g, label: g, on: picked[u.text] === g, onPick: () => pick(u.text, g) }))}
+              />
+              <p className="share-muted">{picked[u.text] ? '✓ Changed in the text below. Tap it again to undo.' : 'Tap the right one, or fix it in the text below.'}</p>
             </div>
           ))}
         </article>
@@ -51,7 +62,7 @@ export function ReadingStep({ submission: s, reload }: { submission: Submission;
       </article>
       <nav className="share-bottom">
         <button className="btn btn--primary btn--big" disabled={!text.trim() || action.busy} onClick={confirm}>
-          {open.length ? 'Looks right anyway ›' : "That's right ›"}
+          {waiting.length ? 'Looks right anyway ›' : "That's right ›"}
         </button>
       </nav>
     </>

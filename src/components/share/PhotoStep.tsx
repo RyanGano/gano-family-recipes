@@ -13,6 +13,8 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
   const action = useAction();
   const cardInput = useRef<HTMLInputElement>(null);
   const dishInput = useRef<HTMLInputElement>(null);
+  const cardCamera = useRef<HTMLInputElement>(null);
+  const dishCamera = useRef<HTMLInputElement>(null);
   const full = s.photos.length >= MAX_PHOTOS;
 
   const upload = (role: 'card' | 'dish', files: FileList | null) => {
@@ -48,29 +50,33 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
     <>
       <article className="index-card share-card">
         <p className="share-kicker">The recipe card</p>
-        <ul className="share-photos">
-          {cards.map((p, i) => (
-            <li key={p.id} className="share-polaroid">
-              <img src={photoAddress(p.url)} alt={`Page ${i + 1} of the card`} />
-              <span>Page {i + 1}</span>
-              <button className="share-polaroid__remove" onClick={() => remove(p.id)} aria-label={`Remove page ${i + 1}`} disabled={action.busy}>
-                ✕
-              </button>
-            </li>
-          ))}
-          {!full && (
-            <li>
-              <button className="share-add-photo" onClick={() => cardInput.current?.click()} disabled={action.busy}>
-                <b aria-hidden>＋</b>
-                {cards.length ? 'Another page' : 'Photo of the card'}
-              </button>
-            </li>
-          )}
-        </ul>
+        {cards.length > 0 && (
+          <ul className="share-photos">
+            {cards.map((p, i) => (
+              <li key={p.id} className="share-polaroid">
+                <img src={photoAddress(p.url)} alt={`Page ${i + 1} of the card`} />
+                <span>Page {i + 1}</span>
+                <button className="share-polaroid__remove" onClick={() => remove(p.id)} aria-label={`Remove page ${i + 1}`} disabled={action.busy}>
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!full && (
+          <div className="share-photo-actions">
+            <button className={`btn btn--big ${cards.length ? '' : 'btn--primary'}`} onClick={() => cardCamera.current?.click()} disabled={action.busy}>
+              📷 {cards.length ? 'Take a photo of the next page' : 'Take a photo of the card'}
+            </button>
+            <button className="btn" onClick={() => cardInput.current?.click()} disabled={action.busy}>
+              🖼 Choose from your photos
+            </button>
+          </div>
+        )}
 
-        <p className="share-kicker">The finished dish · optional</p>
-        <ul className="share-photos">
-          {dish ? (
+        <p className="share-kicker">The finished dish · optional · goes on the recipe card</p>
+        {dish && (
+          <ul className="share-photos">
             <li className="share-polaroid">
               <img src={photoAddress(dish.url)} alt="The finished dish" />
               <span>The dish</span>
@@ -78,19 +84,23 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
                 ✕
               </button>
             </li>
-          ) : (
-            !full && (
-              <li>
-                <button className="share-add-photo share-add-photo--dish" onClick={() => dishInput.current?.click()} disabled={action.busy}>
-                  <b aria-hidden>🍽</b>
-                  Photo of the dish
-                  <small>Goes on the recipe card</small>
-                </button>
-              </li>
-            )
-          )}
-        </ul>
+          </ul>
+        )}
 
+        {!dish && !full && (
+          <div className="share-photo-actions share-photo-actions--two">
+            <button className="btn btn--sage" onClick={() => dishCamera.current?.click()} disabled={action.busy}>
+              📷 Take a photo
+            </button>
+            <button className="btn" onClick={() => dishInput.current?.click()} disabled={action.busy}>
+              🖼 Choose one
+            </button>
+          </div>
+        )}
+
+        {/* capture opens the camera straight away; the others open the phone's photo library. */}
+        <input ref={cardCamera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => (upload('card', e.target.files), (e.target.value = ''))} />
+        <input ref={dishCamera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => (upload('dish', e.target.files), (e.target.value = ''))} />
         <input ref={cardInput} type="file" accept="image/*" multiple hidden onChange={(e) => (upload('card', e.target.files), (e.target.value = ''))} />
         <input ref={dishInput} type="file" accept="image/*" hidden onChange={(e) => (upload('dish', e.target.files), (e.target.value = ''))} />
 
