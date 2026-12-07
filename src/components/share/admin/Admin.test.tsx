@@ -126,3 +126,16 @@ describe('make it live', () => {
     expect(await screen.findByText(/The last publish failed: npm test failed/)).toBeTruthy();
   });
 });
+
+describe('what changed', () => {
+  it('opens on the change, old beside new, for a change to a live recipe', async () => {
+    const { allRecipes } = await import('../../../api/recipes');
+    const live = allRecipes.find((r) => r.slug === 'red-pasta-sauce')!;
+    const fixed = { ...live, steps: live.steps.map((s, i) => (i === 0 ? { ...s, text: 'A brand new first step.' } : s)) };
+    wrap(<Desk api={fakeApi(submission({ isChange: true, liveSlug: live.slug, draft: fixed, title: live.title }))} id="abc123" />);
+    expect((await screen.findByRole('button', { name: 'What changed' })).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('A brand new first step.')).toBeTruthy();
+    expect(screen.getByText(live.steps[0].text)).toBeTruthy();
+    expect(screen.getAllByText(/^Screen \d+$/)).toHaveLength(1);
+  });
+});

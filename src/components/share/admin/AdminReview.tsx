@@ -12,6 +12,7 @@ import { ShareTop } from '../ShareStart';
 import { STAGE_BADGE } from '../MyRecipes';
 import { AdminGate } from './AdminGate';
 import { WAITING_ON } from './AdminInbox';
+import { WhatChanged } from './WhatChanged';
 
 export const CATEGORIES: Category[] = ['Breakfast', 'Breads', 'Mains', 'Sides', 'Soups', 'Salads', 'Desserts', 'Cookies', 'Drinks', 'Snacks', 'Holiday'];
 
@@ -79,7 +80,8 @@ export function Desk({ api, id }: { api: AdminApi; id: string }) {
 function DeskView({ api, s, reload }: { api: AdminApi; s: Submission; reload: () => Promise<void> }) {
   const [cardPhotos, setCardPhotos] = useState(s.cardPhotosOnRecipe);
   const [dishPhoto, setDishPhoto] = useState(s.dishPhotoOnRecipe);
-  const [view, setView] = useState<'card' | 'box'>('card');
+  const live = s.isChange && s.liveSlug ? allRecipes.find((r) => r.slug === s.liveSlug) : undefined;
+  const [view, setView] = useState<'changes' | 'card' | 'box'>(live ? 'changes' : 'card');
   const recipe = useMemo(() => previewRecipe(s, { cardPhotos, dishPhoto }), [s, cardPhotos, dishPhoto]);
   const host = useMemo<RecipeHost>(
     () => ({
@@ -143,6 +145,11 @@ function DeskView({ api, s, reload }: { api: AdminApi; s: Submission; reload: ()
                 <a className="btn btn--small" href={href({ kind: 'admin-cook', id: s.id, step: 0 })}>
                   ▶ Cook mode
                 </a>
+                {live && (
+                  <button className={`btn btn--small ${view === 'changes' ? 'is-on' : ''}`} aria-pressed={view === 'changes'} onClick={() => setView('changes')}>
+                    What changed
+                  </button>
+                )}
                 <button className={`btn btn--small ${view === 'card' ? 'is-on' : ''}`} aria-pressed={view === 'card'} onClick={() => setView('card')}>
                   Recipe card
                 </button>
@@ -150,7 +157,9 @@ function DeskView({ api, s, reload }: { api: AdminApi; s: Submission; reload: ()
                   Box card
                 </button>
               </div>
-              {view === 'card' ? (
+              {view === 'changes' && live && s.draft ? (
+                <WhatChanged before={live} after={s.draft} />
+              ) : view === 'card' ? (
                 <div className="admin-draft-card">
                   <DraftRecipeCard recipe={recipe} host={host} />
                 </div>
