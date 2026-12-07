@@ -25,80 +25,53 @@ import { forSpeech } from '../lib/speech';
 import { breakfastPuffs } from './recipes/breakfast-puffs';
 import { orangeTwists } from './recipes/orange-twists';
 import { creamCheeseMints } from './recipes/cream-cheese-mints';
+import { validateRecipe } from '../lib/validate';
+import type { Recipe } from './types';
 
 // Every recipe in the box must be internally consistent. These checks are
-// what the add-recipe skill relies on to catch mistakes.
+// what the add-recipe skill relies on to catch mistakes; drafts sent in through
+// "Share a recipe" go through the same validateRecipe.
 describe.each(allRecipes.map((r) => [r.slug, r] as const))('recipe %s', (_slug, recipe) => {
-  it('has a url-safe slug', () => {
-    expect(recipe.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  it('passes every recipe check', () => {
+    expect(validateRecipe(recipe, allRecipes)).toEqual([]);
+  });
+});
+
+describe('validateRecipe', () => {
+  const broken = (change: (r: Recipe) => void): Recipe => {
+    const copy = structuredClone(breakfastPuffs);
+    change(copy);
+    return copy;
+  };
+  const box = allRecipes.filter((r) => r.slug !== breakfastPuffs.slug);
+
+  it('accepts a recipe that is not in the box yet', () => {
+    expect(validateRecipe(structuredClone(breakfastPuffs), box)).toEqual([]);
   });
 
-  it('uses unique ingredient and step ids', () => {
-    const ing = recipe.ingredients.map((i) => i.id);
-    const steps = recipe.steps.map((s) => s.id);
-    expect(new Set(ing).size).toBe(ing.length);
-    expect(new Set(steps).size).toBe(steps.length);
-  });
-
-  it('only references sections that exist', () => {
-    for (const x of [...recipe.ingredients, ...recipe.steps]) expect(recipe.sections).toContain(x.section);
-  });
-
-  it('only references ingredients that exist', () => {
-    const ids = new Set(recipe.ingredients.map((i) => i.id));
-    for (const step of recipe.steps) {
-      for (const u of step.uses ?? []) expect(ids, `${step.id} → ${u.ref}`).toContain(u.ref);
-      for (const c of step.checklist ?? []) {
-        if (c.use) expect(ids, `${step.id} checklist → ${c.use.ref}`).toContain(c.use.ref);
-        else expect(c.text, `${step.id} checklist item needs text or use`).toBeTruthy();
-      }
-    }
-  });
-
-  it('uses every ingredient in at least one step', () => {
-    const used = new Set(
-      recipe.steps.flatMap((s) => [...(s.uses ?? []), ...(s.checklist ?? []).flatMap((c) => (c.use ? [c.use] : []))]).map((u) => u.ref),
+  it('reports a step that uses a missing ingredient', () => {
+    const r = broken((x) => (x.steps[1].uses = [...(x.steps[1].uses ?? []), { ref: 'unicorn-tears' }]));
+    expect(validateRecipe(r, box)).toContain(
+      `Step "${r.steps[1].id}" uses ingredient "unicorn-tears", which isn't in the ingredient list.`,
     );
-    for (const i of recipe.ingredients) expect(used, `ingredient ${i.id} is never used`).toContain(i.id);
   });
 
-  it('links only to recipes in the box, in batches', () => {
-    for (const i of recipe.ingredients.filter((x) => x.recipe)) {
-      expect(allRecipes.map((r) => r.slug), `ingredient ${i.id} links to ${i.recipe}`).toContain(i.recipe);
-      expect(i.recipe).not.toBe(recipe.slug);
-      expect(i.unit, `ingredient ${i.id} should be measured in batches`).toBe('batch');
-    }
+  it('reports an ingredient no step uses', () => {
+    const r = broken((x) => x.ingredients.push({ ...x.ingredients[0], id: 'spare-flour' }));
+    expect(validateRecipe(r, box)).toEqual(['Ingredient "spare-flour" is never used in a step.']);
   });
 
-  it('folds in only linked ingredients', () => {
-    for (const s of recipe.steps.filter((x) => x.makesRecipe)) {
-      const ing = recipe.ingredients.find((i) => i.id === s.makesRecipe);
-      expect(ing?.recipe ?? ing?.recipeFrom, `${s.id} makesRecipe → ${s.makesRecipe}`).toBeTruthy();
-    }
+  it('reports a timer that ends before it starts', () => {
+    const r = broken((x) => {
+      const t = x.steps.find((s) => s.timers?.length)!.timers![0];
+      t.maxSeconds = t.seconds - 1;
+    });
+    expect(validateRecipe(r, box).join()).toMatch(/ends before it starts/);
   });
 
-  it('has sensible timers', () => {
-    for (const t of recipe.steps.flatMap((s) => s.timers ?? [])) {
-      expect(t.seconds).toBeGreaterThan(0);
-      if (t.maxSeconds !== undefined) expect(t.maxSeconds).toBeGreaterThan(t.seconds);
-    }
-  });
-
-  it('goes with recipes in the box that link back', () => {
-    for (const g of recipe.goesWith ?? []) {
-      const other = allRecipes.find((r) => r.slug === g.slug);
-      expect(other, `goesWith ${g.slug}`).toBeTruthy();
-      expect(g.slug).not.toBe(recipe.slug);
-      expect(other?.goesWith?.map((x) => x.slug), `${g.slug} should link back to ${recipe.slug}`).toContain(recipe.slug);
-    }
-  });
-
-  it('has a sensible yield range', () => {
-    if (recipe.yield.maxAmount !== undefined) expect(recipe.yield.maxAmount).toBeGreaterThan(recipe.yield.amount);
-  });
-
-  it('has unique slugs across the box', () => {
-    expect(allRecipes.filter((r) => r.slug === recipe.slug)).toHaveLength(1);
+  it('reports a slug that another recipe already uses', () => {
+    const r = broken((x) => (x.slug = 'sugar-cookies'));
+    expect(validateRecipe(r, box)).toContain('Another recipe in the box already uses the slug "sugar-cookies".');
   });
 });
 

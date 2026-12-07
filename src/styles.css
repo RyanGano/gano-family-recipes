@@ -1730,3 +1730,19 @@ button {
   font-size: 0.95rem;
   color: var(--ink-soft);
 }
+
+/* ---------- drafts (Share a recipe) ---------- */
+.draft-ribbon {
+  background: var(--tomato);
+  color: #fff;
+  font-family: var(--type);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 3px 8px;
+}
+.index-card .draft-ribbon {
+  margin: calc(var(--line) * -0.45) -18px 12px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}

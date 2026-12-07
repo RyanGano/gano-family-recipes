@@ -1,0 +1,88 @@
+import type { Recipe } from '../api/types';
+
+/**
+ * Everything that makes a recipe internally consistent, as readable problems.
+ * An empty list means the recipe is fine.
+ *
+ * `box` is every other recipe the recipe may link to. A recipe already in the
+ * box may be in it; one with the same slug that isn't this very object counts
+ * as a clash (to replace a recipe, pass the box without the old one).
+ *
+ * The tests run this over every recipe in the box, the site runs it over drafts
+ * sent in through "Share a recipe", and the publish step runs it again before
+ * anything is committed.
+ */
+export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
+  const problems: string[] = [];
+  const say = (p: string) => problems.push(p);
+  const sections = new Set(recipe.sections);
+  const ingredientIds = new Set(recipe.ingredients.map((i) => i.id));
+
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(recipe.slug)) say(`The slug "${recipe.slug}" isn't URL-safe (lowercase letters, digits and dashes).`);
+  if (!recipe.title.trim()) say('The recipe has no title.');
+  if (!recipe.steps.length) say('The recipe has no steps.');
+  if (!recipe.sections.length) say('The recipe has no sections.');
+
+  for (const id of duplicates(recipe.ingredients.map((i) => i.id))) say(`Two ingredients share the id "${id}".`);
+  for (const id of duplicates(recipe.steps.map((s) => s.id))) say(`Two steps share the id "${id}".`);
+
+  for (const i of recipe.ingredients) {
+    if (!sections.has(i.section)) say(`Ingredient "${i.id}" is in section "${i.section}", which isn't in the section list.`);
+  }
+  for (const s of recipe.steps) {
+    if (!sections.has(s.section)) say(`Step "${s.id}" is in section "${s.section}", which isn't in the section list.`);
+    for (const u of s.uses ?? []) {
+      if (!ingredientIds.has(u.ref)) say(`Step "${s.id}" uses ingredient "${u.ref}", which isn't in the ingredient list.`);
+    }
+    (s.checklist ?? []).forEach((c, n) => {
+      if (c.use) {
+        if (!ingredientIds.has(c.use.ref)) say(`Step "${s.id}" checklist item ${n + 1} uses ingredient "${c.use.ref}", which isn't in the ingredient list.`);
+      } else if (!c.text) {
+        say(`Step "${s.id}" checklist item ${n + 1} needs text or an ingredient.`);
+      }
+    });
+  }
+
+  const used = new Set(
+    recipe.steps.flatMap((s) => [...(s.uses ?? []), ...(s.checklist ?? []).flatMap((c) => (c.use ? [c.use] : []))]).map((u) => u.ref),
+  );
+  for (const i of recipe.ingredients) {
+    if (!used.has(i.id)) say(`Ingredient "${i.id}" is never used in a step.`);
+  }
+
+  const slugs = new Set(box.map((r) => r.slug));
+  for (const i of recipe.ingredients.filter((x) => x.recipe)) {
+    if (i.recipe === recipe.slug) say(`Ingredient "${i.id}" links to this same recipe.`);
+    else if (!slugs.has(i.recipe!)) say(`Ingredient "${i.id}" links to "${i.recipe}", which isn't in the box.`);
+    if (i.unit !== 'batch') say(`Ingredient "${i.id}" links to a recipe, so it should be measured in batches.`);
+  }
+  for (const s of recipe.steps.filter((x) => x.makesRecipe)) {
+    const ing = recipe.ingredients.find((i) => i.id === s.makesRecipe);
+    if (!(ing?.recipe ?? ing?.recipeFrom)) say(`Step "${s.id}" makes "${s.makesRecipe}", which isn't a linked-recipe ingredient.`);
+  }
+
+  for (const s of recipe.steps) {
+    for (const t of s.timers ?? []) {
+      if (!(t.seconds > 0)) say(`Step "${s.id}" has a timer "${t.label}" that isn't longer than zero.`);
+      if (t.maxSeconds !== undefined && !(t.maxSeconds > t.seconds)) say(`Step "${s.id}" timer "${t.label}" ends before it starts.`);
+    }
+  }
+
+  for (const g of recipe.goesWith ?? []) {
+    const other = box.find((r) => r.slug === g.slug);
+    if (g.slug === recipe.slug) say('The recipe "goes with" itself.');
+    else if (!other) say(`It "goes with" "${g.slug}", which isn't in the box.`);
+    else if (!other.goesWith?.some((x) => x.slug === recipe.slug)) say(`It "goes with" "${g.slug}", which doesn't link back.`);
+  }
+
+  if (!(recipe.yield.amount > 0)) say('The yield amount must be more than zero.');
+  if (recipe.yield.maxAmount !== undefined && !(recipe.yield.maxAmount > recipe.yield.amount)) say('The top of the yield range must be more than the bottom.');
+
+  if (box.some((r) => r !== recipe && r.slug === recipe.slug)) say(`Another recipe in the box already uses the slug "${recipe.slug}".`);
+
+  return problems;
+}
+
+function duplicates(ids: string[]): string[] {
+  return [...new Set(ids.filter((id, n) => ids.indexOf(id) !== n))];
+}

@@ -191,7 +191,8 @@ export function timeLine(recipe: Recipe): string {
 /** The rubber stamps for the recipe box card. */
 export function recipeStamps(recipe: Recipe): string[] {
   const nightBefore = recipe.steps.some((s) => s.nightBefore) ? ['Start the night before'] : [];
-  return [...nightBefore, ...(recipe.stamps ?? [])];
+  const shared = recipe.sharedBy ? [`Shared by ${recipe.sharedBy}`] : [];
+  return [...nightBefore, ...(recipe.stamps ?? []), ...shared];
 }
 
 /** The "What you might need to buy" list, scaled, one line per thing to buy. */

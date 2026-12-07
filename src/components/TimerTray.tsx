@@ -1,5 +1,5 @@
 import { formatClock } from '../lib/format';
-import { go } from '../lib/route';
+import { go, goPath } from '../lib/route';
 import { remainingMs, useTimers, type ActiveTimer } from '../lib/timers';
 
 /**
@@ -17,7 +17,7 @@ export function TimerTray({ placement, currentStep }: { placement: 'floating' | 
           timer={t}
           now={now}
           here={currentStep === t.step}
-          onJump={() => go({ kind: 'cook', slug: t.recipeSlug, step: t.step })}
+          onJump={() => (t.jumpTo ? goPath(t.jumpTo) : go({ kind: 'cook', slug: t.recipeSlug, step: t.step }))}
           onPause={() => (t.phase.kind === 'paused' ? resume(t.id) : pause(t.id))}
           onDismiss={() => dismiss(t.id)}
         />

@@ -16,6 +16,8 @@ export interface Recipe {
   title: string;
   /** Who the recipe came from, e.g. "Grandma Gano". */
   from?: string;
+  /** Name of the person who sent the recipe in through "Share a recipe". Shown on the card and as a stamp. */
+  sharedBy?: string;
   /** One or two sentences of family history shown on the card. */
   story?: string;
   category: Category;
