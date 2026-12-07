@@ -148,9 +148,13 @@ Read the newest messages after your last `draft`:
   whole recipe) and `filled` are `{ index, ok, note }` checks on your `filled` list (by index).
   Do what each note asks, in the family's words where you can.
 - **`sent-back`** from Ryan (private): what he wants changed. Do it.
-- **`change`** from the sender, on a live recipe (`isChange` is true, `liveSlug` is set): the
-  current `draft` is the live recipe. Change only what they asked for. Too big (a different
-  recipe) or against the rules: `decline`, and the live recipe stays as it was.
+- **`change`** from the sender, on a live recipe (`isChange` is true, `liveSlug` is set). Start
+  from the recipe as it is on `main`, not the submission's old `draft`, so edits Ryan made to
+  the file after it went live are kept: `node scripts/live-recipe.mjs <liveSlug> > live.json`.
+  Change only what they asked for, and list those steps in `changed`. Ask if it's unclear. If
+  it's really a different recipe (another dish, or most of the steps rewritten), `decline`
+  kindly and point them to "Add your family's recipe" on the box; the live recipe stays as it
+  was. Check the draft with `--replaces <liveSlug>`.
 - **`answers`** to questions you asked during a change or revision.
 
 Post the whole recipe again with `draft`. List every step id you added or changed in `changed`

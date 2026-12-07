@@ -2568,3 +2568,41 @@ button {
   border-radius: var(--radius);
   padding: 10px;
 }
+.admin-changes h3 {
+  font-family: var(--hand);
+  font-size: 1.4rem;
+  margin: 10px 0 4px;
+}
+.admin-changes__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 0.92rem;
+}
+.admin-changes__col {
+  font-family: var(--type);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.admin-changes__label {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  border-top: 1px dashed var(--paper-shade);
+  padding-top: 6px;
+}
+.admin-changes__old {
+  background: rgba(184, 67, 47, 0.08);
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+.admin-changes__new {
+  background: rgba(111, 143, 95, 0.14);
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+.admin-changes .is-empty {
+  font-style: italic;
+  color: var(--ink-soft);
+}
