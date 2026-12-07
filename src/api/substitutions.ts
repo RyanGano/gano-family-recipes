@@ -229,7 +229,7 @@ export const substitutions: Substitution[] = [
     forms: ['garlic', 'garlic clove', 'garlic cloves', 'cloves garlic'],
     amount: { quantity: 1, unit: 'clove' },
     options: [
-      { parts: [{ quantity: 0.5, unit: tsp, name: 'bottled minced garlic' }] },
+      { parts: [{ quantity: 1, unit: tsp, name: 'bottled minced garlic' }] },
       { parts: [{ quantity: 1 / 8, unit: tsp, name: 'garlic powder' }] },
     ],
   },
