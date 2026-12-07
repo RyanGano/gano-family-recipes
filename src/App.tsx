@@ -12,6 +12,7 @@ import { MyRecipes } from './components/share/MyRecipes';
 import { AdminInbox } from './components/share/admin/AdminInbox';
 import { AdminReview } from './components/share/admin/AdminReview';
 import { AdminCook } from './components/share/admin/AdminCook';
+import { UpdateNotice } from './components/UpdateNotice';
 
 export function App() {
   const route = useRoute();
@@ -31,6 +32,7 @@ export function App() {
         {route.kind === 'admin-cook' && <AdminCook id={route.id} step={route.step} />}
         {route.kind !== 'cook' && route.kind !== 'share-cook' && route.kind !== 'admin-cook' && <TimerTray placement="floating" />}
         <RingingAlert />
+        <UpdateNotice />
       </TimersProvider>
     </WakeLockProvider>
   );
