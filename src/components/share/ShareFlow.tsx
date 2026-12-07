@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { ADMIN_NAME } from './names';
 import { share, sharingEnabled, type Stage, type Submission } from '../../lib/share/api';
 import { useAction, useSubmission } from '../../lib/share/useShare';
-import { href } from '../../lib/route';
+import { go, href } from '../../lib/route';
 import { ShareTop, SharingOff } from './ShareStart';
 import { PhotoStep } from './PhotoStep';
 import { ReadingStep } from './ReadingStep';
@@ -12,6 +12,8 @@ import { LiveStep } from './LiveStep';
 import { NotifyMe } from './NotifyMe';
 
 const STOPPABLE: Stage[] = ['new', 'reading', 'check-reading', 'thinking', 'questions', 'review', 'revising', 'approval'];
+/** A recipe that never went live can be deleted outright. */
+const REMOVABLE: Stage[] = [...STOPPABLE, 'declined', 'withdrawn'];
 
 /** /share/<id>: whichever step the recipe is at. */
 export function ShareFlow({ id }: { id: string }) {
@@ -44,6 +46,7 @@ export function ShareFlow({ id }: { id: string }) {
       <Track submission={s} />
       <Step submission={s} reload={reload} />
       {STOPPABLE.includes(s.stage) && <Withdraw submission={s} reload={reload} />}
+      {REMOVABLE.includes(s.stage) && !s.isChange && !s.liveSlug && <Remove submission={s} />}
     </div>
   );
 }
@@ -181,6 +184,24 @@ function Withdraw({ submission: s, reload }: { submission: Submission; reload: (
     <p className="share-withdraw">
       <button className="link-btn" onClick={stop} disabled={action.busy}>
         {s.isChange ? 'Stop this change' : 'Stop sending this recipe'}
+      </button>
+      {action.error && <span className="share-error"> {action.error}</span>}
+    </p>
+  );
+}
+
+function Remove({ submission: s }: { submission: Submission }) {
+  const action = useAction();
+  const remove = () => {
+    if (window.confirm(`Delete ${s.title}? Its photos and answers go too, and this can't be undone.`)) void action.run(async () => {
+      await share.remove(s.id);
+      go({ kind: 'mine' }, { replace: true });
+    });
+  };
+  return (
+    <p className="share-withdraw">
+      <button className="link-btn" onClick={remove} disabled={action.busy}>
+        Delete this recipe
       </button>
       {action.error && <span className="share-error"> {action.error}</span>}
     </p>

@@ -216,6 +216,7 @@ export const share = {
     call<void>('POST', `/api/recipes/submissions/${id}/answers`, { answers }),
   review: (id: string, body: { send: boolean; notes: StepNote[]; filled: FilledCheck[] }) =>
     call<void>('POST', `/api/recipes/submissions/${id}/review`, body),
+  remove: (id: string) => call<void>('DELETE', `/api/recipes/submissions/${id}`),
   withdraw: (id: string) => call<void>('POST', `/api/recipes/submissions/${id}/withdraw`),
   change: (id: string, text: string) => call<void>('POST', `/api/recipes/submissions/${id}/change`, { text }),
 };
