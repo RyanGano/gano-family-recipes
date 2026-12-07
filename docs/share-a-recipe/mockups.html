@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Share a recipe — mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
+<style>
+:root{--wood-dark:#4a2e1a;--wood:#6b4226;--wood-light:#8a5a36;--brass:#c9a36a;--paper:#fdf8ec;--paper-shade:#f3ead3;--ink:#2b2118;--ink-soft:#5c4a3a;--rule-blue:rgba(110,160,205,.35);--rule-red:#d9534f;--tomato:#b8432f;--tomato-dark:#8f2f20;--sage:#6f8f5f;--butter:#f6d77a;--hand:'Caveat',cursive;--serif:'Lora',Georgia,serif;--type:'Special Elite','Courier New',monospace;--shadow:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.25)}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--serif);color:var(--ink);background:#2a1c12;padding:24px;display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.label{color:#f3ead3;font-family:var(--type);font-size:14px;letter-spacing:.05em;max-width:375px;text-align:center}
+.phone{width:375px;height:812px;overflow:hidden;position:relative;border-radius:0;
+ background-color:var(--wood);background-image:repeating-linear-gradient(92deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px),repeating-linear-gradient(88deg,rgba(255,255,255,.035) 0 1px,transparent 1px 23px),linear-gradient(180deg,var(--wood-light),var(--wood) 40%,var(--wood-dark));display:flex;flex-direction:column;font-size:17px;line-height:1.45}
+.desk{width:1280px;height:800px}
+.top{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;color:var(--paper)}
+.x{width:40px;height:40px;border-radius:8px;background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:20px;color:var(--paper)}
+.top h1{font-family:var(--hand);font-size:28px;margin:0;line-height:1}
+.top small{display:block;font-size:13px;opacity:.85;font-family:var(--serif)}
+.card{background:var(--paper);border-radius:6px;box-shadow:var(--shadow);margin:0 12px;padding:16px;position:relative;
+ background-image:linear-gradient(transparent 0 31px,var(--rule-blue) 31px 32px);background-size:100% 32px;background-position:0 52px}
+.card.plain{background-image:none}
+.scroll{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
+.kicker{font-family:var(--type);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.hand{font-family:var(--hand);font-weight:700}
+.h2{font-family:var(--hand);font-weight:700;font-size:34px;line-height:1.05;margin:2px 0 8px}
+.redline{border-bottom:2px solid var(--rule-red);margin:0 -16px 10px}
+p{margin:0 0 10px}
+.muted{color:var(--ink-soft);font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);padding:12px 14px;font-weight:600;font-size:17px;box-shadow:0 2px 0 rgba(0,0,0,.25);text-align:center}
+.btn.primary{background:var(--tomato);color:#fff;border-color:var(--tomato-dark)}
+.btn.sage{background:var(--sage);color:#fff;border-color:#4f6a42}
+.btn.ghost{background:transparent;border-style:dashed}
+.btn small{display:block;font-weight:400;font-size:13px;opacity:.9}
+.big{padding:16px;font-size:19px;flex-direction:column;gap:2px}
+.bottom{padding:12px;background:var(--wood-dark);display:flex;gap:10px;box-shadow:0 -4px 12px rgba(0,0,0,.3)}
+.bottom .btn{flex:1}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:14px;color:var(--ink-soft);margin-bottom:3px}
+.input{border:2px solid #c9b994;border-radius:8px;background:#fffdf6;padding:10px 12px;font-size:17px;min-height:46px}
+.input.hand{font-size:26px;padding:4px 12px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{border:2px solid var(--ink);border-radius:12px;background:#fffdf6;padding:14px 10px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.choice .ico{font-size:34px;line-height:1.1}
+.choice b{display:block;margin-top:4px}
+.choice span{font-size:13px;color:var(--ink-soft)}
+.choice.on{border-color:var(--tomato);box-shadow:0 0 0 3px rgba(184,67,47,.25)}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.polaroid{background:#fff;padding:6px 6px 22px;box-shadow:0 2px 6px rgba(0,0,0,.3);position:relative;transform:rotate(-1.5deg)}
+.polaroid:nth-child(2){transform:rotate(1.5deg)}
+.polaroid .img{height:120px;background:#efe4c8;border:1px solid #d8c9a3;padding:6px;font-family:var(--hand);font-size:13px;line-height:1.15;color:#3a2f8a;overflow:hidden;
+ background-image:linear-gradient(transparent 0 13px,rgba(110,160,205,.35) 13px 14px);background-size:100% 14px}
+.polaroid .cap{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-family:var(--hand);font-size:15px}
+.polaroid .del{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center}
+.dish .img{background:linear-gradient(135deg,#c98b4e,#8a5a36 60%,#e8c28a);}
+.addphoto{border:2px dashed var(--ink-soft);border-radius:8px;display:grid;place-items:center;text-align:center;color:var(--ink-soft);height:148px;font-size:15px}
+.addphoto b{font-size:30px;display:block}
+.track{display:flex;gap:0;margin:2px 12px 0;padding:10px 6px;background:rgba(0,0,0,.25);border-radius:10px}
+.track div{flex:1;text-align:center;color:rgba(253,248,236,.55);font-size:10.5px;line-height:1.15;position:relative}
+.track i{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 4px;border:2px solid rgba(253,248,236,.55);font-style:normal;font-size:10px;line-height:12px}
+.track .done{color:var(--paper)} .track .done i{background:var(--sage);border-color:var(--sage);color:#fff}
+.track .now{color:var(--butter);font-weight:700} .track .now i{background:var(--butter);border-color:var(--butter)}
+.q{border-left:4px solid var(--butter);background:#fff8de;border-radius:6px;padding:10px 12px;margin-bottom:12px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--ink-soft);border-radius:999px;padding:5px 11px;font-size:14.5px;background:#fffdf6}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.dash{border-style:dashed;color:var(--ink-soft)}
+.why{font-size:12.5px;color:var(--ink-soft);font-style:italic;margin-top:6px}
+.steprow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #d8c9a3}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--tomato);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.steprow .t{flex:1}
+.steprow .t b{font-family:var(--hand);font-size:22px;line-height:1;display:block}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tag{font-size:11.5px;border-radius:5px;padding:1px 6px;background:var(--paper-shade);border:1px solid #d8c9a3;font-family:var(--type)}
+.ok{flex:none;font-size:13px;border-radius:999px;padding:3px 9px;border:1.5px solid var(--sage);color:var(--sage);font-weight:600;background:#fff}
+.ok.on{background:var(--sage);color:#fff}
+.ok.flag{border-color:var(--tomato);color:var(--tomato)}
+.note{background:#fffdf6;border:1.5px solid var(--tomato);border-radius:8px;padding:8px 10px;font-size:14px;margin-top:6px}
+.filled{font-size:14px;padding:7px 0;border-bottom:1px dashed #d8c9a3;display:flex;gap:8px}
+.filled span:first-child{flex:1}
+.tip{border-left:4px solid var(--sage);background:#eef1e6;padding:10px 12px;font-style:italic;font-size:15.5px;border-radius:4px}
+.tip b{font-family:var(--type);font-style:normal;font-size:12px;letter-spacing:.1em;margin-right:6px}
+.ings{background:#fff3cf;border-left:4px solid var(--butter);border-radius:6px;padding:8px 12px;margin:10px 0}
+.ing{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:18px}
+.box{width:24px;height:24px;border:2px solid var(--ink);border-radius:5px;background:#fff;flex:none}
+.draft{position:absolute;top:10px;right:-38px;transform:rotate(35deg);background:var(--tomato);color:#fff;font-family:var(--type);letter-spacing:.15em;padding:3px 44px;font-size:12px;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.fab{position:absolute;right:16px;bottom:104px;background:var(--ink);color:var(--paper);border-radius:999px;padding:10px 16px;font-weight:600;box-shadow:var(--shadow);font-size:15px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;font-family:var(--serif)}
+.badge.need{background:var(--tomato);color:#fff}
+.badge.wait{background:var(--butter);color:var(--ink)}
+.badge.live{background:var(--sage);color:#fff}
+.badge.grey{background:#d8c9a3;color:var(--ink)}
+.mine{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #d8c9a3}
+.mine b{font-family:var(--hand);font-size:24px;line-height:1;display:block}
+.lid{margin:16px auto 8px;width:240px;padding:10px 12px;text-align:center;border-radius:6px;background:linear-gradient(180deg,#e3c58e,var(--brass) 50%,#a98146);box-shadow:var(--shadow);color:var(--ink)}
+.lid .s{font-family:var(--type);font-size:12px;letter-spacing:.3em}
+.lid .b{font-family:var(--hand);font-size:36px;font-weight:700;line-height:1}
+.tabs{display:flex;gap:6px;padding:0 12px}
+.tabs span{font-family:var(--type);font-size:13px;background:#efe2bd;padding:8px 12px;border-radius:8px 8px 0 0}
+.tabs span:first-child{background:var(--butter)}
+.inside{background:#ecdba6;margin:0 12px;padding:10px;flex:1;display:flex;flex-direction:column;gap:10px;border-radius:0 6px 0 0}
+.idx{background:var(--paper);border-radius:4px;padding:10px 14px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.idx .hand{font-size:30px;line-height:1}
+.idx.add{background:transparent;border:2.5px dashed var(--wood);box-shadow:none;text-align:center;color:var(--wood-dark)}
+.stamp{display:inline-block;border:2px solid var(--tomato);color:var(--tomato);font-family:var(--type);font-size:11px;padding:1px 6px;transform:rotate(-4deg);letter-spacing:.08em;margin-top:4px}
+.chat{display:flex;flex-direction:column;gap:8px}
+.bubble{border-radius:12px;padding:8px 12px;font-size:15px;max-width:88%}
+.bubble.them{background:var(--paper-shade);align-self:flex-start}
+.bubble.me{background:var(--ink);color:var(--paper);align-self:flex-end}
+.transcript{font-family:var(--hand);font-size:21px;line-height:1.2;color:#2f2a6b}
+.transcript .ill{background:#ffd9cf;border-bottom:2px dotted var(--tomato);padding:0 2px}
+.transcript .fix{background:#dfeccf;padding:0 2px}
+/* admin desk */
+.desk{background:#f4efe3;display:grid;grid-template-columns:330px 1fr 380px;grid-template-rows:56px 1fr;font-size:15px}
+.dtop{grid-column:1/-1;background:var(--wood-dark);color:var(--paper);display:flex;align-items:center;gap:16px;padding:0 20px}
+.dtop h1{font-family:var(--hand);font-size:30px;margin:0}
+.dtop .sp{flex:1}
+.col{padding:16px;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.col.left{border-right:1px solid #dccfae}
+.col.right{border-left:1px solid #dccfae;background:#fbf8f0}
+.panel{background:#fff;border:1px solid #dccfae;border-radius:8px;padding:12px}
+.panel h3{margin:0 0 8px;font-size:13px;font-family:var(--type);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.mini{width:300px;height:560px;border:10px solid #222;border-radius:30px;overflow:hidden;margin:0 auto;transform-origin:top center}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;font-size:14px}
+.kv .input{min-height:32px;padding:4px 8px;font-size:14px}
+.flagline{display:flex;gap:8px;font-size:14px;padding:4px 0}
+.dtabs{display:flex;gap:4px;margin-bottom:-12px}
+.dtabs span{padding:6px 12px;border-radius:8px 8px 0 0;background:#e8dfc8;font-size:14px}
+.dtabs span.on{background:#fff;border:1px solid #dccfae;border-bottom:none;font-weight:600}
+.queue .mine b{font-size:22px}
+</style>
+</head>
+<body>
+
+<!-- 1. Recipe box entry point -->
+<div class="wrap" id="s1"><div class="label">1 · Entry point in the recipe box</div>
+<div class="phone">
+  <div class="lid"><div class="s">THE</div><div class="b">Gano Family</div><div class="s">RECIPE BOX</div></div>
+  <div style="padding:6px 12px 10px"><div class="input" style="color:#8a7a66">Search recipes or ingredients…</div></div>
+  <div class="tabs"><span>All</span><span>Breakfast</span><span>Cookies</span><span>Dess</span></div>
+  <div class="inside">
+    <div class="idx add"><div class="hand" style="font-size:32px">＋ Add your family's recipe</div><div class="muted">Snap the card or type it in. We'll turn it into a step-by-step recipe.</div></div>
+    <div class="idx"><div class="kicker">My recipes</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="hand" style="font-size:26px">Mom's Pot Roast</span><span class="badge need">Needs you</span></div>
+    </div>
+    <div class="idx"><div class="kicker">Breakfast</div><div class="hand">Breakfast Puffs</div><div class="muted" style="border-top:2px solid var(--rule-red);margin-top:6px;padding-top:4px">Makes 24 puffs · 45 min</div></div>
+    <div class="idx"><div class="kicker">Mains</div><div class="hand">Aunt Jo's Chili</div><div class="muted" style="border-top:2px solid var(--rule-red);margin-top:6px;padding-top:4px">Serves 6–8 · 2 hrs</div><div class="stamp">SHARED BY JO</div></div>
+  </div>
+</div></div>
+
+<!-- 2. Start -->
+<div class="wrap" id="s2"><div class="label">2 · Start: name it, then photos or typing</div>
+<div class="phone">
+  <div class="top"><div class="x">✕</div><div><h1>Add a recipe</h1><small>Step 1 of 4 · The card</small></div></div>
+  <div class="scroll">
+    <div class="card plain">
+      <div class="field"><label>What's it called?</label><div class="input hand">Mom's Pot Roast</div></div>
+      <div class="field"><label>Whose recipe is it?</label><div class="input">Grandma Ruth (Mom's mom)</div></div>
+      <div class="field"><label>Your name <span class="muted">— shown as "Shared by"</span></label><div class="input">Jenny</div></div>
+      <div class="field"><label>A line of family story <span class="muted">(optional)</span></label><div class="input muted" style="min-height:70px">Every Sunday after church…</div></div>
+      <div class="kicker" style="margin:6px 0 8px">How do you want to give it to us?</div>
+      <div class="choices">
+        <div class="choice on"><div class="ico">📷</div><b>Take photos</b><span>Of the card, front & back</span></div>
+        <div class="choice"><div class="ico">⌨️</div><b>Type it in</b><span>Or paste it</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom"><div class="btn primary">Next ›</div></div>
+</div></div>
+
+<!-- 3. Photos -->
+<div class="wrap" id="s3"><div class="label">3 · Photos of the card (and the dish, optional)</div>
+<div class="phone">
+  <div class="top"><div class="x">‹</div><div><h1>Mom's Pot Roast</h1><small>Step 1 of 4 · The card</small></div></div>
+  <div class="scroll">
+    <div class="card plain">
+      <div class="kicker" style="margin-bottom:10px">The recipe card</div>
+      <div class="thumbs">
+        <div class="polaroid"><div class="img">Pot Roast — Ruth<br>3-4 lb chuck roast<br>1 env. onion soup mix<br>1 can cr. mush. soup<br>4 carrots, 6 potatoes<br>Brown meat in Dutch…</div><div class="cap">Front</div><div class="del">✕</div></div>
+        <div class="polaroid"><div class="img">…oven 325° about 3½ hrs til fork tender. Add veg last hr. Thicken juices w/ 2 T flour</div><div class="cap">Back</div><div class="del">✕</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+        <div class="addphoto"><div><b>＋</b>Another page</div></div>
+        <div class="addphoto" style="border-color:var(--sage);color:#4f6a42"><div><b>🍽</b>Photo of the finished dish<br><span style="font-size:12px">optional — goes on the card</span></div></div>
+      </div>
+      <p class="muted" style="margin-top:14px">Tip: lay the card flat near a window. Messy is fine — margin notes and crossed-out amounts help us.</p>
+    </div>
+  </div>
+  <div class="bottom"><div class="btn primary">Send it in ›</div></div>
+</div></div>
+
+<!-- 4. Check what we read -->
+<div class="wrap" id="s4"><div class="label">4 · "Here's what we read" — fix the blurry bits</div>
+<div class="phone">
+  <div class="top"><div class="x">‹</div><div><h1>Mom's Pot Roast</h1><small>Step 2 of 4 · Check our reading</small></div></div>
+  <div class="track"><div class="done"><i>✓</i>Sent</div><div class="now"><i></i>Check</div><div><i></i>Questions</div><div><i></i>Review</div><div><i></i>Ryan's OK</div><div><i></i>In the box</div></div>
+  <div class="scroll" style="margin-top:10px">
+    <div class="card">
+      <div class="kicker">Here's what we read</div>
+      <div class="redline" style="margin-top:6px"></div>
+      <div class="transcript">
+        3–4 lb chuck roast<br>
+        1 env. onion soup mix<br>
+        1 can cream of mushroom soup<br>
+        4 carrots, 6 potatoes<br>
+        Brown meat in Dutch oven in <span class="ill">2 T oil?</span><br>
+        Oven 325° about 3½ hrs til fork tender.<br>
+        Add veg last hr.<br>
+        Thicken juices w/ 2 T flour
+      </div>
+    </div>
+    <div class="card plain">
+      <div class="q" style="margin:0;border-left-color:var(--tomato);background:#fff0ea">
+        <div class="qt">We couldn't quite read this: "<span style="background:#ffd9cf">2 T oil?</span>"</div>
+        <div class="chips"><span class="chip on">2 T oil ✓</span><span class="chip">2 T butter</span><span class="chip dash">Type it…</span></div>
+      </div>
+      <p class="muted" style="margin-top:10px">Tap any line above to fix it.</p>
+    </div>
+  </div>
+  <div class="bottom"><div class="btn primary">That's right ›</div></div>
+</div></div>
+
+<!-- 5. Questions -->
+<div class="wrap" id="s5"><div class="label">5 · Questions a brand-new cook would ask</div>
+<div class="phone">
+  <div class="top"><div class="x">‹</div><div><h1>Mom's Pot Roast</h1><small>Step 3 of 4 · A few questions</small></div></div>
+  <div class="track"><div class="done"><i>✓</i>Sent</div><div class="done"><i>✓</i>Check</div><div class="now"><i></i>Questions</div><div><i></i>Review</div><div><i></i>Ryan's OK</div><div><i></i>In the box</div></div>
+  <div class="scroll" style="margin-top:10px">
+    <div class="card plain">
+      <p class="muted" style="margin-bottom:12px">Imagine someone who's never cooked. Tap the best answer — our guess is first. <b>4 of 6</b></p>
+      <div class="q"><div class="qt">How big a pot is the "Dutch oven"?</div>
+        <div class="chips"><span class="chip on">5–6 quart</span><span class="chip">7 quart+</span><span class="chip">Any big oven-safe pot w/ lid</span><span class="chip dash">Something else…</span></div></div>
+      <div class="q"><div class="qt">Is "1 can" of soup the regular 10½ oz can?</div>
+        <div class="chips"><span class="chip on">Yes, 10½ oz</span><span class="chip">The family size</span><span class="chip dash">Not sure</span></div></div>
+      <div class="q"><div class="qt">Do the potatoes get peeled? Cut how big?</div>
+        <div class="chips"><span class="chip">Peeled, halved</span><span class="chip">Unpeeled, quartered</span><span class="chip">Baby potatoes, whole</span><span class="chip dash">Something else…</span></div>
+        <div class="why">Why we ask: cook time depends on the size.</div></div>
+      <div style="text-align:center"><span class="muted" style="text-decoration:underline">I don't know — leave it out</span></div>
+    </div>
+  </div>
+  <div class="bottom"><div class="btn primary">Send answers ›</div></div>
+</div></div>
+
+<!-- 6. Review steps -->
+<div class="wrap" id="s6"><div class="label">6 · Review the step-by-step breakdown</div>
+<div class="phone">
+  <div class="top"><div class="x">‹</div><div><h1>Mom's Pot Roast</h1><small>Step 4 of 4 · Review the steps</small></div></div>
+  <div class="scroll">
+    <div class="card plain" style="padding-top:10px">
+      <div class="btn sage" style="margin-bottom:8px">▶ Try it in cook mode</div>
+      <div class="kicker" style="margin:6px 0 0">9 screens · tap one to check it</div>
+      <div class="steprow"><div class="num">1</div><div class="t"><b>Heat the oven</b><div class="tags"><span class="tag">🌡 325°F</span><span class="tag">rack low</span></div></div><span class="ok on">✓</span></div>
+      <div class="steprow"><div class="num">2</div><div class="t"><b>Brown the roast</b><div class="tags"><span class="tag">2 T oil</span><span class="tag">⏱ 4 min a side</span><span class="tag">tip</span></div></div><span class="ok on">✓</span></div>
+      <div class="steprow"><div class="num">3</div><div class="t"><b>Add the soups & roast</b><div class="tags"><span class="tag">✓ checklist</span><span class="tag">⏱ 2½ hrs</span></div></div><span class="ok flag">✎</span></div>
+      <div class="note"><b>You said:</b> "Grandma always added a cup of water too, or it burns." <span class="muted">— we'll fix this</span></div>
+      <div class="steprow"><div class="num">4</div><div class="t"><b>Cut the vegetables</b><div class="tags"><span class="tag">while you wait</span></div></div><span class="ok">Looks right</span></div>
+      <div class="steprow"><div class="num">5</div><div class="t"><b>Add the vegetables</b><div class="tags"><span class="tag">⏱ 1 hr</span><span class="tag">fork tender</span></div></div><span class="ok">Looks right</span></div>
+      <div class="kicker" style="margin:12px 0 2px">We filled these in — right?</div>
+      <div class="filled"><span>Pat the roast dry so it browns</span><span class="ok on">✓</span></div>
+      <div class="filled"><span>"Fork tender" = a fork slides in and twists easily</span><span class="ok">?</span></div>
+    </div>
+  </div>
+  <div class="bottom"><div class="btn">Ask for changes</div><div class="btn primary">Send to Ryan ›</div></div>
+</div></div>
+
+<!-- 7. Draft cook mode -->
+<div class="wrap" id="s7"><div class="label">7 · "Try it in cook mode" — the real cook mode, marked Draft</div>
+<div class="phone" style="background:var(--wood-dark)">
+  <div class="top" style="padding-bottom:6px"><div class="x">✕</div><div><h1 style="font-size:24px">Mom's Pot Roast</h1><small>Step 3 of 9 ▾</small></div></div>
+  <div style="display:flex;gap:3px;padding:0 14px 8px">
+    <span style="flex:1;height:8px;background:var(--butter);border-radius:2px"></span><span style="flex:1;height:8px;background:var(--butter);border-radius:2px"></span><span style="flex:1;height:8px;background:var(--brass);border-radius:2px"></span>
+    <span style="flex:1;height:8px;background:#7a5a40;border-radius:2px"></span><span style="flex:1;height:8px;background:#7a5a40;border-radius:2px"></span><span style="flex:1;height:8px;background:#7a5a40;border-radius:2px"></span><span style="flex:1;height:8px;background:#7a5a40;border-radius:2px"></span><span style="flex:1;height:8px;background:#7a5a40;border-radius:2px"></span><span style="flex:1;height:8px;background:#7a5a40;border-radius:2px"></span></div>
+  <div class="card" style="flex:1;overflow:hidden;border-top:6px solid var(--tomato);margin-bottom:12px">
+    <div class="draft">DRAFT</div>
+    <div class="kicker">Roast</div>
+    <div style="display:flex;gap:10px;align-items:center;margin:6px 0"><div class="num" style="width:36px;height:36px;font-size:18px">3</div><div class="h2" style="margin:0">Add the soups</div></div>
+    <div class="ings">
+      <div class="ing"><span class="box"></span><span><b>1</b> envelope onion soup mix</span></div>
+      <div class="ing"><span class="box"></span><span><b>1</b> can (10½ oz) cream of mushroom soup</span></div>
+      <div class="ing"><span class="box"></span><span><b>1</b> cup water</span></div>
+    </div>
+    <p style="font-size:19px">Sprinkle the soup mix over the roast, spoon the mushroom soup on top, and pour the water around it. Cover and bake.</p>
+    <div class="btn" style="background:#fff3cf;border-color:var(--brass)">⏱ Start 2½ hr timer</div>
+    <div class="tip" style="margin-top:10px"><b>TIP</b>Grandma always added the water — without it the bottom burns.</div>
+  </div>
+  <div class="fab">✎ Something's off here</div>
+  <div class="bottom"><div class="btn" style="flex:.6">‹ Back</div><div class="btn primary big">Next ›<small>Cut the vegetables</small></div></div>
+</div></div>
+
+<!-- 8. Waiting / my recipes -->
+<div class="wrap" id="s8"><div class="label">8 · Sent — and "My recipes" status list</div>
+<div class="phone">
+  <div class="top"><div class="x">‹</div><div><h1>My recipes</h1><small>Jenny</small></div></div>
+  <div class="track"><div class="done"><i>✓</i>Sent</div><div class="done"><i>✓</i>Check</div><div class="done"><i>✓</i>Questions</div><div class="done"><i>✓</i>Review</div><div class="now"><i></i>Ryan's OK</div><div><i></i>In the box</div></div>
+  <div class="scroll" style="margin-top:10px">
+    <div class="card plain" style="text-align:center">
+      <div style="font-size:42px">📬</div>
+      <div class="h2">Sent to Ryan!</div>
+      <p class="muted">Mom's Pot Roast is waiting for a final look. You'll get a note when it's in the box — or if he has a question.</p>
+      <div class="btn" style="margin-top:6px">🔔 Tell me on this phone</div>
+    </div>
+    <div class="card plain">
+      <div class="mine"><div><b>Mom's Pot Roast</b><span class="muted">Sent today</span></div><span class="badge wait">With Ryan</span></div>
+      <div class="mine"><div><b>Grandpa's Pancakes</b><span class="muted">2 questions for you</span></div><span class="badge need">Needs you</span></div>
+      <div class="mine"><div><b>Aunt Jo's Chili</b><span class="muted">Live since Nov 30</span></div><span class="badge live">In the box ✓</span></div>
+      <div class="mine" style="border:none"><div><b>Jello Salad</b><span class="muted">Ryan: "Already in the box!"</span></div><span class="badge grey">Not added</span></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- 9. Admin queue (phone) -->
+<div class="wrap" id="s9"><div class="label">9 · Admin queue (/admin, Microsoft sign-in)</div>
+<div class="phone">
+  <div class="top"><div class="x">☰</div><div><h1>Recipe inbox</h1><small>Admin · Ryan</small></div></div>
+  <div class="scroll">
+    <div class="card plain queue">
+      <div class="kicker">Ready for you · 2</div>
+      <div class="mine"><div><b>Mom's Pot Roast</b><span class="muted">Jenny · 9 screens · checks pass</span></div><span class="badge need">Review</span></div>
+      <div class="mine"><div><b>Lemon Bars</b><span class="muted">Sam · ⚠ 1 flag</span></div><span class="badge need">Review</span></div>
+      <div class="kicker" style="margin-top:14px">In progress · 3</div>
+      <div class="mine"><div><b>Grandpa's Pancakes</b><span class="muted">Waiting on Jenny's answers</span></div><span class="badge grey">Questions</span></div>
+      <div class="mine"><div><b>Tamales</b><span class="muted">Agent is reading 4 photos</span></div><span class="badge grey">Reading</span></div>
+      <div class="mine"><div><b>Pumpkin Bread</b><span class="muted">Publishing… deploy running</span></div><span class="badge wait">Going live</span></div>
+      <div class="kicker" style="margin-top:14px">Done</div>
+      <div class="mine" style="border:none"><div><b>Aunt Jo's Chili</b><span class="muted">Live Nov 30</span></div><span class="badge live">Live</span></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- 10. Admin review desk -->
+<div class="wrap" id="s10"><div class="label">10 · Admin review: original ↔ draft, private notes, make it live</div>
+<div class="phone desk">
+  <div class="dtop"><h1>Mom's Pot Roast</h1><span>Shared by Jenny · from Grandma Ruth</span><span class="sp"></span><span class="badge need">Ready for you</span></div>
+  <div class="col left">
+    <div class="dtabs"><span class="on">Photos</span><span>What we read</span><span>Q&amp;A</span><span>Changes</span></div>
+    <div class="panel" style="flex:1">
+      <div class="polaroid" style="transform:rotate(-1deg);margin-bottom:16px"><div class="img" style="height:160px;font-size:15px">Pot Roast — Ruth<br>3-4 lb chuck roast<br>1 env. onion soup mix<br>1 can cr. mush. soup<br>4 carrots, 6 potatoes<br>Brown meat in Dutch oven in 2 T oil…</div><div class="cap">Front</div></div>
+      <div class="polaroid" style="transform:rotate(1deg)"><div class="img" style="height:110px;font-size:15px">…oven 325° about 3½ hrs til fork tender. Add veg last hr. Thicken juices w/ 2 T flour</div><div class="cap">Back</div></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:18px;font-size:14px"><span class="box" style="width:18px;height:18px"></span>Put the card photos on the recipe too</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px"><span class="box" style="width:18px;height:18px;background:var(--sage)"></span>Use Jenny's dish photo</label>
+    </div>
+  </div>
+  <div class="col" style="align-items:center">
+    <div style="display:flex;gap:8px;align-self:stretch;justify-content:center"><span class="chip on">Cook mode</span><span class="chip">Recipe card</span><span class="chip">Box card</span><span class="chip">½× · 1× · 2×</span></div>
+    <div class="mini" style="background:var(--wood-dark);display:flex;flex-direction:column">
+      <div style="color:var(--paper);padding:10px 12px;font-family:var(--hand);font-size:22px">Mom's Pot Roast <small style="font-family:var(--serif);font-size:12px">Step 3 of 9</small></div>
+      <div class="card" style="flex:1;margin:0 8px 8px;font-size:14px;padding:12px">
+        <div class="kicker">Roast</div>
+        <div class="h2" style="font-size:28px">3 · Add the soups</div>
+        <div class="ings" style="font-size:14px"><div class="ing" style="font-size:15px"><span class="box" style="width:18px;height:18px"></span><b>1</b> env. onion soup mix</div><div class="ing" style="font-size:15px"><span class="box" style="width:18px;height:18px"></span><b>1</b> can cream of mushroom</div><div class="ing" style="font-size:15px"><span class="box" style="width:18px;height:18px"></span><b>1</b> cup water</div></div>
+        <p style="font-size:15px">Sprinkle the soup mix over the roast, spoon the mushroom soup on top, and pour the water around it. Cover and bake.</p>
+        <div class="btn" style="font-size:14px;padding:8px;background:#fff3cf;border-color:var(--brass)">⏱ Start 2½ hr timer</div>
+      </div>
+      <div style="display:flex;gap:6px;padding:8px;background:#3a2414"><div class="btn" style="flex:.6;font-size:14px;padding:8px">‹</div><div class="btn primary" style="flex:1;font-size:14px;padding:8px">Next ›</div></div>
+    </div>
+    <div class="muted">Real site components rendering the draft — exactly what ships.</div>
+  </div>
+  <div class="col right">
+    <div class="panel"><h3>Checks</h3>
+      <div class="flagline">✅ Recipe checks pass (ingredients used, timers valid)</div>
+      <div class="flagline">✅ Word filter clean · not a duplicate</div>
+      <div class="flagline">✅ Food safety: no concerns</div>
+    </div>
+    <div class="panel"><h3>Agent's private notes</h3>
+      <p style="font-size:14px;margin:0 0 6px">• Filled in from general knowledge: pat dry, "fork tender", rack position. Jenny OK'd 2 of 3.</p>
+      <p style="font-size:14px;margin:0">• Could use a new feature: <i>"rest the meat 10 min"</i> timer after the oven — not added; submissions don't add features.</p>
+    </div>
+    <div class="panel"><h3>On the card</h3>
+      <div class="kv"><span>Slug</span><div class="input">moms-pot-roast</div><span>Category</span><div class="input">Mains ▾</div><span>From</span><div class="input">Grandma Ruth</div><span>Yield</span><div class="input">6–8 servings</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto">
+      <div class="btn primary">✓ Make it live</div>
+      <div style="display:flex;gap:8px"><div class="btn" style="flex:1">↩ Send back with a note</div><div class="btn ghost" style="flex:1">Decline</div></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- 11. Live -->
+<div class="wrap" id="s11"><div class="label">11 · It's in the box</div>
+<div class="phone">
+  <div class="top"><div class="x">‹</div><div><h1>My recipes</h1><small>Jenny</small></div></div>
+  <div class="track"><div class="done"><i>✓</i>Sent</div><div class="done"><i>✓</i>Check</div><div class="done"><i>✓</i>Questions</div><div class="done"><i>✓</i>Review</div><div class="done"><i>✓</i>Ryan's OK</div><div class="now"><i>★</i>In the box</div></div>
+  <div class="scroll" style="margin-top:10px">
+    <div class="card plain" style="text-align:center">
+      <div style="font-size:42px">🎉</div>
+      <div class="h2">It's in the box!</div>
+      <p class="muted">Mom's Pot Roast is now part of the Gano Family Recipe Box.</p>
+    </div>
+    <div class="idx" style="margin:0 24px;transform:rotate(-1deg)"><div class="kicker">Mains</div><div class="hand">Mom's Pot Roast</div><div class="muted" style="border-top:2px solid var(--rule-red);margin-top:6px;padding-top:4px">Serves 6–8 · 4 hrs</div><div class="stamp">SHARED BY JENNY</div></div>
+    <div style="padding:0 12px;display:flex;flex-direction:column;gap:10px">
+      <div class="btn primary">Open the recipe ›</div>
+      <div class="btn">↗ Share the link</div>
+      <div class="btn ghost" style="color:var(--paper);border-color:var(--paper)">＋ Add another recipe</div>
+    </div>
+  </div>
+</div></div>
+
+<script>
+const only = new URLSearchParams(location.search).get('only');
+if (only) { document.querySelectorAll('.wrap').forEach(w => { if (w.id !== 's' + only) w.remove(); });
+  document.body.style.padding = '0'; document.body.style.background = 'transparent';
+  document.querySelectorAll('.label').forEach(l => l.remove()); }
+</script>
+</body>
+</html>
