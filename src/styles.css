@@ -2333,33 +2333,37 @@ button {
   background: var(--ink);
   color: var(--paper);
 }
+/* The blank card at the back of the box: a fresh card, title line left empty. */
 .share-add-card {
-  background: transparent;
-  box-shadow: none;
-  border: 2.5px dashed var(--wood);
-  text-align: center;
-  color: var(--wood-dark);
+  background-color: #fffdf6;
 }
 .share-add-card::after {
   display: none;
 }
-.share-add-card__title {
-  display: block;
-  font-family: var(--hand);
-  font-weight: 700;
-  font-size: 1.9rem;
-  line-height: 1.1;
-}
 .share-add-card__sub {
-  display: block;
-  font-size: 0.9rem;
+  color: var(--tomato-dark);
+  font-style: italic;
+}
+.share-not-in-box {
+  text-align: center;
+  font-family: var(--hand);
+  font-size: 1.5rem;
+  line-height: 1.2;
   color: var(--ink-soft);
+  margin: 0 0 12px;
 }
-.share-mine-card {
-  background-image: none;
+.share-not-in-box a {
+  display: inline-block;
+  margin-top: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  color: var(--tomato-dark);
 }
-.share-mine-card .index-card__category {
-  text-decoration: none;
+.box-lid__pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 /* ---------- Admin: recipe inbox and review desk ---------- */

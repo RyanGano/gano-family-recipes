@@ -1,31 +1,44 @@
 import { href } from '../../lib/route';
 import { sharingEnabled } from '../../lib/share/api';
 import { useMine } from '../../lib/share/useShare';
-import { MineList } from './MyRecipes';
 
-/** At the top of the recipe box: "Add your family's recipe", and the recipes this phone has going. */
-export function BoxEntry() {
-  const mine = useMine();
+/** At the back of the recipe box: a blank card, "room for one more", that starts a new recipe. */
+export function AddCard() {
   if (!sharingEnabled) return null;
-  const going = mine.kind === 'ready' ? mine.value.filter((r) => r.stage !== 'withdrawn' && r.stage !== 'declined' && r.stage !== 'live').slice(0, 3) : [];
   return (
-    <>
-      <li className="card-stack__item">
-        <a className="index-card index-card--link share-add-card" href={href({ kind: 'share-start' })}>
-          <span className="share-add-card__title">＋ Add your family's recipe</span>
-          <span className="share-add-card__sub">Snap the card or type it in. We'll turn it into a step-by-step recipe.</span>
-        </a>
-      </li>
-      {going.length > 0 && (
-        <li className="card-stack__item">
-          <div className="index-card share-mine-card">
-            <a className="index-card__category" href={href({ kind: 'mine' })}>
-              My recipes ›
-            </a>
-            <MineList list={going} />
-          </div>
-        </li>
-      )}
-    </>
+    <li className="card-stack__item">
+      <a className="index-card index-card--link share-add-card" href={href({ kind: 'share-start' })}>
+        <span className="index-card__category">Your family's recipe</span>
+        <span className="index-card__title share-add-card__title" aria-hidden>
+          &nbsp;
+        </span>
+        <span className="index-card__meta share-add-card__sub">Room for one more — add your family's recipe ›</span>
+      </a>
+    </li>
+  );
+}
+
+/** Under a search that found nothing: offer to add the recipe that isn't in the box yet. */
+export function NotInBox() {
+  if (!sharingEnabled) return null;
+  return (
+    <p className="share-not-in-box">
+      Not in the box yet. Know how to make it?
+      <br />
+      <a href={href({ kind: 'share-start' })}>＋ Add it to the box</a>
+    </p>
+  );
+}
+
+/** On the lid: "My recipes" with how many this phone has going. Hidden when there are none. */
+export function MinePill() {
+  const mine = useMine();
+  if (!sharingEnabled || mine.kind !== 'ready') return null;
+  const going = mine.value.filter((r) => r.stage !== 'withdrawn' && r.stage !== 'declined' && r.stage !== 'live').length;
+  if (going === 0) return null;
+  return (
+    <a className="pill" href={href({ kind: 'mine' })}>
+      My recipes · {going}
+    </a>
   );
 }
