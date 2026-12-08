@@ -3,7 +3,7 @@ import type { Recipe } from '../api/types';
 import { href } from '../lib/route';
 import { useRecipeList } from '../lib/useRecipes';
 import { WakeToggle } from './WakeToggle';
-import { BoxEntry } from './share/BoxEntry';
+import { AddCard, MinePill, NotInBox } from './share/BoxEntry';
 import { BoxCard } from './BoxCard';
 
 const ALL = 'All';
@@ -30,7 +30,10 @@ export function RecipeBox() {
           <h1 className="box-lid__title">Gano Family</h1>
           <p className="box-lid__sub">Recipe Box</p>
         </div>
-        <WakeToggle />
+        <div className="box-lid__pills">
+          <WakeToggle />
+          <MinePill />
+        </div>
       </header>
 
       <div className="box-search">
@@ -58,12 +61,17 @@ export function RecipeBox() {
 
       <main className="box-inside">
         {list.kind === 'loading' && <p className="box-empty">Opening the box…</p>}
-        {list.kind === 'ready' && shown.length === 0 && <p className="box-empty">No cards match that search.</p>}
+        {list.kind === 'ready' && shown.length === 0 && (
+          <>
+            <p className="box-empty">No cards match that search.</p>
+            {query.trim() && <NotInBox />}
+          </>
+        )}
         <ul className="card-stack">
-          {tab === ALL && !query && <BoxEntry />}
           {shown.map((r) => (
             <BoxCard key={r.slug} recipe={r} to={href({ kind: 'recipe', slug: r.slug })} />
           ))}
+          {list.kind === 'ready' && tab === ALL && !query && <AddCard />}
         </ul>
       </main>
       <footer className="box-footer">Collected over the years, one card at a time.</footer>
