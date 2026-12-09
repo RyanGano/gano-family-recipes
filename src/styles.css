@@ -2702,3 +2702,62 @@ button {
   line-height: 1;
   cursor: pointer;
 }
+
+/* "Made this? Share a photo", on the recipe card and the finish screen */
+.cook-photo-share {
+  margin: 22px 0 4px;
+  text-align: left;
+}
+.cook-photo-share > .btn {
+  width: 100%;
+}
+.cook-photo-share__panel {
+  border: 2px dashed rgba(0, 0, 0, 0.18);
+  border-radius: 10px;
+  padding: 12px 14px 4px;
+}
+.cook-photo-share__panel .share-kicker {
+  margin-top: 0;
+}
+.cook-photo-share__panel .share-photos {
+  max-width: 260px;
+  grid-template-columns: 1fr;
+  margin-bottom: 10px;
+}
+.cook-photo-share__thanks {
+  font-weight: 600;
+}
+
+/* the admin's queue of family photos */
+.admin-photos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.admin-photos__item {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 6px 12px;
+  align-items: center;
+}
+.admin-photos__item img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+.admin-photos__caption {
+  display: flex;
+  flex-direction: column;
+}
+.admin-photos__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+}
+.admin-photos__actions > .btn {
+  flex: 1;
+}

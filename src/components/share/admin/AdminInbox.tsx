@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { href } from '../../../lib/route';
-import { ApiError, type AdminApi, type AdminSummary, type Stage } from '../../../lib/share/api';
+import { ApiError, photoAddress, type AdminApi, type AdminSummary, type CookPhoto, type Stage } from '../../../lib/share/api';
+import { useRecipeList } from '../../../lib/useRecipes';
 import type { Remote } from '../../../lib/share/useShare';
 import { ShareTop } from '../ShareStart';
 import { AdminGate } from './AdminGate';
@@ -55,6 +56,7 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
   return (
     <div className="share-page">
       <ShareTop title="Recipe inbox" sub={`Admin · ${name}`} back={{ kind: 'box' }} />
+      <PhotoQueue api={api} />
       <article className="index-card share-card admin-inbox">
         {list.kind === 'loading' && <p className="share-muted">Opening the inbox…</p>}
         {list.kind === 'error' && <p className="share-error">{list.error.status === 403 ? "This account isn't the admin." : list.error.message}</p>}
@@ -99,5 +101,67 @@ function InboxRow({ r }: { r: AdminSummary }) {
         <span className={`share-badge share-badge--${tone}`}>{badge}</span>
       </a>
     </li>
+  );
+}
+
+/** Photos people sent of recipes they made, waiting to go on the recipe. Hidden when there are none. */
+function PhotoQueue({ api }: { api: AdminApi }) {
+  const [photos, setPhotos] = useState<CookPhoto[]>([]);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const recipes = useRecipeList();
+  useEffect(() => {
+    let live = true;
+    api
+      .photos()
+      .then((value) => live && setPhotos(value))
+      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
+    return () => {
+      live = false;
+    };
+  }, [api]);
+
+  const titleOf = (slug: string) => (recipes.kind === 'ready' ? recipes.value.find((r) => r.slug === slug)?.title : undefined) ?? slug;
+
+  const decide = async (photo: CookPhoto, approve: boolean) => {
+    setBusy(photo.id);
+    setError('');
+    try {
+      await (approve ? api.approvePhoto(photo.id) : api.declinePhoto(photo.id));
+      setPhotos((list) => list.filter((p) => p.id !== photo.id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy('');
+    }
+  };
+
+  if (!photos.length && !error) return null;
+  return (
+    <article className="index-card share-card admin-inbox">
+      <h2 className="admin-inbox__head">Photos to look at · {photos.length}</h2>
+      <ul className="admin-photos">
+        {photos.map((p) => (
+          <li key={p.id} className="admin-photos__item">
+            <a href={photoAddress(p.url)} target="_blank" rel="noreferrer">
+              <img src={photoAddress(p.url)} alt={`${titleOf(p.recipe)}, from ${p.by}`} />
+            </a>
+            <span className="admin-photos__caption">
+              <b>{titleOf(p.recipe)}</b>
+              <span className="admin-inbox__sub">From {p.by}</span>
+            </span>
+            <span className="admin-photos__actions">
+              <button className="btn btn--primary" disabled={busy === p.id} onClick={() => void decide(p, true)}>
+                Put it up
+              </button>
+              <button className="btn btn--ghost" disabled={busy === p.id} onClick={() => void decide(p, false)}>
+                No thanks
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="share-error">{error}</p>}
+    </article>
   );
 }

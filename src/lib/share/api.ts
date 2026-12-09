@@ -100,6 +100,17 @@ export interface SubmissionSummary {
   updatedAt: string;
 }
 
+/** A photo someone took of a recipe they made. It shows on the recipe once it's approved. */
+export interface CookPhoto {
+  id: string;
+  /** The recipe's slug. */
+  recipe: string;
+  url: string;
+  by: string;
+  status: 'waiting' | 'approved';
+  at: string;
+}
+
 export interface AdminSummary {
   id: string;
   title: string;
@@ -221,6 +232,15 @@ export const share = {
   change: (id: string, text: string) => call<void>('POST', `/api/recipes/submissions/${id}/change`, { text }),
 };
 
+/** Photos of recipes people made, for any recipe in the box. */
+export const cookPhotos = {
+  /** Every approved photo, by recipe slug. Open to everyone. */
+  approved: () => call<Record<string, CookPhoto[]>>('GET', '/api/recipes/cook-photos', undefined, {}),
+  mine: () => call<CookPhoto[]>('GET', '/api/recipes/cook-photos/mine'),
+  add: (recipe: string, photo: Blob) => call<CookPhoto>('POST', `/api/recipes/cook-photos?recipe=${encodeURIComponent(recipe)}`, photo),
+  remove: (id: string) => call<void>('DELETE', `/api/recipes/cook-photos/${id}`),
+};
+
 /** The draft as the site shows it: with the photos that will go on it, at full addresses. */
 export function previewRecipe(s: Submission, opts: { cardPhotos?: boolean; dishPhoto?: boolean } = {}): Recipe | undefined {
   if (!s.draft) return undefined;
@@ -244,6 +264,9 @@ export const adminApi = (token: () => Promise<string>) => {
     approve: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/approve`, undefined, auth),
     sendBack: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/send-back`, { note }, auth),
     decline: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/decline`, { note }, auth),
+    photos: () => call<CookPhoto[]>('GET', '/api/admin/cook-photos', undefined, auth),
+    approvePhoto: (id: string) => call<void>('POST', `/api/admin/cook-photos/${id}/approve`, undefined, auth),
+    declinePhoto: (id: string) => call<void>('POST', `/api/admin/cook-photos/${id}/decline`, undefined, auth),
   };
 };
 export type AdminApi = ReturnType<typeof adminApi>;

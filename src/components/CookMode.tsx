@@ -6,6 +6,7 @@ import { toggle, useChecked, useLastStep, useScale, useTextSize } from '../lib/p
 import { go, href } from '../lib/route';
 import { playBlip } from '../lib/sound';
 import { ingredientsSpeech, screenSpeech } from '../lib/speech';
+import { CookPhotoShare } from './CookPhotoShare';
 import { GoesWith } from './GoesWith';
 import { parseBoolean, useStored } from '../lib/storage';
 import { useTimers } from '../lib/timers';
@@ -312,6 +313,7 @@ function CookView({
           {index > total && (
             <FinishScreen
               recipe={recipe}
+              draft={host.draft}
               onRestart={() => {
                 setChecked([]);
                 goTo(0);
@@ -603,7 +605,7 @@ function StepScreen({
   );
 }
 
-function FinishScreen({ recipe, onRestart }: { recipe: Recipe; onRestart: () => void }) {
+function FinishScreen({ recipe, draft, onRestart }: { recipe: Recipe; draft: boolean; onRestart: () => void }) {
   return (
     <div className="finish">
       <p className="cook-section">All done</p>
@@ -611,6 +613,7 @@ function FinishScreen({ recipe, onRestart }: { recipe: Recipe; onRestart: () => 
       <p className="finish__heart" aria-hidden>
         ♥
       </p>
+      {!draft && <CookPhotoShare slug={recipe.slug} title={recipe.title} invite="Share a photo of how it turned out" />}
       {recipe.goesWith?.length ? (
         <>
           <p className="cook-section">Goes with</p>

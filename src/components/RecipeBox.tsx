@@ -7,12 +7,14 @@ import { ShareButton } from './ShareButton';
 import { linkTo } from '../lib/shareLink';
 import { AddCard, MinePill, NotInBox } from './share/BoxEntry';
 import { BoxCard } from './BoxCard';
+import { useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
 
 const ALL = 'All';
 
 /** The home page: a wooden recipe box with divider tabs and index cards. */
 export function RecipeBox() {
   const list = useRecipeList();
+  const familyPhotos = useApprovedCookPhotos();
   const [tab, setTab] = useState<string>(ALL);
   const [query, setQuery] = useState('');
 
@@ -74,7 +76,7 @@ export function RecipeBox() {
         )}
         <ul className="card-stack">
           {shown.map((r) => (
-            <BoxCard key={r.slug} recipe={r} to={href({ kind: 'recipe', slug: r.slug })} />
+            <BoxCard key={r.slug} recipe={withCookPhotos(r, familyPhotos)} to={href({ kind: 'recipe', slug: r.slug })} />
           ))}
           {list.kind === 'ready' && tab === ALL && !query && <AddCard />}
         </ul>
