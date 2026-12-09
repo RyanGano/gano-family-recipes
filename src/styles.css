@@ -91,6 +91,18 @@ button {
   min-height: 40px;
 }
 
+.share-pill {
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.topbar__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .wake-pill.is-on {
   background: rgba(246, 215, 122, 0.22);
   border-color: var(--butter);

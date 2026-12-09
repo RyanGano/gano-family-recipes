@@ -14,6 +14,8 @@ import { SubstituteButton } from './SubstituteButton';
 import { Stamps } from './Stamps';
 import { ScalePicker } from './ScalePicker';
 import { WakeToggle } from './WakeToggle';
+import { ShareButton } from './ShareButton';
+import { linkTo } from '../lib/shareLink';
 import { handPlaced } from '../lib/handPlaced';
 import { PhotoViewer } from './PhotoViewer';
 import { ChoicePicker } from './ChoicePicker';
@@ -69,7 +71,18 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
         <a className="pill" href={href(host.back.to)}>
           {host.back.label}
         </a>
-        <WakeToggle compact />
+        <div className="topbar__end">
+          {!host.draft && (
+            <ShareButton
+              link={() => ({
+                title: recipe.title,
+                text: `${recipe.title} from the Gano Family Recipe Box`,
+                url: linkTo(href({ kind: 'recipe', slug: recipe.slug })),
+              })}
+            />
+          )}
+          <WakeToggle compact />
+        </div>
       </nav>
 
       <article className={`index-card index-card--full ${hero ? 'has-photo' : ''} ${host.draft ? 'is-draft' : ''}`}>
