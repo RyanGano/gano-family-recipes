@@ -11,22 +11,55 @@ interface StartForm {
   story: string;
   how: 'photos' | 'text';
   text: string;
+  /** Which screen of the start the sender is on: about the recipe, or the recipe itself. */
+  step: 'about' | 'recipe';
 }
 
 const FORM_KEY = 'share.start';
-const blankForm = (): StartForm => ({ title: '', from: '', name: currentUser()?.name ?? '', story: '', how: 'photos', text: '' });
+const blankForm = (): StartForm => ({ title: '', from: '', name: currentUser()?.name ?? '', story: '', how: 'photos', text: '', step: 'about' });
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const parseForm = (raw: unknown): StartForm | undefined => {
   if (!raw || typeof raw !== 'object') return undefined;
   const r = raw as Record<string, unknown>;
-  return { title: str(r.title), from: str(r.from), name: str(r.name), story: str(r.story), how: r.how === 'text' ? 'text' : 'photos', text: str(r.text) };
+  return {
+    title: str(r.title),
+    from: str(r.from),
+    name: str(r.name),
+    story: str(r.story),
+    how: r.how === 'text' ? 'text' : 'photos',
+    text: str(r.text),
+    step: r.step === 'recipe' ? 'recipe' : 'about',
+  };
 };
 
-/** Screen 1 of "Share a recipe": what it's called, whose it is, who's sending it, and photos or typing. */
+/** The three screens of adding a recipe, before it's sent. */
+export const WIZARD = ['About it', 'The recipe', 'The finished dish'] as const;
+
+/** Where the sender is in adding a recipe: 0 about it, 1 the recipe, 2 the finished dish. */
+export function WizardSteps({ at }: { at: 0 | 1 | 2 }) {
+  return (
+    <ol className="share-track share-track--wizard" aria-label="Adding a recipe">
+      {WIZARD.map((label, i) => (
+        <li key={label} className={i < at ? 'is-done' : i === at ? 'is-now' : ''} aria-current={i === at ? 'step' : undefined}>
+          <i aria-hidden>{i < at ? '✓' : i + 1}</i>
+          {label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export const wizardSub = (at: 0 | 1 | 2) => `Step ${at + 1} of 3 · ${WIZARD[at]}`;
+
+/**
+ * The start of "Share a recipe", in two screens: what it's called and whose it is, then the
+ * recipe itself as photos of the card or typed in. Photos start the recipe on the server and go
+ * on to its photo screen; typed text waits there too, so the sender can add a photo of the dish.
+ */
 export function ShareStart() {
   // Kept on the phone as it's typed, so a refresh doesn't wipe it and tempt a second copy.
   const [form, setForm] = useStored<StartForm>(FORM_KEY, parseForm, blankForm());
-  const { title, from, name, story, how, text } = form;
+  const { title, from, name, story, how, text, step } = form;
   const set = (patch: Partial<StartForm>) => setForm({ ...form, ...patch });
   const [tried, setTried] = useState(false);
   const textBox = useRef<HTMLTextAreaElement>(null);
@@ -36,12 +69,12 @@ export function ShareStart() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+  }, [step]);
 
   if (!sharingEnabled) return <SharingOff />;
 
   const missing = [title.trim().length < 2 && 'title', name.trim().length < 2 && 'name'].filter(Boolean) as string[];
-  const ready = missing.length === 0 && (how === 'photos' || text.trim().length > 10);
+  const textReady = text.trim().length > 10;
   const start = (mode: 'photos' | 'text') =>
     action.run(async () => {
       await ensureUser(name);
@@ -50,6 +83,7 @@ export function ShareStart() {
         from: from.trim() || undefined,
         story: story.trim() || undefined,
         text: mode === 'text' ? text.trim() : undefined,
+        hold: mode === 'text' ? true : undefined,
       });
       setForm(blankForm());
       writeStored(FORM_KEY, blankForm());
@@ -58,27 +92,72 @@ export function ShareStart() {
     });
 
   /** Points at the first box still empty, instead of a button that silently does nothing. */
-  const showMissing = () => {
+  const next = () => {
     setTried(true);
-    document.getElementById(`share-${missing[0]}`)?.focus();
-  };
-  const choosePhotos = () => {
-    set({ how: 'photos' });
-    if (missing.length) showMissing();
-    else void start('photos');
+    if (missing.length) document.getElementById(`share-${missing[0]}`)?.focus();
+    else set({ step: 'recipe' });
   };
   const chooseText = () => {
     set({ how: 'text' });
     window.setTimeout(() => textBox.current?.focus(), 0);
   };
-  const sendText = () => {
-    if (missing.length) showMissing();
-    else void start('text');
-  };
+
+  if (step === 'recipe' && !missing.length) {
+    return (
+      <div className="share-page">
+        <ShareTop title={title.trim()} sub={wizardSub(1)} back={{ kind: 'box' }} />
+        <WizardSteps at={1} />
+        <article className="index-card share-card">
+          <p className="share-kicker">How do you want to give us the recipe?</p>
+          <div className="share-choices">
+            <button className="share-choice" onClick={() => (set({ how: 'photos' }), void start('photos'))} disabled={action.busy}>
+              <span className="share-choice__icon" aria-hidden>
+                📷
+              </span>
+              <b>{action.busy && how === 'photos' ? 'Starting…' : 'Take photos ›'}</b>
+              <small>Of the card, front and back</small>
+            </button>
+            <button className={`share-choice ${how === 'text' ? 'is-on' : ''}`} onClick={chooseText} disabled={action.busy}>
+              <span className="share-choice__icon" aria-hidden>
+                ⌨️
+              </span>
+              <b>Type it in ›</b>
+              <small>Or paste it</small>
+            </button>
+          </div>
+          {how === 'text' && (
+            <label className="field">
+              <span>The recipe, as it's written</span>
+              <textarea
+                ref={textBox}
+                className="field__input"
+                rows={10}
+                value={text}
+                maxLength={8000}
+                onChange={(e) => set({ text: e.target.value })}
+                placeholder={'Ingredients and directions, just as they are on the card.'}
+              />
+            </label>
+          )}
+          {action.error && <p className="share-error">{action.error}</p>}
+        </article>
+        <nav className="share-bottom share-bottom--two">
+          <button className="btn" onClick={() => set({ step: 'about' })} disabled={action.busy}>
+            ‹ Back
+          </button>
+          {how === 'text' && (
+            <button className="btn btn--primary btn--big" disabled={!textReady || action.busy} onClick={() => void start('text')}>
+              {action.busy ? 'Starting…' : 'Next ›'}
+            </button>
+          )}
+        </nav>
+      </div>
+    );
+  }
 
   return (
     <div className="share-page">
-      <ShareTop title="Add a recipe" sub="Step 1 · The card" back={{ kind: 'box' }} />
+      <ShareTop title="Add a recipe" sub={wizardSub(0)} back={{ kind: 'box' }} />
       {unfinished.length > 0 && (
         <article className="index-card share-card share-card--resume">
           <p className="share-kicker">Not finished yet</p>
@@ -89,6 +168,7 @@ export function ShareStart() {
           ))}
         </article>
       )}
+      <WizardSteps at={0} />
       <article className="index-card share-card">
         <label className="field">
           <span>What's it called?</span>
@@ -128,47 +208,12 @@ export function ShareStart() {
           </span>
           <textarea className="field__input" rows={2} value={story} maxLength={500} onChange={(e) => set({ story: e.target.value })} placeholder="Every Sunday after church…" />
         </label>
-
-        <p className="share-kicker">How do you want to give it to us?</p>
-        <div className="share-choices">
-          <button className="share-choice" onClick={choosePhotos} disabled={action.busy}>
-            <span className="share-choice__icon" aria-hidden>
-              📷
-            </span>
-            <b>{action.busy && how === 'photos' ? 'Starting…' : 'Take photos ›'}</b>
-            <small>Of the card, front and back</small>
-          </button>
-          <button className={`share-choice ${how === 'text' ? 'is-on' : ''}`} onClick={chooseText} disabled={action.busy}>
-            <span className="share-choice__icon" aria-hidden>
-              ⌨️
-            </span>
-            <b>Type it in ›</b>
-            <small>Or paste it</small>
-          </button>
-        </div>
-        {how === 'text' && (
-          <label className="field">
-            <span>The recipe, as it's written</span>
-            <textarea
-              ref={textBox}
-              className="field__input"
-              rows={10}
-              value={text}
-              maxLength={8000}
-              onChange={(e) => set({ text: e.target.value })}
-              placeholder={'Ingredients and directions, just as they are on the card.'}
-            />
-          </label>
-        )}
-        {action.error && <p className="share-error">{action.error}</p>}
       </article>
-      {how === 'text' && (
-        <nav className="share-bottom">
-          <button className="btn btn--primary btn--big" disabled={(!ready && !missing.length) || action.busy} onClick={sendText}>
-            {action.busy ? 'Starting…' : 'Send it in ›'}
-          </button>
-        </nav>
-      )}
+      <nav className="share-bottom">
+        <button className="btn btn--primary btn--big" onClick={next}>
+          Next: the recipe ›
+        </button>
+      </nav>
     </div>
   );
 }

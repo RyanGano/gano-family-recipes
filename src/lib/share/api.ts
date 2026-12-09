@@ -216,7 +216,7 @@ export const photoAddress = (url: string) => (url.startsWith('/') ? `${apiBase}$
 export const share = {
   mine: () => call<SubmissionSummary[]>('GET', '/api/recipes/mine'),
   get: (id: string) => call<Submission>('GET', `/api/recipes/submissions/${id}`),
-  create: (body: { title: string; from?: string; story?: string; text?: string }) =>
+  create: (body: { title: string; from?: string; story?: string; text?: string; hold?: boolean }) =>
     call<{ id: string }>('POST', '/api/recipes/submissions', body),
   addPhoto: (id: string, role: 'card' | 'dish', photo: Blob) =>
     call<SubmissionPhoto>('POST', `/api/recipes/submissions/${id}/photos?role=${role}`, photo),

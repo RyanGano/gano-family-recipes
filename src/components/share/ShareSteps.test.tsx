@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Submission } from '../../lib/share/api';
 
-const create = vi.fn(async () => ({ id: 'new1' }));
+const create = vi.fn(async (_body: unknown) => ({ id: 'new1' }));
+const send = vi.fn(async (_id: string) => undefined);
 const mine = vi.fn(async () => [] as { id: string; title: string; stage: string }[]);
 
 vi.mock('../../lib/share/api', async (real) => ({
@@ -12,7 +13,8 @@ vi.mock('../../lib/share/api', async (real) => ({
   currentUser: () => ({ name: 'Jenny' }),
   ensureUser: async () => ({ name: 'Jenny' }),
   share: {
-    create: (...args: unknown[]) => create(...(args as [])),
+    create: (body: unknown) => create(body),
+    send: (id: string) => send(id),
     mine: () => mine(),
     answers: vi.fn(),
     reading: vi.fn(),
@@ -99,31 +101,69 @@ describe('photos', () => {
     expect(screen.getByRole('button', { name: /Choose from your photos/ })).toBeTruthy();
     expect(container.querySelectorAll('input[capture="environment"]').length).toBe(2);
   });
+
+  it('asks for the finished dish on a screen of its own after the card, and can skip it', async () => {
+    const card = { id: 'p1', role: 'card' as const, url: '/p1' };
+    render(<PhotoStep submission={submission({ stage: 'new', photos: [card] })} reload={reload} />);
+    expect(screen.queryByText(/finished dish · optional/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next: the finished dish ›' }));
+    expect(screen.getByText(/finished dish · optional/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Take a photo/ })).toBeTruthy();
+    expect(screen.getByText('The finished dish', { selector: '[aria-current="step"]' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Skip and send it in ›' }));
+    await waitFor(() => expect(send).toHaveBeenCalledWith('abc123'));
+  });
+
+  it('takes a typed recipe straight to the finished dish', () => {
+    render(<PhotoStep submission={submission({ stage: 'new', sourceText: '3 lb roast' })} reload={reload} />);
+    expect(screen.getByText(/finished dish · optional/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Take a photo of the card/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: '‹ Back' })).toBeNull();
+  });
 });
 
 describe('start', () => {
+  const name = (title: string) => fireEvent.change(screen.getByPlaceholderText("Mom's Pot Roast"), { target: { value: title } });
+
   it('keeps what was typed across a refresh', () => {
     render(<ShareStart />);
-    fireEvent.change(screen.getByPlaceholderText("Mom's Pot Roast"), { target: { value: 'Pot Roast' } });
+    name('Pot Roast');
     cleanup();
     render(<ShareStart />);
     expect((screen.getByPlaceholderText("Mom's Pot Roast") as HTMLInputElement).value).toBe('Pot Roast');
   });
 
-  it('starts the recipe straight from "Take photos" and replaces the form in history', async () => {
+  it('asks about the recipe first, then starts it from "Take photos" and replaces the form in history', async () => {
     const length = window.history.length;
     render(<ShareStart />);
-    fireEvent.change(screen.getByPlaceholderText("Mom's Pot Roast"), { target: { value: 'Pot Roast' } });
+    expect(screen.queryByRole('button', { name: /Take photos/ })).toBeNull();
+    name('Pot Roast');
+    fireEvent.click(screen.getByRole('button', { name: 'Next: the recipe ›' }));
     fireEvent.click(screen.getByRole('button', { name: /Take photos/ }));
     await waitFor(() => expect(window.location.pathname).toBe('/share/new1'));
     expect(window.history.length).toBe(length);
     expect(create).toHaveBeenCalledOnce();
   });
 
-  it('does not start without a name, and points at the empty box', () => {
+  it('holds a typed recipe so the dish photo can be added before it is sent', async () => {
     create.mockClear();
     render(<ShareStart />);
-    fireEvent.click(screen.getByRole('button', { name: /Take photos/ }));
+    name('Pot Roast');
+    fireEvent.click(screen.getByRole('button', { name: 'Next: the recipe ›' }));
+    fireEvent.click(screen.getByRole('button', { name: /Type it in/ }));
+    fireEvent.change(screen.getByPlaceholderText(/Ingredients and directions/), { target: { value: '3 lb roast, roast 3 hours' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Next ›' }));
+    await waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ text: '3 lb roast, roast 3 hours', hold: true }));
+  });
+
+  it('does not go on without a name, and points at the empty box', () => {
+    create.mockClear();
+    render(<ShareStart />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next: the recipe ›' }));
+    expect(screen.queryByRole('button', { name: /Take photos/ })).toBeNull();
     expect(create).not.toHaveBeenCalled();
     expect(screen.getByText('Give it a name first.')).toBeTruthy();
   });

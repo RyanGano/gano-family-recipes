@@ -2761,3 +2761,17 @@ button {
 .admin-photos__actions > .btn {
   flex: 1;
 }
+
+/* the three screens of adding a recipe */
+.share-track--wizard li {
+  font-size: 0.82rem;
+}
+.share-track--wizard i {
+  width: 22px;
+  height: 22px;
+  line-height: 18px;
+  font-size: 0.78rem;
+}
+.share-track--wizard .is-now i {
+  color: var(--ink);
+}
