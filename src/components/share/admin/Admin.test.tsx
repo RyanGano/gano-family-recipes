@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Recipe } from '../../../api/types';
-import type { AdminApi, AdminSummary, Submission } from '../../../lib/share/api';
+import type { AdminApi, AdminSummary, CookPhoto, Submission } from '../../../lib/share/api';
 import { TimersProvider } from '../../../lib/timers';
 import { WakeLockProvider } from '../../../lib/wakeLock';
 import { Inbox } from './AdminInbox';
@@ -44,8 +44,11 @@ const submission = (over: Partial<Submission> = {}): Submission => ({
   ...over,
 });
 
-function fakeApi(s: Submission, list: AdminSummary[] = []) {
+function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] = []) {
   return {
+    photos: vi.fn(async () => photos),
+    approvePhoto: vi.fn(async () => undefined),
+    declinePhoto: vi.fn(async () => undefined),
     list: vi.fn(async () => list),
     get: vi.fn(async () => s),
     edit: vi.fn(async () => undefined),
@@ -75,6 +78,19 @@ describe('admin inbox', () => {
     expect(heads.map((h) => h.textContent)).toEqual(['Ready for you · 1', 'In progress · 1', 'Done · 1']);
     expect(screen.getByText("Waiting on Sam's answers")).toBeTruthy();
     expect(screen.getByText(/⚠ 1 flag$/)).toBeTruthy();
+  });
+
+  it('shows family photos waiting to go up, and puts one up when approved', async () => {
+    const photo: CookPhoto = { id: 'p1', recipe: 'sugar-cookies', url: '/api/recipes/cook-photos/p1/image', by: 'Lisa', status: 'waiting', at: '' };
+    const api = fakeApi(submission(), [], [photo]);
+    wrap(<Inbox api={api} name="Ryan" />);
+    expect(await screen.findByText('Photos to look at · 1')).toBeTruthy();
+    expect(screen.getByText('From Lisa')).toBeTruthy();
+    expect(await screen.findByText('Sugar Cookies')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Put it up' }));
+    await waitFor(() => expect(screen.queryByText('Photos to look at · 1')).toBeNull());
+    expect(api.approvePhoto).toHaveBeenCalledWith('p1');
+    expect(api.declinePhoto).not.toHaveBeenCalled();
   });
 });
 

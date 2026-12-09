@@ -21,6 +21,8 @@ import { PhotoViewer } from './PhotoViewer';
 import { ChoicePicker } from './ChoicePicker';
 import { applyPicks, usePicks } from '../lib/choices';
 import { liveHost, type RecipeHost } from '../lib/recipeHost';
+import { useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
+import { CookPhotoShare } from './CookPhotoShare';
 
 /** The classic recipe card: ingredients and directions on lined paper. */
 export function RecipeCard({ slug }: { slug: string }) {
@@ -52,7 +54,11 @@ export function DraftRecipeCard({ recipe, host }: { recipe: Recipe; host: Recipe
 
 function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHost }) {
   const [picks, setPicks] = usePicks(host.key);
-  const recipe = useMemo(() => applyPicks(base, picks), [base, picks]);
+  const familyPhotos = useApprovedCookPhotos();
+  const recipe = useMemo(() => {
+    const picked = applyPicks(base, picks);
+    return host.draft ? picked : withCookPhotos(picked, familyPhotos);
+  }, [base, picks, host.draft, familyPhotos]);
   const [scale, setScale] = useScale(host.key);
   const [checked, setChecked] = useChecked(host.key);
   const [lastStep] = useLastStep(host.key);
@@ -233,6 +239,8 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
             </ul>
           </section>
         ) : null}
+
+        {!host.draft && <CookPhotoShare slug={recipe.slug} title={recipe.title} />}
 
         {viewing && recipe.photos && <PhotoViewer title={recipe.title} photos={recipe.photos} onClose={() => setViewing(false)} />}
       </article>
