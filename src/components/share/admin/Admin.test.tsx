@@ -44,9 +44,10 @@ const submission = (over: Partial<Submission> = {}): Submission => ({
   ...over,
 });
 
-function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] = []) {
+function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] = [], turnedAway: CookPhoto[] = []) {
   return {
     photos: vi.fn(async () => photos),
+    turnedAway: vi.fn(async () => turnedAway),
     approvePhoto: vi.fn(async () => undefined),
     declinePhoto: vi.fn(async () => undefined),
     list: vi.fn(async () => list),
@@ -91,6 +92,23 @@ describe('admin inbox', () => {
     await waitFor(() => expect(screen.queryByText('Photos to look at · 1')).toBeNull());
     expect(api.approvePhoto).toHaveBeenCalledWith('p1');
     expect(api.declinePhoto).not.toHaveBeenCalled();
+  });
+
+  it('lists photos turned away automatically with why, and never shows their image', async () => {
+    const rejected: CookPhoto = {
+      id: 'r1',
+      recipe: 'sugar-cookies',
+      url: '',
+      by: 'Sam',
+      status: 'rejected',
+      at: '2026-12-08T18:00:00Z',
+      reason: 'Mostly text (60 words covering about 32% of the picture), with nothing that looks like food.',
+    };
+    const { container } = wrap(<Inbox api={fakeApi(submission(), [], [], [rejected])} name="Ryan" />);
+    expect(await screen.findByText('Photos turned away automatically · 1')).toBeTruthy();
+    expect(screen.getByText(rejected.reason!)).toBeTruthy();
+    expect(screen.getByText(/From Sam · Dec 8/)).toBeTruthy();
+    expect(container.querySelector('.admin-turned-away img')).toBeNull();
   });
 });
 

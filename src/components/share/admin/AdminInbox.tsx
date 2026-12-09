@@ -57,6 +57,7 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
     <div className="share-page">
       <ShareTop title="Recipe inbox" sub={`Admin · ${name}`} back={{ kind: 'box' }} />
       <PhotoQueue api={api} />
+      <TurnedAway api={api} />
       <article className="index-card share-card admin-inbox">
         {list.kind === 'loading' && <p className="share-muted">Opening the inbox…</p>}
         {list.kind === 'error' && <p className="share-error">{list.error.status === 403 ? "This account isn't the admin." : list.error.message}</p>}
@@ -162,6 +163,47 @@ function PhotoQueue({ api }: { api: AdminApi }) {
         ))}
       </ul>
       {error && <p className="share-error">{error}</p>}
+    </article>
+  );
+}
+
+/**
+ * Photos the API turned away on arrival: adult content, pictures of words, or a photo already
+ * sent. Only who, which recipe and why; the image was never kept. Hidden when there are none.
+ */
+function TurnedAway({ api }: { api: AdminApi }) {
+  const [photos, setPhotos] = useState<CookPhoto[]>([]);
+  const recipes = useRecipeList();
+  useEffect(() => {
+    let live = true;
+    api
+      .turnedAway()
+      .then((value) => live && setPhotos(value))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [api]);
+
+  const titleOf = (slug: string) => (recipes.kind === 'ready' ? recipes.value.find((r) => r.slug === slug)?.title : undefined) ?? slug;
+
+  if (!photos.length) return null;
+  return (
+    <article className="index-card share-card admin-inbox">
+      <details className="admin-turned-away">
+        <summary className="admin-inbox__head">Photos turned away automatically · {photos.length}</summary>
+        <ul className="admin-inbox__list">
+          {photos.map((p) => (
+            <li key={p.id} className="admin-turned-away__item">
+              <b>{titleOf(p.recipe)}</b>
+              <span className="admin-inbox__sub">
+                From {p.by} · {new Date(p.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+              </span>
+              <span>{p.reason}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
     </article>
   );
 }

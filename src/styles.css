@@ -2762,6 +2762,22 @@ button {
   flex: 1;
 }
 
+/* family photos the API turned away: reasons only, never the image */
+.admin-turned-away summary {
+  cursor: pointer;
+  margin: 0;
+}
+.admin-turned-away[open] summary {
+  margin-bottom: 8px;
+}
+.admin-turned-away__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px dashed var(--rule-blue);
+}
+
 /* the three screens of adding a recipe */
 .share-track--wizard li {
   font-size: 0.82rem;

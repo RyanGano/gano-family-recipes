@@ -107,8 +107,10 @@ export interface CookPhoto {
   recipe: string;
   url: string;
   by: string;
-  status: 'waiting' | 'approved';
+  status: 'waiting' | 'approved' | 'rejected';
   at: string;
+  /** Why the API turned it away on arrival. Only on rejected photos, which have no image. */
+  reason?: string | null;
 }
 
 export interface AdminSummary {
@@ -265,6 +267,8 @@ export const adminApi = (token: () => Promise<string>) => {
     sendBack: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/send-back`, { note }, auth),
     decline: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/decline`, { note }, auth),
     photos: () => call<CookPhoto[]>('GET', '/api/admin/cook-photos', undefined, auth),
+    /** Photos turned away automatically (adult, text only, already sent), newest first. Reasons only, no images. */
+    turnedAway: () => call<CookPhoto[]>('GET', '/api/admin/cook-photos?status=rejected', undefined, auth),
     approvePhoto: (id: string) => call<void>('POST', `/api/admin/cook-photos/${id}/approve`, undefined, auth),
     declinePhoto: (id: string) => call<void>('POST', `/api/admin/cook-photos/${id}/decline`, undefined, auth),
   };
