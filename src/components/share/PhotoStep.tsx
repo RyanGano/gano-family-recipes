@@ -2,13 +2,21 @@ import { useRef, useState } from 'react';
 import { photoAddress, share, type Submission } from '../../lib/share/api';
 import { shrinkPhoto } from '../../lib/share/photos';
 import { useAction } from '../../lib/share/useShare';
+import { WizardSteps } from './ShareStart';
 
 const MAX_PHOTOS = 8;
 
-/** Photos of the card, front and back and any more pages, plus one of the finished dish if they have it. */
+/**
+ * Steps 2 and 3 of adding a recipe: photos of the card, front and back and any more pages, then
+ * an optional photo of the finished dish, on a screen of its own so it isn't missed. A typed
+ * recipe has its text already and only gets the dish screen.
+ */
 export function PhotoStep({ submission: s, reload }: { submission: Submission; reload: () => Promise<void> }) {
   const cards = s.photos.filter((p) => p.role === 'card');
   const dish = s.photos.find((p) => p.role === 'dish');
+  const typed = !!s.sourceText;
+  const [part, setPart] = useState<'card' | 'dish'>(() => (typed || (dish && cards.length) ? 'dish' : 'card'));
+  const onDish = typed || part === 'dish';
   const [uploading, setUploading] = useState(0);
   const action = useAction();
   const cardInput = useRef<HTMLInputElement>(null);
@@ -48,54 +56,65 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
 
   return (
     <>
+      <WizardSteps at={onDish ? 2 : 1} />
       <article className="index-card share-card">
-        <p className="share-kicker">The recipe card</p>
-        {cards.length > 0 && (
-          <ul className="share-photos">
-            {cards.map((p, i) => (
-              <li key={p.id} className="share-polaroid">
-                <img src={photoAddress(p.url)} alt={`Page ${i + 1} of the card`} />
-                <span>Page {i + 1}</span>
-                <button className="share-polaroid__remove" onClick={() => remove(p.id)} aria-label={`Remove page ${i + 1}`} disabled={action.busy}>
-                  ✕
+        {!onDish && (
+          <>
+            <p className="share-kicker">The recipe card</p>
+            {cards.length > 0 && (
+              <ul className="share-photos">
+                {cards.map((p, i) => (
+                  <li key={p.id} className="share-polaroid">
+                    <img src={photoAddress(p.url)} alt={`Page ${i + 1} of the card`} />
+                    <span>Page {i + 1}</span>
+                    <button className="share-polaroid__remove" onClick={() => remove(p.id)} aria-label={`Remove page ${i + 1}`} disabled={action.busy}>
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!full && (
+              <div className="share-photo-actions">
+                <button className={`btn btn--big ${cards.length ? '' : 'btn--primary'}`} onClick={() => cardCamera.current?.click()} disabled={action.busy}>
+                  📷 {cards.length ? 'Take a photo of the next page' : 'Take a photo of the card'}
                 </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {!full && (
-          <div className="share-photo-actions">
-            <button className={`btn btn--big ${cards.length ? '' : 'btn--primary'}`} onClick={() => cardCamera.current?.click()} disabled={action.busy}>
-              📷 {cards.length ? 'Take a photo of the next page' : 'Take a photo of the card'}
-            </button>
-            <button className="btn" onClick={() => cardInput.current?.click()} disabled={action.busy}>
-              🖼 Choose from your photos
-            </button>
-          </div>
+                <button className="btn" onClick={() => cardInput.current?.click()} disabled={action.busy}>
+                  🖼 Choose from your photos
+                </button>
+              </div>
+            )}
+            <p className="share-muted">Tip: lay the card flat near a window. Messy is fine: margin notes and crossed-out amounts help us.</p>
+          </>
         )}
 
-        <p className="share-kicker">The finished dish · optional · goes on the recipe card</p>
-        {dish && (
-          <ul className="share-photos">
-            <li className="share-polaroid">
-              <img src={photoAddress(dish.url)} alt="The finished dish" />
-              <span>The dish</span>
-              <button className="share-polaroid__remove" onClick={() => remove(dish.id)} aria-label="Remove the dish photo" disabled={action.busy}>
-                ✕
-              </button>
-            </li>
-          </ul>
-        )}
+        {onDish && (
+          <>
+            <p className="share-kicker">A photo of the finished dish · optional</p>
+            <p className="share-muted">It goes on the recipe card in the box, so everyone can see how it should turn out. No photo yet? Skip it: you can add one from the recipe once it's in the box.</p>
+            {dish && (
+              <ul className="share-photos">
+                <li className="share-polaroid">
+                  <img src={photoAddress(dish.url)} alt="The finished dish" />
+                  <span>The dish</span>
+                  <button className="share-polaroid__remove" onClick={() => remove(dish.id)} aria-label="Remove the dish photo" disabled={action.busy}>
+                    ✕
+                  </button>
+                </li>
+              </ul>
+            )}
 
-        {!dish && !full && (
-          <div className="share-photo-actions share-photo-actions--two">
-            <button className="btn btn--sage" onClick={() => dishCamera.current?.click()} disabled={action.busy}>
-              📷 Take a photo
-            </button>
-            <button className="btn" onClick={() => dishInput.current?.click()} disabled={action.busy}>
-              🖼 Choose one
-            </button>
-          </div>
+            {!dish && !full && (
+              <div className="share-photo-actions share-photo-actions--two">
+                <button className="btn btn--sage" onClick={() => dishCamera.current?.click()} disabled={action.busy}>
+                  📷 Take a photo
+                </button>
+                <button className="btn" onClick={() => dishInput.current?.click()} disabled={action.busy}>
+                  🖼 Choose one
+                </button>
+              </div>
+            )}
+          </>
         )}
 
         {/* capture opens the camera straight away; the others open the phone's photo library. */}
@@ -105,14 +124,26 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
         <input ref={dishInput} type="file" accept="image/*" hidden onChange={(e) => (upload('dish', e.target.files), (e.target.value = ''))} />
 
         {uploading > 0 && <p className="share-muted">Sending {uploading === 1 ? 'a photo' : `${uploading} photos`}…</p>}
-        <p className="share-muted">Tip: lay the card flat near a window. Messy is fine: margin notes and crossed-out amounts help us.</p>
         {action.error && <p className="share-error">{action.error}</p>}
       </article>
-      <nav className="share-bottom">
-        <button className="btn btn--primary btn--big" disabled={!cards.length || action.busy} onClick={send}>
-          Send it in ›
-        </button>
-      </nav>
+      {onDish ? (
+        <nav className={`share-bottom ${typed ? '' : 'share-bottom--two'}`}>
+          {!typed && (
+            <button className="btn" onClick={() => setPart('card')} disabled={action.busy}>
+              ‹ Back
+            </button>
+          )}
+          <button className="btn btn--primary btn--big" disabled={(!typed && !cards.length) || action.busy || uploading > 0} onClick={send}>
+            {dish ? 'Send it in ›' : 'Skip and send it in ›'}
+          </button>
+        </nav>
+      ) : (
+        <nav className="share-bottom">
+          <button className="btn btn--primary btn--big" disabled={!cards.length || action.busy || uploading > 0} onClick={() => (setPart('dish'), window.scrollTo(0, 0))}>
+            Next: the finished dish ›
+          </button>
+        </nav>
+      )}
     </>
   );
 }

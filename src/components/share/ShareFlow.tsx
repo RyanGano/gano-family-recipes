@@ -43,7 +43,7 @@ export function ShareFlow({ id }: { id: string }) {
   return (
     <div className="share-page">
       <ShareTop title={s.title} sub={subtitle(s)} back={{ kind: 'mine' }} />
-      <Track submission={s} />
+      {s.stage !== 'new' && <Track submission={s} />}
       <Step submission={s} reload={reload} />
       {STOPPABLE.includes(s.stage) && <Withdraw submission={s} reload={reload} />}
       {REMOVABLE.includes(s.stage) && !s.isChange && !s.liveSlug && <Remove submission={s} />}
@@ -75,7 +75,7 @@ function subtitle(s: Submission): string {
   if (s.isChange) return 'A change to your recipe';
   switch (s.stage) {
     case 'new':
-      return 'Step 1 · Photos of the card';
+      return 'Adding a recipe';
     case 'check-reading':
       return 'Step 2 · Check our reading';
     case 'questions':
