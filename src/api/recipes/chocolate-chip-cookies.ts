@@ -227,7 +227,7 @@ const bakeTimer = (min: number, max: number) => ({
   doneWhen: 'the edges are golden and the centers still look a little soft',
 });
 
-/** The same recipe in four steps, for an experienced cook. */
+/** The same recipe in five steps, for an experienced cook. */
 export const chocolateChipCookies: Recipe = {
   ...guided,
   quickSteps: [
@@ -239,17 +239,11 @@ export const chocolateChipCookies: Recipe = {
       temperature: { degrees: 375, unit: 'F' },
     },
     {
-      id: 'quick-dough',
+      id: 'quick-wet',
       section: 'Dough',
-      title: 'Make the dough',
-      text: 'Whisk the dry ingredients in a small bowl. In a large bowl, cream the butter, both sugars and vanilla until fluffy, then beat in the eggs one at a time. Mix in the dry ingredients on low just until combined, then stir in the chips by hand.',
+      title: 'Cream the wet ingredients',
+      text: 'In a large bowl, cream the butter, both sugars and vanilla until fluffy, then beat in the eggs one at a time.',
       uses: [
-        { ref: 'flour' },
-        { ref: 'flour-high' },
-        { ref: 'extra-flour' },
-        { ref: 'baking-soda' },
-        { ref: 'salt' },
-        { ref: 'water' },
         { ref: 'butter' },
         { ref: 'sugar' },
         { ref: 'sugar-high' },
@@ -257,17 +251,24 @@ export const chocolateChipCookies: Recipe = {
         { ref: 'brown-sugar-high' },
         { ref: 'vanilla' },
         { ref: 'eggs' },
+      ],
+      timers: [{ label: 'Cream', seconds: 2 * 60, maxSeconds: 3 * 60, doneWhen: 'light, fluffy and paler in color' }],
+    },
+    {
+      id: 'quick-dry',
+      section: 'Dough',
+      title: 'Add the dry ingredients & chips',
+      text: 'Whisk the flour, baking soda and salt (and the water, at high altitude), then mix them into the butter mixture on low just until combined. Stir in the chips (and nuts) by hand.',
+      uses: [
+        { ref: 'flour' },
+        { ref: 'flour-high' },
+        { ref: 'extra-flour' },
+        { ref: 'baking-soda' },
+        { ref: 'salt' },
+        { ref: 'water' },
         { ref: 'chips' },
         { ref: 'nuts' },
       ],
-      checklist: [
-        { text: 'Whisk flour, baking soda & salt' },
-        { text: 'Cream butter, sugars & vanilla' },
-        { text: 'Beat in the eggs, one at a time' },
-        { text: 'Mix in the dry ingredients on low' },
-        { text: 'Stir in the chips (and nuts)' },
-      ],
-      timers: [{ label: 'Cream', seconds: 2 * 60, maxSeconds: 3 * 60, doneWhen: 'light, fluffy and paler in color' }],
     },
     {
       id: 'quick-bake',
