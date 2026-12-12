@@ -28,7 +28,8 @@ first, so skip that recipe.
 
 1. `node agent/api.mjs queue > queue.json`. Empty list: stop, nothing to do.
 2. Take each recipe in order (oldest first). Read its `stage` and every message, including
-   private ones (`notes` you wrote earlier, `sent-back` notes from Ryan).
+   private ones (`notes` you wrote earlier, `sent-back` notes from Ryan). The body of the
+   `sent` message, when there is one, is the sender's note: see "The sender's note" below.
 3. Make exactly **one move** per recipe, by stage:
 
 | Stage | What it means | Your move |
@@ -55,6 +56,22 @@ in the private `notes`:
 - **Personal details** beyond a name: addresses, phone numbers, health conditions. Don't
   decline for these. Leave them out of the draft and say so in the notes.
 
+## The sender's note
+
+When they send the photos or typed recipe in, the sender can add a note: what the card doesn't
+say, like "we got this from Pinterest, but we use sweet potatoes instead of regular ones". It's
+the body of the `sent` message (empty means no note). It's part of the recipe, and where it
+and the card disagree, the note wins: that's how the family makes it.
+
+- **`reading`**: transcribe the card as it is. The note doesn't change the transcript.
+- **`thinking`**: read the note with the recipe. Don't ask what it already answers.
+- **Drafting**: work the note into the recipe (ingredients, steps, quick steps). If it changes
+  the card, mention the change in a `tip` or the recipe's `notes` only when a cook would want
+  to know ("The card says russets; the family uses sweet potatoes").
+- **The copy rule**: a note saying where a recipe started (a site, a book) is not by itself a
+  reason to decline. A note on how the family makes it differently is the family's version in
+  their own words: write that up in your own words rather than copying the source's.
+
 ## reading: transcribe the card
 
 `node agent/api.mjs photos <id> photos/` saves the photos. Read the `card` ones; the `dish`
@@ -74,7 +91,7 @@ Typed recipes never come to `reading`; they start at `thinking` with `sourceText
 ## thinking: ask what only the family knows
 
 The recipe is `transcript.text` (the sender's confirmed reading) or `sourceText` (typed). Read
-the title, `from` and `story` too. Earlier `answers` messages hold what they've told you.
+the title, `from`, `story` and the sender's note too. Earlier `answers` messages hold what they've told you.
 
 Do stage 2 of the skill: read it as a brand-new cook, write every question down, and sort each
 one. What only the family knows goes to the sender with `ask`:

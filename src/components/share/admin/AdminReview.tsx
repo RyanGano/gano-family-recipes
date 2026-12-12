@@ -220,6 +220,7 @@ function SourceTabs({ s }: { s: Submission }) {
   ];
   const [tab, setTab] = useState<(typeof tabs)[number]>(tabs[0]);
   const reading = s.transcript?.text ?? s.sourceText ?? '';
+  const note = s.messages.find((m) => m.kind === 'sent')?.body;
   return (
     <article className="index-card share-card admin-panel admin-source">
       <div className="admin-tabs" role="tablist">
@@ -244,6 +245,11 @@ function SourceTabs({ s }: { s: Submission }) {
       {tab === 'What we read' && (
         <>
           {s.story && <p className="admin-story">“{s.story}”</p>}
+          {note && (
+            <p className="admin-story">
+              <b>Their note:</b> {note}
+            </p>
+          )}
           {reading ? <pre className="admin-transcript">{reading}</pre> : <p className="share-muted">Not read yet.</p>}
         </>
       )}
