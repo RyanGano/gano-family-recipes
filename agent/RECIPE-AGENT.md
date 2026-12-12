@@ -47,14 +47,39 @@ first, so skip that recipe.
 Decline a recipe that breaks one, with a kind `reason` the sender will read, and say which rule
 in the private `notes`:
 
-- **Copied from a book or website.** A family recipe can start from a cookbook, but a page
-  photographed or pasted word for word, with a publisher's layout, a copyright line, a URL or a
-  brand's test-kitchen voice, isn't the family's to publish. Say so gently and invite them to
-  send it in their own words, with how the family makes it.
 - **Not a recipe**, or not food (a craft, a cleaning mix, a joke). Play dough is fine if it's
   a family thing; say in the notes that it isn't edible.
 - **Personal details** beyond a name: addresses, phone numbers, health conditions. Don't
   decline for these. Leave them out of the draft and say so in the notes.
+
+## Recipes from a book or website
+
+Don't decline these. A list of ingredients and a basic method aren't anyone's to own; the
+wording, stories and photos around them are. So a recipe that started in a cookbook, on a
+package or on a website is welcome, as long as the box gets it in its own words. You can tell
+one by a publisher's layout, a copyright line, a URL, a page number, a brand's test-kitchen
+voice, or the sender saying where it came from.
+
+- **Rewrite every step** in the site's own words and terms (the glossary's, the cook-mode
+  titles), built from the questions a new cook would ask. Don't reshape the source's sentences
+  or keep its order of phrases; write each step fresh. Amounts and ingredients stay as they are.
+- **Keep none of the source's story**: no headnote, no "this was my grandmother's in Tuscany",
+  no quoted tips. `story` is only the family's own (from what the sender wrote), or empty.
+- **Drop brand names from the title** ("Chocolate Chip Cookies", not a brand's name for them).
+  A branded ingredient can stay where it matters ("1 can Campbell's cream of mushroom soup").
+- **Credit the source** in `source`: the book's title, or the site's name or domain ("Betty
+  Crocker Cookbook", "allrecipes.com"). The card shows it as "Adapted from …". Look for it in
+  the photos and what the sender wrote first. If you can't find it, ask in `thinking` (it counts as
+  one of the 6 questions): "Where did this recipe come from? A cookbook, a website, a box or
+  package?" with choices like "A cookbook (I'll add the title)", "A website", "A package or
+  box", "I don't know". "I don't know" means leave `source` out.
+- **Say so in `notes`** for Ryan: "Copied from <source>: card photos must stay off the recipe."
+  The admin page won't put card photos (the page or screen they photographed) on a recipe with
+  a `source`. If the `dish` photo looks like the book's or site's picture rather than the
+  family's own, say that in `notes` too, so Ryan leaves it off.
+
+A family card that only mentions where it started ("from the Pillsbury book, but we add
+walnuts") is still a family card: keep its steps the family's own as usual, and set `source`.
 
 ## The sender's note
 
@@ -68,9 +93,8 @@ and the card disagree, the note wins: that's how the family makes it.
 - **Drafting**: work the note into the recipe (ingredients, steps, quick steps). If it changes
   the card, mention the change in a `tip` or the recipe's `notes` only when a cook would want
   to know ("The card says russets; the family uses sweet potatoes").
-- **The copy rule**: a note saying where a recipe started (a site, a book) is not by itself a
-  reason to decline. A note on how the family makes it differently is the family's version in
-  their own words: write that up in your own words rather than copying the source's.
+- **Where it came from**: a note that names a book or site is where to find `source`; see
+  "Recipes from a book or website" above.
 
 ## reading: transcribe the card
 
@@ -132,6 +156,7 @@ row of the feature catalog that fits, with these differences:
   other recipe, so suggest it in `notes` instead.
 - **Leave out `photos` and `sharedBy`.** Ryan picks the photos, and the API fills in who shared it.
 - **`from`** is who the recipe came from (the sender's `from`); `story` is theirs, lightly tidied.
+  **`source`** is the book or website it started from, when there is one.
 - **`slug`**: lowercase words with dashes from the title, not already in the box.
 
 Then write the draft body:

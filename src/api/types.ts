@@ -18,6 +18,12 @@ export interface Recipe {
   from?: string;
   /** Name of the person who sent the recipe in through "Share a recipe". Shown as a "Shared by" line under "from" on the recipe card, never as a stamp: stamps are for what makes a recipe unusual. */
   sharedBy?: string;
+  /**
+   * The cookbook, package or website the recipe started from, e.g. "Betty Crocker Cookbook" or
+   * "allrecipes.com". Shown as an "Adapted from" line. A recipe with a source has its steps in
+   * the site's own words, none of the source's story, and no photos of the page or screen.
+   */
+  source?: string;
   /** One or two sentences of family history shown on the card. */
   story?: string;
   category: Category;

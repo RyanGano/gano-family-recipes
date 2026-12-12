@@ -112,6 +112,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
           <h1 className="hand-title">{recipe.title}</h1>
           {recipe.from && <p className="from-line">From the kitchen of <span className="hand">{recipe.from}</span></p>}
           {recipe.sharedBy && <p className="from-line">Shared by <span className="hand">{recipe.sharedBy}</span></p>}
+          {recipe.source && <p className="from-line">Adapted from <span className="hand">{recipe.source}</span></p>}
           {recipe.story && <p className="story">{recipe.story}</p>}
           <div className="badges">
             {recipe.prepMinutes ? <span className="badge">Prep {recipe.prepMinutes} min</span> : null}

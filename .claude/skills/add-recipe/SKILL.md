@@ -34,6 +34,7 @@ Go through the transcript line by line, ingredient list included, and write down
 - **Doneness.** How to tell it's done, how to check (toothpick, thermometer, a jiggle, a color), and what under- or over-done looks like.
 - **Afterward.** Cool in the pan or out of it, and for how long. When it can be cut or served. How to store it and how long it keeps.
 - **The basics for the site.** Yield, meaning what one batch makes (the ½×/2× scaler multiplies it). Who the recipe is from, a line of family story if there is one, and a category (the `Category` union in `types.ts`).
+- **Where it started.** A recipe from a cookbook, package or website (a publisher's layout, a copyright line, a URL, a page number, a brand's voice) is welcome, but the box gets it in its own words: see "Recipes from a book or website" below. If it looks copied and the source's name isn't in the photo or the user's message, ask where it came from.
 - Anything illegible from stage 1.
 
 ### Sort the questions
@@ -45,6 +46,18 @@ For each question, decide where the answer comes from:
 - **General cooking knowledge with one right answer** (what "fold" means, how to soften butter). Don't make the user teach it. Answer it yourself in the recipe, as a `glossary` term, in the step text, or as a `tip`, and list it in the stage 4 proposal so the user can correct it.
 
 Ask with `AskUserQuestion` (up to 4 questions per call, and as many calls as you need). Phrase each the way the new cook would ask it ("Should the butter be soft or cold when it goes in?"), and give options that carry your best guess, so the user can just tap.
+
+### Recipes from a book or website
+
+Ingredients and a basic method aren't anyone's to own; the wording, stories and photos around them are. So for a recipe copied from a cookbook, package or website:
+
+- **Rewrite every step** in the site's own words and terms (glossary terms, cook-mode titles), built from the new-cook questions above. Write each step fresh rather than reshaping the source's sentences. Amounts and ingredients stay.
+- **Keep none of the source's story**: no headnote, no quoted tips. `story` is only the family's own, or empty.
+- **No brand name in the title.** A branded ingredient can stay where it matters.
+- **Credit it in `source`** ("Betty Crocker Cookbook", "allrecipes.com"); the card shows "Adapted from …". If the user doesn't know, leave it out.
+- **No photos of the page or screen** on the recipe, and no picture taken from the book or site. Only the family's own dish photo.
+
+A family card that only mentions where it started ("from the Pillsbury book, but we add walnuts") keeps its own steps as usual, with `source` set.
 
 A gap the user can't fill stays out of the recipe or becomes a `tip` worded as a suggestion ("Most versions bake about 30 min; check at 25"). Never present invented facts as the family's recipe. Tips and step text say what to do, never what the card leaves out: write "Start with about 1 cup powdered sugar", not "The card gives no amounts."
 
@@ -114,7 +127,7 @@ Show the user:
 3. Any reordering compared with the original card, and why.
 4. Any new features, each as one line on what it does and one line on how it looks on the phone.
 5. The new-cook questions you answered from general cooking knowledge, each with the answer you used and where it appears (step, tip or glossary), so the user can correct any that don't match how the family does it.
-6. The metadata: title, slug, from, category, yield, and prep and cook minutes.
+6. The metadata: title, slug, from, source (if any), category, yield, and prep and cook minutes.
 
 Then ask with `AskUserQuestion`: approve, or change something. Loop on their changes.
 
@@ -125,8 +138,8 @@ Then ask with `AskUserQuestion`: approve, or change something. Loop on their cha
 1. **New features first**, if any were approved. Add the field to `src/api/types.ts` with a doc comment. Render it in `src/components/CookMode.tsx` (`StepScreen`), on the recipe card if it belongs there, and in `screenSpeech` in `src/lib/speech.ts` so read-aloud covers it. Add a catalog row to stage 3 of this skill, so the next recipe can use it.
 2. **The recipe**: create `src/api/recipes/<slug>.ts`, exporting a `Recipe`, and add it to `allRecipes` in `src/api/recipes/index.ts`.
    - Store amounts as numbers (`0.5`, `1 / 3`) and use singular units (`cup`, `teaspoon`). The UI handles fractions and plurals. Set `singular` on countable items ("egg").
-   - The `text` of each step is the original instruction, made complete. The cook-mode `title` and `tip` are your additions.
-   - Photos go in `public/photos/` and are listed in `photos` as `{ src: 'photos/<slug>-<what>.jpg', caption }`. The card shows each one with its caption. Ask before saving the source card photos: the user may want only a photo of the finished dish.
+   - The `text` of each step is the original instruction, made complete. The cook-mode `title` and `tip` are your additions. A recipe from a book or website is the exception: its steps are written fresh (see stage 2).
+   - Photos go in `public/photos/` and are listed in `photos` as `{ src: 'photos/<slug>-<what>.jpg', caption }`. The card shows each one with its caption. Ask before saving the source card photos: the user may want only a photo of the finished dish. Never save them for a recipe with a `source`.
 3. **Verify**:
    - `npm test`. The recipe checks catch bad ingredient references, unused ingredients, bad sections and bad timers.
    - `npm run build`.

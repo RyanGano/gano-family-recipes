@@ -95,6 +95,8 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
     [s.id],
   );
   const ready = s.stage === 'approval';
+  /** Adapted from a book or website: its card photos are of someone else's page, so they stay off (they can only be turned off). */
+  const copiedFrom = s.draft?.source;
   const photoAction = useAction();
   const savePhotos = (next: { cardPhotos: boolean; dishPhoto: boolean }) => {
     setCardPhotos(next.cardPhotos);
@@ -125,8 +127,13 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
           {s.photos.length > 0 && (
             <div className="admin-photo-choices">
               <label className="check-row">
-                <input type="checkbox" checked={cardPhotos} disabled={!ready || photoAction.busy} onChange={(e) => savePhotos({ cardPhotos: e.target.checked, dishPhoto })} />
-                <span>Put the card photos on the recipe too</span>
+                <input
+                  type="checkbox"
+                  checked={cardPhotos}
+                  disabled={!ready || photoAction.busy || (!!copiedFrom && !cardPhotos)}
+                  onChange={(e) => savePhotos({ cardPhotos: e.target.checked, dishPhoto })}
+                />
+                <span>{copiedFrom ? `No card photos: it's adapted from ${copiedFrom}` : 'Put the card photos on the recipe too'}</span>
               </label>
               {s.photos.some((p) => p.role === 'dish') && (
                 <label className="check-row">
