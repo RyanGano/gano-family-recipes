@@ -188,6 +188,7 @@ function DeskView({ api, s, reload }: { api: AdminApi; s: Submission; reload: ()
               </ul>
             </Panel>
           )}
+          <OwnerNote s={s} />
           <PrivateNotes s={s} />
           {recipe && s.draft && <CardDetails api={api} s={s} draft={s.draft} editable={ready} reload={reload} />}
           <Actions api={api} s={s} reload={reload} />
@@ -288,6 +289,18 @@ function MessageList({ messages, empty }: { messages: Message[]; empty: string }
         </li>
       ))}
     </ol>
+  );
+}
+
+/** What the owner wrote for the admin when they sent this draft in, while it waits on the admin. */
+export function OwnerNote({ s }: { s: Submission }) {
+  if (s.stage !== 'approval') return null;
+  const sent = [...s.messages].reverse().find((m) => m.kind === 'sent-for-approval');
+  if (!sent?.body) return null;
+  return (
+    <Panel title={`Note from ${s.ownerName}`}>
+      <p className="admin-notes">{sent.body}</p>
+    </Panel>
   );
 }
 

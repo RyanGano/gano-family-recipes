@@ -236,7 +236,8 @@ export const share = {
   reading: (id: string, text: string) => call<void>('POST', `/api/recipes/submissions/${id}/reading`, { text }),
   answers: (id: string, answers: { questionId: string; answer: string }[]) =>
     call<void>('POST', `/api/recipes/submissions/${id}/answers`, { answers }),
-  review: (id: string, body: { send: boolean; notes: StepNote[]; filled: FilledCheck[] }) =>
+  /** `note` goes to the admin with a send; on changes the whole-recipe note rides in `notes` (step ""). */
+  review: (id: string, body: { send: boolean; notes: StepNote[]; filled: FilledCheck[]; note?: string }) =>
     call<void>('POST', `/api/recipes/submissions/${id}/review`, body),
   remove: (id: string) => call<void>('DELETE', `/api/recipes/submissions/${id}`),
   withdraw: (id: string) => call<void>('POST', `/api/recipes/submissions/${id}/withdraw`),

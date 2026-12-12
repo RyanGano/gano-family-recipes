@@ -1,15 +1,21 @@
 import type { Ingredient, Recipe, Step } from '../../../api/types';
 import { recipeChanges, type Pair } from '../../../lib/share/diff';
 import { stepTags } from '../ReviewStep';
+import { formatAmount, formatUnit } from '../../../lib/format';
 
-/** A change to a live recipe, old beside new: the card's fields, the ingredients, and each screen that differs. */
-export function WhatChanged({ before, after }: { before: Recipe; after: Recipe }) {
-  const changes = recipeChanges(before, after);
+/**
+ * A change to a live recipe, old beside new: the card's fields, the ingredients, and each screen that
+ * differs. `screens={false}` leaves the screens out, for a page that lists them itself.
+ */
+export function WhatChanged({ before, after, screens = true, title = 'What changed from the live recipe' }: { before: Recipe; after: Recipe; screens?: boolean; title?: string }) {
+  const all = recipeChanges(before, after);
+  const changes = screens ? all : { ...all, steps: [] };
+  if (!screens && !changes.fields.length && !changes.ingredients.length) return null;
   const none = !changes.fields.length && !changes.ingredients.length && !changes.steps.length;
   const stepNumber = (list: Step[], id: string) => list.findIndex((x) => x.id === id) + 1;
   return (
     <article className="index-card share-card admin-panel admin-changes">
-      <h2 className="admin-panel__head">What changed from the live recipe</h2>
+      <h2 className="admin-panel__head">{title}</h2>
       {none && <p className="share-muted">Nothing on the card or in the steps changed.</p>}
       {changes.fields.length > 0 && (
         <Section title="On the card">
@@ -21,7 +27,7 @@ export function WhatChanged({ before, after }: { before: Recipe; after: Recipe }
       {changes.ingredients.length > 0 && (
         <Section title="Ingredients">
           {changes.ingredients.map((p) => (
-            <Row key={p.id} label={p.id} pair={p} show={(i: Ingredient) => <span>{ingredient(i)}</span>} />
+            <Row key={p.id} label={(p.after ?? p.before)?.name ?? p.id} pair={p} show={(i: Ingredient) => <span>{ingredient(i)}</span>} />
           ))}
         </Section>
       )}
@@ -72,8 +78,9 @@ function Row<T>({ label, pair, show }: { label: string; pair: Pair<T>; show: (v:
 }
 
 function ingredient(i: Ingredient): string {
-  const amount = i.quantity === undefined ? '' : `${i.quantity}${i.maxQuantity ? `–${i.maxQuantity}` : ''} `;
-  return `${amount}${i.unit ? `${i.unit} ` : ''}${i.name}${i.note ? `, ${i.note}` : ''}`;
+  const amount = i.quantity === undefined ? '' : `${formatAmount(i.quantity)}${i.maxQuantity ? `–${formatAmount(i.maxQuantity)}` : ''} `;
+  const unit = i.unit ? `${formatUnit(i.unit, i.maxQuantity ?? i.quantity ?? 1)} ` : '';
+  return `${amount}${unit}${i.name}${i.note ? `, ${i.note}` : ''}`;
 }
 
 function field(v: unknown): string {

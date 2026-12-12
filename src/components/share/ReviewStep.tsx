@@ -6,6 +6,8 @@ import { href } from '../../lib/route';
 import { share, type Submission } from '../../lib/share/api';
 import { readNotes, writeNotes, type ReviewNotes } from '../../lib/share/drafts';
 import { useAction } from '../../lib/share/useShare';
+import { allRecipes } from '../../api/recipes';
+import { WhatChanged } from './admin/WhatChanged';
 
 /** The newest draft's message id: notes made on an older draft don't carry over. */
 export const draftKey = (s: Submission) => String([...s.messages].reverse().find((m) => m.kind === 'draft')?.id ?? 0);
@@ -56,18 +58,24 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
     .filter(([, note]) => note.trim())
     .map(([step, note]) => ({ step, note: note.trim() }));
   const filledChecks = Object.entries(notes.filled).map(([index, v]) => ({ index: Number(index), ok: v.ok, note: v.note?.trim() || null }));
-  const hasChanges = stepNotes.length > 0 || filledChecks.some((f) => !f.ok);
+  // The "Anything else?" note (step "") goes with either button; notes on screens and answers
+  // marked wrong can only go back as changes.
+  const wholeNote = noteFor('').trim();
+  const hasChanges = stepNotes.some((n) => n.step !== '') || filledChecks.some((f) => !f.ok);
 
   const submit = (send: boolean) =>
     void action.run(async () => {
-      await share.review(s.id, { send, notes: send ? [] : stepNotes, filled: filledChecks });
+      await share.review(s.id, send ? { send, notes: [], filled: filledChecks, note: wholeNote || undefined } : { send, notes: stepNotes, filled: filledChecks });
       await reload();
     });
+
+  const live = s.isChange && s.liveSlug ? allRecipes.find((r) => r.slug === s.liveSlug) : undefined;
 
   const steps = recipe.steps.map((step, i) => ({ step, num: i + 1 })).filter(({ step }) => showAll || s.changed.includes(step.id));
 
   return (
     <>
+      {live && <WhatChanged before={live} after={recipe} screens={false} title="What's changing" />}
       <article className="index-card share-card">
         <a className="btn btn--sage btn--big" href={href({ kind: 'share-cook', id: s.id, step: 0 })}>
           ▶ Try it in cook mode
@@ -167,14 +175,16 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
         <label className="field">
           <span>Anything else?</span>
           <textarea className="field__input" rows={2} maxLength={1000} value={noteFor('')} onChange={(e) => setNote('', e.target.value)} placeholder="A note about the whole recipe (optional)" />
+          <small className="share-muted">Goes with either button: as a change to make, or as a note for {ADMIN_NAME}.</small>
         </label>
+        {hasChanges && <p className="share-muted">Your notes on screens go back as changes. Clear them to send it to {ADMIN_NAME}.</p>}
         {action.error && <p className="share-error">{action.error}</p>}
       </article>
       <nav className="share-bottom share-bottom--two">
-        <button className="btn btn--big" disabled={!hasChanges || action.busy} onClick={() => submit(false)}>
+        <button className="btn btn--big" disabled={!(hasChanges || wholeNote) || action.busy} onClick={() => submit(false)}>
           Ask for changes
         </button>
-        <button className="btn btn--primary btn--big" disabled={hasChanges || action.busy} onClick={() => submit(true)} title={hasChanges ? 'Send your notes as changes first' : undefined}>
+        <button className="btn btn--primary btn--big" disabled={hasChanges || action.busy} onClick={() => submit(true)}>
           Send to {ADMIN_NAME} ›
         </button>
       </nav>
