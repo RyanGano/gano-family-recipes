@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { href, parseRoute, type Route } from '../route';
-import { previewRecipe, type Submission } from './api';
+import { ApiError, call, previewRecipe, type Submission } from './api';
 import { allRecipes } from '../../api/recipes';
 
 describe('share routes', () => {
@@ -54,5 +54,44 @@ describe('previewRecipe', () => {
 
   it('has nothing to show before there is a draft', () => {
     expect(previewRecipe(submission({ draft: null }))).toBeUndefined();
+  });
+});
+
+describe('reaching the server', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  const brokenReply = () => ({ ok: true, status: 200, text: () => Promise.reject(new TypeError('Failed to fetch')) }) as unknown as Response;
+
+  it('tries a read again when the reply breaks off, and returns the second reply', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(brokenReply())
+      .mockResolvedValueOnce({ ok: true, status: 200, text: () => Promise.resolve('{"id":"abc"}') } as unknown as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    const result = call<{ id: string }>('GET', '/api/recipes/submissions/abc', undefined, {});
+    await vi.runAllTimersAsync();
+    expect(await result).toEqual({ id: 'abc' });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives a plain message, not the browser error, when the server stays out of reach', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(brokenReply()));
+    const result = call('GET', '/api/recipes/mine', undefined, {}).catch((e: unknown) => e);
+    await vi.runAllTimersAsync();
+    const error = (await result) as ApiError;
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.message).toBe("We couldn't reach the server. Check your connection and try again.");
+  });
+
+  it('sends a change only once, so it is never made twice', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(call('POST', '/api/recipes/submissions/abc/answers', { answers: [] }, {})).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

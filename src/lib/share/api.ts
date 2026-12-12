@@ -190,13 +190,22 @@ export async function call<T>(method: string, path: string, body?: unknown, auth
   if (user) headers['X-User'] = user.token;
   if (auth.admin) headers.Authorization = `Bearer ${await auth.admin()}`;
 
-  let response: Response;
-  try {
-    response = await fetch(`${apiBase}${path}`, { method, headers, body: payload });
-  } catch {
-    throw new ApiError(0, 'offline', "We couldn't reach the server. Check your connection and try again.");
+  // A reply can break off after it starts (a phone between networks, the server restarting), so
+  // reading the body counts as reaching the server too. Reads are safe to repeat, so they get two
+  // more tries before giving up; anything that changes something is tried once.
+  const tries = method === 'GET' ? 3 : 1;
+  let response!: Response;
+  let text = '';
+  for (let attempt = 1; ; attempt++) {
+    try {
+      response = await fetch(`${apiBase}${path}`, { method, headers, body: payload });
+      text = await response.text();
+      break;
+    } catch {
+      if (attempt >= tries) throw new ApiError(0, 'offline', "We couldn't reach the server. Check your connection and try again.");
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+    }
   }
-  const text = await response.text();
   if (!response.ok) {
     let reason = 'error';
     let title = 'Something went wrong. Try again in a minute.';
