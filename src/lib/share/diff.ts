@@ -13,6 +13,8 @@ export interface RecipeChanges {
   fields: Pair<unknown>[];
   ingredients: Pair<Ingredient>[];
   steps: Pair<Step>[];
+  /** The experienced cook's screens (`quickSteps`), compared the same way as `steps`. */
+  quickSteps: Pair<Step>[];
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -28,13 +30,14 @@ function pairs<T extends { id: string }>(before: T[], after: T[]): Pair<T>[] {
   return all.filter((p) => !same(p.before, p.after));
 }
 
-/** What a change to a live recipe alters: the card's fields, ingredients and screens. Photos aren't compared. */
+/** What a change to a live recipe alters: the card's fields, ingredients, screens and quick screens. Photos aren't compared. */
 export function recipeChanges(before: Recipe, after: Recipe): RecipeChanges {
-  const skip = new Set(['ingredients', 'steps', 'photos', 'sharedBy']);
+  const skip = new Set(['ingredients', 'steps', 'quickSteps', 'photos', 'sharedBy']);
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => !skip.has(k)) as (keyof Recipe)[];
   return {
     fields: keys.filter((k) => !same(before[k], after[k])).map((k) => ({ id: k, before: before[k], after: after[k] })),
     ingredients: pairs(before.ingredients, after.ingredients),
     steps: pairs(before.steps, after.steps),
+    quickSteps: pairs(before.quickSteps ?? [], after.quickSteps ?? []),
   };
 }

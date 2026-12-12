@@ -21,7 +21,7 @@ const live: Recipe = {
 
 describe('recipeChanges', () => {
   it('finds nothing when only the photos differ', () => {
-    expect(recipeChanges(live, { ...live, photos: [] })).toEqual({ fields: [], ingredients: [], steps: [] });
+    expect(recipeChanges(live, { ...live, photos: [] })).toEqual({ fields: [], ingredients: [], steps: [], quickSteps: [] });
   });
 
   it('lists changed fields, ingredients and screens, with new and removed ones', () => {
@@ -42,5 +42,12 @@ describe('recipeChanges', () => {
       ['rest', false, true],
       ['heat', true, false],
     ]);
+  });
+
+  it('lists quick screens on their own, never as a card field', () => {
+    const quick = { id: 'quick-roast', section: 'Roast', title: 'Roast', text: 'Heat to 325°F and roast 3 hours.', uses: [{ ref: 'roast' }, { ref: 'soup' }] };
+    const changes = recipeChanges(live, { ...live, quickSteps: [quick] });
+    expect(changes.fields).toEqual([]);
+    expect(changes.quickSteps).toEqual([{ id: 'quick-roast', after: quick }]);
   });
 });
