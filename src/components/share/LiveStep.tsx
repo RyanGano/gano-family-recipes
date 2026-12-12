@@ -43,7 +43,7 @@ export function LiveStep({ submission: s, reload }: { submission: Submission; re
           ↗ Share the link
         </button>
         {!asking ? (
-          <button className="btn btn--ghost" onClick={() => setAsking(true)}>
+          <button className="btn" onClick={() => setAsking(true)}>
             ✎ Ask for a change
           </button>
         ) : (
