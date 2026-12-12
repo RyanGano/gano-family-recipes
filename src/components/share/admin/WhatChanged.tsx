@@ -2,6 +2,7 @@ import type { Ingredient, Recipe, Step } from '../../../api/types';
 import { recipeChanges, type Pair } from '../../../lib/share/diff';
 import { stepTags } from '../ReviewStep';
 import { formatAmount, formatUnit } from '../../../lib/format';
+import { noteText } from '../../../lib/choices';
 
 /**
  * A change to a live recipe, old beside new: the card's fields, the ingredients, and each screen that
@@ -9,10 +10,9 @@ import { formatAmount, formatUnit } from '../../../lib/format';
  */
 export function WhatChanged({ before, after, screens = true, title = 'What changed from the live recipe' }: { before: Recipe; after: Recipe; screens?: boolean; title?: string }) {
   const all = recipeChanges(before, after);
-  const changes = screens ? all : { ...all, steps: [] };
+  const changes = screens ? all : { ...all, steps: [], quickSteps: [] };
   if (!screens && !changes.fields.length && !changes.ingredients.length) return null;
-  const none = !changes.fields.length && !changes.ingredients.length && !changes.steps.length;
-  const stepNumber = (list: Step[], id: string) => list.findIndex((x) => x.id === id) + 1;
+  const none = !changes.fields.length && !changes.ingredients.length && !changes.steps.length && !changes.quickSteps.length;
   return (
     <article className="index-card share-card admin-panel admin-changes">
       <h2 className="admin-panel__head">{title}</h2>
@@ -31,26 +31,33 @@ export function WhatChanged({ before, after, screens = true, title = 'What chang
           ))}
         </Section>
       )}
-      {changes.steps.length > 0 && (
-        <Section title="Screens">
-          {changes.steps.map((p) => (
-            <Row
-              key={p.id}
-              label={p.after ? `Screen ${stepNumber(after.steps, p.id)}` : `Was screen ${stepNumber(before.steps, p.id)}`}
-              pair={p}
-              show={(s: Step) => (
-                <span>
-                  <b>{s.title}</b>
-                  <br />
-                  {s.text}
-                  {stepTags(s).length > 0 && <span className="share-muted"> · {stepTags(s).join(' · ')}</span>}
-                </span>
-              )}
-            />
-          ))}
-        </Section>
-      )}
+      <Screens title="Screens" changes={changes.steps} before={before.steps} after={after.steps} />
+      <Screens title="Quick screens (I know my way around)" changes={changes.quickSteps} before={before.quickSteps ?? []} after={after.quickSteps ?? []} />
     </article>
+  );
+}
+
+function Screens({ title, changes, before, after }: { title: string; changes: Pair<Step>[]; before: Step[]; after: Step[] }) {
+  if (!changes.length) return null;
+  const number = (list: Step[], id: string) => list.findIndex((x) => x.id === id) + 1;
+  return (
+    <Section title={title}>
+      {changes.map((p) => (
+        <Row
+          key={p.id}
+          label={p.after ? `Screen ${number(after, p.id)}` : `Was screen ${number(before, p.id)}`}
+          pair={p}
+          show={(s: Step) => (
+            <span>
+              <b>{s.title}</b>
+              <br />
+              {s.text}
+              {stepTags(s).length > 0 && <span className="share-muted"> · {stepTags(s).join(' · ')}</span>}
+            </span>
+          )}
+        />
+      ))}
+    </Section>
   );
 }
 
@@ -87,6 +94,8 @@ function field(v: unknown): string {
   if (v === undefined) return '—';
   if (typeof v === 'string' || typeof v === 'number') return String(v);
   if (Array.isArray(v) && v.every((x) => typeof x === 'string')) return v.join(', ');
+  // Notes, some tied to a choice ("at high altitude, bake 17 to 19 minutes").
+  if (Array.isArray(v) && v.every((x) => typeof x === 'string' || (x && typeof x === 'object' && 'text' in x))) return v.map(noteText).join(' · ');
   if (v && typeof v === 'object' && 'amount' in v && 'unit' in v) {
     const y = v as Recipe['yield'];
     return `${y.amount}${y.maxAmount ? `–${y.maxAmount}` : ''} ${y.unit}`;
