@@ -31,6 +31,11 @@ export function ShareFlow({ id }: { id: string }) {
         <ShareTop title="Add a recipe" back={{ kind: 'mine' }} />
         <article className="index-card share-card">
           <p>{state.error.status === 404 ? "We couldn't find that recipe. It may have been sent from another phone or browser." : state.error.message}</p>
+          {state.error.status !== 404 && (
+            <button className="btn btn--primary" onClick={() => void reload()}>
+              Try again
+            </button>
+          )}{' '}
           <a className="btn" href={href({ kind: 'mine' })}>
             My recipes
           </a>
