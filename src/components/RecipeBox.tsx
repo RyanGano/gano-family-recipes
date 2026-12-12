@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Recipe } from '../api/types';
 import { href } from '../lib/route';
+import { inCategory } from '../lib/category';
 import { useRecipeList } from '../lib/useRecipes';
 import { WakeToggle } from './WakeToggle';
 import { ShareButton } from './ShareButton';
@@ -23,8 +24,8 @@ export function RecipeBox() {
   }, []);
 
   const recipes = list.kind === 'ready' ? list.value : [];
-  const categories = useMemo(() => [ALL, ...new Set(recipes.map((r) => r.category))], [recipes]);
-  const shown = recipes.filter((r) => (tab === ALL || r.category === tab) && matches(r, query));
+  const categories = useMemo(() => [ALL, ...new Set(recipes.flatMap((r) => [r.category, ...(r.alsoIn ?? [])]))], [recipes]);
+  const shown = recipes.filter((r) => (tab === ALL || inCategory(r, tab)) && matches(r, query));
 
   return (
     <div className="box-page">
@@ -89,7 +90,7 @@ export function RecipeBox() {
 function matches(r: Recipe, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  const hay = [r.title, r.category, r.from ?? '', ...(r.tags ?? []), ...r.ingredients.map((i) => i.name)]
+  const hay = [r.title, r.category, ...(r.alsoIn ?? []), r.from ?? '', ...(r.tags ?? []), ...r.ingredients.map((i) => i.name)]
     .join(' ')
     .toLowerCase();
   return q.split(/\s+/).every((word) => hay.includes(word));

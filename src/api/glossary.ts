@@ -62,6 +62,18 @@ export const glossary: GlossaryTerm[] = [
       'Beat soft butter (or shortening) and sugar together with a mixer on medium speed until the mixture turns lighter in color and looks fluffy, about 2 to 3 minutes. It beats in air that helps cookies and cakes rise.',
   },
   {
+    term: 'Separate',
+    forms: ['separate one egg', 'separate the egg', 'separate an egg', 'separated egg'],
+    definition:
+      'Split an egg into its yolk (the yellow) and its white (the clear part). Crack the egg over a bowl and pour the yolk back and forth between the two shell halves, letting the white drip into the bowl. Drop the yolk into a second bowl. Keep any yolk out of the white.',
+  },
+  {
+    term: 'Frothy',
+    forms: ['frothy'],
+    definition:
+      'Beaten with a fork or whisk until the egg white turns foamy and bubbly on top and loses its slimy look, about 30 to 60 seconds. It should still be runny, not stiff.',
+  },
+  {
     term: 'Zest',
     forms: ['zest', 'grated rind', 'grate the rind'],
     definition:
