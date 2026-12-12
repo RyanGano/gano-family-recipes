@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type
 import type { Recipe, Step } from '../api/types';
 import type { CookStep } from '../lib/cookSteps';
 import { findIngredient, formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse } from '../lib/format';
-import { toggle, useChecked, useLastStep, useScale, useTextSize } from '../lib/prefs';
+import { toggle, useChecked, useCookLevel, useLastStep, useScale, useTextSize, type CookLevel } from '../lib/prefs';
 import { go, href } from '../lib/route';
 import { playBlip } from '../lib/sound';
 import { ingredientsSpeech, screenSpeech } from '../lib/speech';
@@ -51,10 +51,22 @@ export function DraftCookMode({ recipe, host, step, extra }: { recipe: Recipe; h
 
 function CookLoaded({ base, host, step, extra }: { base: Recipe; host: RecipeHost; step: number; extra?: Extra }) {
   const [picks, setPicks] = usePicks(host.key);
-  const recipe = useMemo(() => applyPicks(base, picks), [base, picks]);
+  const [level, setLevel] = useCookLevel();
+  const quick = level === 'experienced' && base.quickSteps?.length ? base.quickSteps : undefined;
+  const recipe = useMemo(() => applyPicks(quick ? { ...base, steps: quick } : base, picks), [base, quick, picks]);
   const screens = useCookSteps(recipe);
   if (!screens) return <div className="cook" />;
-  return <CookView recipe={recipe} host={host} screens={screens} requested={step} picks={picks} setPicks={setPicks} extra={extra} />;
+  const levels = base.quickSteps?.length
+    ? {
+        level,
+        setLevel,
+        counts: {
+          guided: applyPicks(base, picks).steps.length,
+          experienced: applyPicks({ ...base, steps: base.quickSteps }, picks).steps.length,
+        },
+      }
+    : undefined;
+  return <CookView recipe={recipe} host={host} screens={screens} requested={step} picks={picks} setPicks={setPicks} extra={extra} levels={levels} />;
 }
 
 function CookView({
@@ -65,7 +77,8 @@ function CookView({
   requested,
   picks,
   setPicks,
-}: { recipe: Recipe; host: RecipeHost; screens: CookStep[]; requested: number; picks: Picks; setPicks: (p: Picks) => void; extra?: Extra }) {
+  levels,
+}: { recipe: Recipe; host: RecipeHost; screens: CookStep[]; requested: number; picks: Picks; setPicks: (p: Picks) => void; extra?: Extra; levels?: Levels }) {
   const total = screens.length;
   const last = total + 1;
   const index = Math.min(Math.max(requested, 0), last);
@@ -298,7 +311,7 @@ function CookView({
 
       <div className="cook-body" ref={bodyRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="cook-card">
-          {index === 0 && <GatherScreen recipe={recipe} screens={screens} scale={scale} setScale={setScale} picks={picks} setPicks={setPicks} checked={checked} setChecked={setChecked} />}
+          {index === 0 && <GatherScreen levels={levels} recipe={recipe} screens={screens} scale={scale} setScale={setScale} picks={picks} setPicks={setPicks} checked={checked} setChecked={setChecked} />}
           {screen && (
             <StepScreen
               recipeSlug={host.key}
@@ -392,12 +405,39 @@ function CookView({
   );
 }
 
+/** The guided / experienced switch, offered when the recipe has `quickSteps`. */
+interface Levels {
+  level: CookLevel;
+  setLevel: (l: CookLevel) => void;
+  /** How many steps each version has, shown on its button. */
+  counts: Record<CookLevel, number>;
+}
+
+function LevelPicker({ levels }: { levels: Levels }) {
+  const options: { id: CookLevel; label: string; detail: string }[] = [
+    { id: 'guided', label: 'Walk me through it', detail: `${levels.counts.guided} steps, with tips` },
+    { id: 'experienced', label: 'I know my way around', detail: `${levels.counts.experienced} steps, no tips` },
+  ];
+  return (
+    <fieldset className="level-picker">
+      <legend>How much help?</legend>
+      {options.map((o) => (
+        <button key={o.id} className={`level-picker__opt ${levels.level === o.id ? 'is-on' : ''}`} aria-pressed={levels.level === o.id} onClick={() => levels.setLevel(o.id)}>
+          <strong>{o.label}</strong>
+          <small>{o.detail}</small>
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 interface CheckProps {
   checked: string[];
   setChecked: (next: string[]) => void;
 }
 
 function GatherScreen({
+  levels,
   recipe,
   screens,
   scale,
@@ -406,7 +446,7 @@ function GatherScreen({
   setPicks,
   checked,
   setChecked,
-}: { recipe: Recipe; screens: CookStep[]; scale: number; setScale: (s: number) => void; picks: Picks; setPicks: (p: Picks) => void } & CheckProps) {
+}: { levels?: Levels; recipe: Recipe; screens: CookStep[]; scale: number; setScale: (s: number) => void; picks: Picks; setPicks: (p: Picks) => void } & CheckProps) {
   // A folded-in recipe's ingredients are listed under the ingredient it makes.
   const madeFrom = (ingredientId: string) => screens.find((s) => s.part?.ingredient.id === ingredientId);
   const rows = recipe.ingredients.flatMap((ing) => {
@@ -427,6 +467,7 @@ function GatherScreen({
           <span aria-hidden>🌙</span> {aheadNotice}
         </p>
       )}
+      {levels && <LevelPicker levels={levels} />}
       <ScalePicker recipe={recipe} scale={scale} onChange={setScale} />
       <ChoicePicker recipe={recipe} picks={picks} onChange={setPicks} />
       <p className="cook-hint">

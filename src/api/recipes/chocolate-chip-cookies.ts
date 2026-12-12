@@ -1,10 +1,10 @@
-import { withHighAltitude } from '../altitude';
+import { HIGH_ALTITUDE, NORMAL_ALTITUDE, withHighAltitude } from '../altitude';
 import type { Recipe, When } from '../types';
 
 const NO_NUTS: When = { choice: 'nuts', option: 'no-nuts' };
 const WITH_NUTS: When = { choice: 'nuts', option: 'with-nuts' };
 
-export const chocolateChipCookies: Recipe = withHighAltitude({
+const guided: Recipe = withHighAltitude({
   slug: 'chocolate-chip-cookies',
   title: 'Chocolate Chip Cookies',
   category: 'Cookies',
@@ -217,3 +217,82 @@ export const chocolateChipCookies: Recipe = withHighAltitude({
     },
   },
 });
+
+const bakeText = (min: number, max: number) =>
+  `Drop 2-tablespoon mounds of dough 2 inches apart on the lined sheets. Bake one sheet at a time for ${min} to ${max} minutes.`;
+const bakeTimer = (min: number, max: number) => ({
+  label: 'Bake cookies',
+  seconds: min * 60,
+  maxSeconds: max * 60,
+  doneWhen: 'the edges are golden and the centers still look a little soft',
+});
+
+/** The same recipe in four steps, for an experienced cook. */
+export const chocolateChipCookies: Recipe = {
+  ...guided,
+  quickSteps: [
+    {
+      id: 'quick-ready',
+      section: 'Dough',
+      title: 'Get ready',
+      text: 'Soften the butter. Heat the oven to 375°F with a rack in the middle, and line 2 baking sheets with parchment.',
+      temperature: { degrees: 375, unit: 'F' },
+    },
+    {
+      id: 'quick-dough',
+      section: 'Dough',
+      title: 'Make the dough',
+      text: 'Whisk the dry ingredients in a small bowl. In a large bowl, cream the butter, both sugars and vanilla until fluffy, then beat in the eggs one at a time. Mix in the dry ingredients on low just until combined, then stir in the chips by hand.',
+      uses: [
+        { ref: 'flour' },
+        { ref: 'flour-high' },
+        { ref: 'extra-flour' },
+        { ref: 'baking-soda' },
+        { ref: 'salt' },
+        { ref: 'water' },
+        { ref: 'butter' },
+        { ref: 'sugar' },
+        { ref: 'sugar-high' },
+        { ref: 'brown-sugar' },
+        { ref: 'brown-sugar-high' },
+        { ref: 'vanilla' },
+        { ref: 'eggs' },
+        { ref: 'chips' },
+        { ref: 'nuts' },
+      ],
+      checklist: [
+        { text: 'Whisk flour, baking soda & salt' },
+        { text: 'Cream butter, sugars & vanilla' },
+        { text: 'Beat in the eggs, one at a time' },
+        { text: 'Mix in the dry ingredients on low' },
+        { text: 'Stir in the chips (and nuts)' },
+      ],
+      timers: [{ label: 'Cream', seconds: 2 * 60, maxSeconds: 3 * 60, doneWhen: 'light, fluffy and paler in color' }],
+    },
+    {
+      id: 'quick-bake',
+      section: 'Baking',
+      title: 'Scoop and bake',
+      text: bakeText(11, 13),
+      temperature: { degrees: 375, unit: 'F' },
+      timers: [bakeTimer(11, 13)],
+      when: NORMAL_ALTITUDE,
+    },
+    {
+      id: 'quick-bake-high',
+      section: 'Baking',
+      title: 'Scoop and bake',
+      text: bakeText(10, 12),
+      temperature: { degrees: 375, unit: 'F' },
+      timers: [bakeTimer(10, 12)],
+      when: HIGH_ALTITUDE,
+    },
+    {
+      id: 'quick-cool',
+      section: 'Baking',
+      title: 'Cool, then bake the rest',
+      text: 'Cool the cookies on the sheet for 2 minutes, then move them to a rack. Bake the rest of the dough the same way, letting the sheet cool between batches.',
+      timers: [{ label: 'Cool on the sheet', seconds: 2 * 60, doneWhen: 'move them to a rack' }],
+    },
+  ],
+};

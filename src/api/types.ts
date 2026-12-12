@@ -49,6 +49,12 @@ export interface Recipe {
   equipment?: string[];
   steps: Step[];
   /**
+   * Fewer, fuller steps for an experienced cook: several actions per step, no tips.
+   * Cook mode uses these in place of `steps` when the cook picks "Experienced".
+   * Ingredient refs and `when` work as in `steps`.
+   */
+  quickSteps?: Step[];
+  /**
    * Other recipes in the box served with this one, where neither is an ingredient of
    * the other (a sauce and the noodles it goes on). Shown as "Goes with" links on the
    * recipe card and the cook-mode finish screen. The other recipe must link back.
