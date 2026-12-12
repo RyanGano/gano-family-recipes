@@ -104,6 +104,33 @@ export const sundayPotRoast: Recipe = {
       timers: [{ label: 'Last hour', seconds: 3600, doneWhen: 'fork tender' }],
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-brown',
+      section: 'Pot Roast',
+      title: 'Brown the roast',
+      text: 'Heat the oven to 325°F. Melt the butter in the Dutch oven over medium-high heat and brown the roast on every side.',
+      uses: [{ ref: 'butter' }, { ref: 'roast' }],
+      temperature: { degrees: 325, unit: 'F' },
+      timers: [{ label: 'Each side', seconds: 240, doneWhen: 'deep brown crust' }],
+    },
+    {
+      id: 'quick-roast',
+      section: 'Pot Roast',
+      title: 'Roast covered',
+      text: 'Stir the soup mix, mushroom soup and water together, pour it over the roast, cover, and roast 2½ hours.',
+      uses: [{ ref: 'onion-mix' }, { ref: 'mushroom' }, { ref: 'water' }],
+      timers: [{ label: 'Roast', seconds: 9000 }],
+    },
+    {
+      id: 'quick-veg',
+      section: 'Pot Roast',
+      title: 'Add the vegetables',
+      text: 'Tuck the carrots and potatoes around the roast, cover, and roast until fork tender.',
+      uses: [{ ref: 'carrots' }, { ref: 'potatoes' }],
+      timers: [{ label: 'Last hour', seconds: 3600, doneWhen: 'fork tender' }],
+    },
+  ],
   photos: [
     { src: 'photos/sunday-pot-roast-dish.jpg', caption: 'The finished dish' },
     { src: 'photos/sunday-pot-roast-card-1.jpg', caption: 'The original card, page 1' },

@@ -117,6 +117,44 @@ export const breakfastPuffs: Recipe = withHighAltitude({
       tip: 'They coat best while still hot. Let them cool in the pan for just a minute or two so they are easy to handle.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-ready',
+      section: 'Puffs',
+      title: 'Get ready',
+      text: 'Heat the oven to 350°F and grease 24 muffin cups (2½ × 1¼ inch).',
+      temperature: { degrees: 350, unit: 'F' },
+    },
+    {
+      id: 'quick-cream',
+      section: 'Puffs',
+      title: 'Mix shortening, sugar & eggs',
+      text: 'In a large bowl, mix the shortening, sugar and eggs until smooth.',
+      uses: [{ ref: 'shortening' }, { ref: 'sugar' }, { ref: 'eggs' }],
+    },
+    {
+      id: 'quick-batter',
+      section: 'Puffs',
+      title: 'Stir in the rest',
+      text: 'Stir in the flour, baking powder, salt and nutmeg, adding the milk in three parts as you go.',
+      uses: [{ ref: 'flour' }, { ref: 'baking-powder' }, { ref: 'salt' }, { ref: 'nutmeg' }, { ref: 'milk' }],
+    },
+    {
+      id: 'quick-bake',
+      section: 'Puffs',
+      title: 'Fill and bake',
+      text: 'Fill the muffin cups about ⅔ full and bake until golden brown, 20 to 25 minutes.',
+      temperature: { degrees: 350, unit: 'F' },
+      timers: [{ label: 'Bake puffs', seconds: 20 * 60, maxSeconds: 25 * 60, doneWhen: 'golden brown' }],
+    },
+    {
+      id: 'quick-coat',
+      section: 'Sugar Coating',
+      title: 'Coat the warm puffs',
+      text: 'While they bake, mix the sugar and cinnamon in one shallow bowl and melt the butter in another. Roll each warm puff in the butter, then in the cinnamon sugar.',
+      uses: [{ ref: 'coating-sugar' }, { ref: 'cinnamon' }, { ref: 'butter' }],
+    },
+  ],
 }, {
   ingredients: {
     'baking-powder': { quantity: 2.5 },
@@ -124,6 +162,15 @@ export const breakfastPuffs: Recipe = withHighAltitude({
     milk: { quantity: 1.125 },
   },
   steps: {
+    'quick-ready': {
+      text: 'Heat the oven to 365°F and grease 24 muffin cups (2½ × 1¼ inch).',
+      temperature: { degrees: 365, unit: 'F' },
+    },
+    'quick-bake': {
+      text: 'Fill the muffin cups about ⅔ full and bake until golden brown, 17 to 22 minutes.',
+      temperature: { degrees: 365, unit: 'F' },
+      timers: [{ label: 'Bake puffs', seconds: 17 * 60, maxSeconds: 22 * 60, doneWhen: 'golden brown' }],
+    },
     preheat: { text: 'Heat the oven to 365°F.', temperature: { degrees: 365, unit: 'F' } },
     bake: {
       text: 'Bake until golden brown, 17 to 22 minutes.',

@@ -16,7 +16,7 @@ import {
 } from '../lib/format';
 import { matchCommand } from '../lib/voice';
 import { cookSteps } from '../lib/cookSteps';
-import { applyPicks, fillRecipeChoices } from '../lib/choices';
+import { applyPicks, fillRecipeChoices, noteText } from '../lib/choices';
 import { sugarCookies } from './recipes/sugar-cookies';
 import { findSubstitution, substituteFor } from '../lib/substitutions';
 import { substitutions } from './substitutions';
@@ -25,6 +25,7 @@ import { forSpeech } from '../lib/speech';
 import { breakfastPuffs } from './recipes/breakfast-puffs';
 import { orangeTwists } from './recipes/orange-twists';
 import { creamCheeseMints } from './recipes/cream-cheese-mints';
+import { chocolateChipCookies } from './recipes/chocolate-chip-cookies';
 import { validateRecipe } from '../lib/validate';
 import type { Recipe } from './types';
 
@@ -67,6 +68,36 @@ describe('validateRecipe', () => {
       t.maxSeconds = t.seconds - 1;
     });
     expect(validateRecipe(r, box).join()).toMatch(/ends before it starts/);
+  });
+
+  it('reports a recipe with no quick steps', () => {
+    const r = broken((x) => delete x.quickSteps);
+    expect(validateRecipe(r, box)).toEqual(['The recipe has no quick steps (quickSteps) for an experienced cook.']);
+  });
+
+  it('reports an ingredient the quick steps leave out', () => {
+    const r = broken((x) => (x.quickSteps = x.quickSteps!.map((s) => ({ ...s, uses: s.uses?.filter((u) => u.ref !== 'nutmeg') }))));
+    expect(validateRecipe(r, box)).toEqual(['Ingredient "nutmeg" is never used in a quick step.']);
+  });
+
+  it('reports a quick step with too many ingredients for one screen', () => {
+    const r = broken((x) => {
+      const all = x.ingredients.filter((i) => !i.when || i.when.option === 'normal').map((i) => ({ ref: i.id }));
+      x.quickSteps = [{ ...x.quickSteps![0], uses: all }, ...x.quickSteps!.slice(1)];
+    });
+    expect(validateRecipe(r, box).join()).toMatch(/Quick step "quick-ready" lists 11 ingredients. Keep it to 7/);
+  });
+
+  it('reports a tip on a quick step', () => {
+    const r = broken((x) => (x.quickSteps![0].tip = 'Use the middle rack.'));
+    expect(validateRecipe(r, box).join()).toMatch(/Quick step "quick-ready" has a tip/);
+  });
+
+  it('reports high-altitude wording that a normal-altitude cook would see', () => {
+    const r = broken((x) => (x.steps[2].text += ' Use a little less at high altitude.'));
+    expect(validateRecipe(r, box)).toEqual([
+      `Step "${r.steps[2].id}" mentions high altitude where a cook at normal altitude sees it. Put that wording in the high-altitude version only.`,
+    ]);
   });
 
   it('reports a slug that another recipe already uses', () => {
@@ -245,6 +276,42 @@ describe('cookSteps', () => {
 
   it('folds in nothing when the linked recipe is missing', () => {
     expect(cookSteps(rolls, [])).toHaveLength(rolls.steps.length);
+  });
+
+  it('folds in the frosting\'s quick steps for an experienced cook', () => {
+    const filled = fillRecipeChoices(cinnamonRolls, allRecipes);
+    const quick = cookSteps(applyPicks({ ...filled, steps: filled.quickSteps! }, {}), allRecipes, true);
+    const at = quick.findIndex((s) => s.step.id === 'quick-make-frosting');
+    expect(quick.slice(at, at + 4).map((s) => `${s.num} ${s.step.title}`)).toEqual([
+      '7 Make the frosting',
+      '7a Beat the cream cheese & butter',
+      '7b Add the sugar, beat until fluffy',
+      '8 Frost',
+    ]);
+  });
+});
+
+describe('quick steps and altitude', () => {
+  const quickAt = (altitude: string) => applyPicks({ ...chocolateChipCookies, steps: chocolateChipCookies.quickSteps! }, { altitude });
+
+  it('says nothing about water at normal altitude', () => {
+    const dry = quickAt('normal').steps.find((s) => s.title === 'Add the dry ingredients & chips')!;
+    expect(dry.text).toBe('Whisk the flour, baking soda and salt, then mix them into the butter mixture on low just until combined. Stir in the chips (and nuts) by hand.');
+    expect(dry.uses?.map((u) => u.ref)).not.toContain('water');
+  });
+
+  it('adds the water and shorter bake at high altitude', () => {
+    const steps = quickAt('high').steps;
+    const dry = steps.find((s) => s.title === 'Add the dry ingredients & chips')!;
+    expect(dry.text).toMatch(/^Whisk the flour, baking soda, salt and water/);
+    expect(dry.uses?.map((u) => u.ref)).toContain('water');
+    expect(steps.find((s) => s.title === 'Scoop and bake')!.timers![0].seconds).toBe(10 * 60);
+  });
+
+  it('shows the pan-cookie note for the picked altitude only', () => {
+    const pan = (altitude: string) => applyPicks(chocolateChipCookies, { altitude }).notes!.map(noteText).filter((n) => n.startsWith('Pan cookie'));
+    expect(pan('normal')).toEqual([expect.stringContaining('20 to 25 minutes')]);
+    expect(pan('high')).toEqual([expect.stringContaining('17 to 19 minutes')]);
   });
 });
 

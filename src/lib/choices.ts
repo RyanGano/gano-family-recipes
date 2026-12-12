@@ -1,4 +1,4 @@
-import type { Recipe } from '../api/types';
+import type { Note, Recipe } from '../api/types';
 import { useStored } from './storage';
 
 /** Choice id → option id. Missing or unknown entries fall back to the choice's default, else its first option. */
@@ -35,8 +35,12 @@ export function applyPicks(recipe: Recipe, picks: Picks): Recipe {
     uses: s.uses?.filter((u) => kept.has(u.ref)),
     checklist: s.checklist?.filter((c) => !c.use || kept.has(c.use.ref)),
   }));
-  return { ...recipe, ingredients, steps };
+  const notes = recipe.notes?.filter((n) => typeof n === 'string' || keep(n));
+  return { ...recipe, ingredients, steps, ...(notes ? { notes } : {}) };
 }
+
+/** A note's words, whether or not it is tied to a choice. */
+export const noteText = (n: Note): string => (typeof n === 'string' ? n : n.text);
 
 /**
  * Fills in choices with `recipesTagged`: one option per recipe in the box with the

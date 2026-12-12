@@ -21,12 +21,15 @@ export function useRecipeList(): Loadable<Recipe[]> {
   return state;
 }
 
-/** The cook-mode step list for a recipe, with linked recipes folded in. Undefined while loading. */
-export function useCookSteps(recipe: Recipe | undefined): CookStep[] | undefined {
+/**
+ * The cook-mode step list for a recipe, with linked recipes folded in. Undefined while
+ * loading. `quick` folds in linked recipes' quick steps (experienced mode).
+ */
+export function useCookSteps(recipe: Recipe | undefined, quick = false): CookStep[] | undefined {
   const list = useRecipeList();
   return useMemo(
-    () => (recipe && list.kind === 'ready' ? cookSteps(recipe, list.value) : undefined),
-    [recipe, list],
+    () => (recipe && list.kind === 'ready' ? cookSteps(recipe, list.value, quick) : undefined),
+    [recipe, list, quick],
   );
 }
 

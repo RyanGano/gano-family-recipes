@@ -49,13 +49,22 @@ export interface Recipe {
   equipment?: string[];
   steps: Step[];
   /**
+   * Fewer, fuller steps for an experienced cook: several actions per step, no tips.
+   * Cook mode uses these in place of `steps` when the cook picks "Experienced".
+   * Ingredient refs and `when` work as in `steps`.
+   */
+  quickSteps?: Step[];
+  /**
    * Other recipes in the box served with this one, where neither is an ingredient of
    * the other (a sauce and the noodles it goes on). Shown as "Goes with" links on the
    * recipe card and the cook-mode finish screen. The other recipe must link back.
    */
   goesWith?: GoesWith[];
-  /** Extra notes shown at the bottom of the card and on the finish screen. */
-  notes?: string[];
+  /**
+   * Extra notes shown at the bottom of the card and on the finish screen. A note for
+   * one option of a choice ("bake 17 to 19 minutes" at high altitude) gives `when`.
+   */
+  notes?: Note[];
   /** Photos shown on the recipe card, in order: the finished dish, the original card, ... */
   photos?: Photo[];
   /**
@@ -64,6 +73,9 @@ export interface Recipe {
    */
   choices?: Choice[];
 }
+
+/** A note on the recipe, or one shown only when a choice is set to an option. */
+export type Note = string | { text: string; when: When };
 
 /** A link to a recipe served alongside this one (`Recipe.goesWith`). */
 export interface GoesWith {

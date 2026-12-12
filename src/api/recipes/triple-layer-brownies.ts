@@ -302,6 +302,71 @@ export const tripleLayerBrownies: Recipe = withHighAltitude({
       tip: 'Cut each pan 6 rows by 8 for 48 small bars. A knife wiped clean between cuts keeps the frosting neat. Chilling them for 30 minutes first makes cutting easier.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-ready',
+      section: 'Oat Crust',
+      title: 'Get ready',
+      text: 'Set the cream cheese and frosting butter out to soften. Heat the oven to 350°F, grease a 13 × 9 inch glass dish, and melt the butter for the crust.',
+      uses: [{ ref: 'cream-cheese' }, { ref: 'frosting-butter' }, { ref: 'crust-butter' }],
+      temperature: { degrees: 350, unit: 'F' },
+    },
+    {
+      id: 'quick-crust',
+      section: 'Oat Crust',
+      title: 'Make and bake the crust',
+      text: 'Stir together the flour, sugar, baking powder and salt, then the oats and coconut. Mix in the melted butter and milk, press it into the dish, and bake 10 to 12 minutes.',
+      uses: [
+        { ref: 'crust-flour' },
+        { ref: 'crust-sugar' },
+        { ref: 'crust-baking-powder' },
+        { ref: 'crust-salt' },
+        { ref: 'oats' },
+        { ref: 'coconut' },
+        { ref: 'crust-milk' },
+      ],
+      temperature: { degrees: 350, unit: 'F' },
+      timers: [{ label: 'Bake crust', seconds: 10 * 60, maxSeconds: 12 * 60, doneWhen: 'the crust looks set and the edges are just turning golden' }],
+    },
+    {
+      id: 'quick-chocolate',
+      section: 'Chocolate Layer',
+      title: 'Start the chocolate layer',
+      text: 'Melt the butter and chocolate together and let it cool slightly. In a mixing bowl, mix the eggs, brown sugar, milk and vanilla, then stir in the chocolate.',
+      uses: [
+        { ref: 'choc-butter' },
+        { ref: 'chocolate' },
+        { ref: 'eggs' },
+        { ref: 'brown-sugar' },
+        { ref: 'choc-milk' },
+        { ref: 'choc-vanilla' },
+      ],
+      whileWaiting: true,
+    },
+    {
+      id: 'quick-bake',
+      section: 'Chocolate Layer',
+      title: 'Finish and bake the brownies',
+      text: 'Stir together the flour, baking powder and salt and mix them into the chocolate, then the walnuts if you are using them. Take out the crust and turn the oven down to 325°F. Spread the batter over the crust and bake 25 to 30 minutes, until a toothpick in the middle comes out with moist crumbs.',
+      uses: [{ ref: 'choc-flour' }, { ref: 'choc-baking-powder' }, { ref: 'choc-salt' }, { ref: 'choc-walnuts' }],
+      temperature: { degrees: 325, unit: 'F' },
+      timers: [{ label: 'Bake brownies', seconds: 25 * 60, maxSeconds: 30 * 60, doneWhen: 'a toothpick in the middle comes out with moist crumbs' }],
+    },
+    {
+      id: 'quick-cool',
+      section: 'Frosting',
+      title: 'Cool completely',
+      text: 'Let the bars cool completely on a wire rack.',
+      timers: [{ label: 'Cool brownies', seconds: 90 * 60, doneWhen: 'the bottom of the dish no longer feels warm' }],
+    },
+    {
+      id: 'quick-frost',
+      section: 'Frosting',
+      title: 'Frost and cut',
+      text: 'Beat the cream cheese and butter, then the vanilla, then the powdered sugar in three parts until smooth. Spread it over the cooled bars, sprinkle on the walnuts if you are using them, cut into bars and keep them in the fridge.',
+      uses: [{ ref: 'cream-cheese' }, { ref: 'frosting-butter' }, { ref: 'frosting-vanilla' }, { ref: 'powdered-sugar' }, { ref: 'top-walnuts' }],
+    },
+  ],
   notes: [
     'The typed card calls these "Black \'N\' White Brownies".',
     'Cover and keep in the fridge for up to 5 days, because the frosting has cream cheese.',
@@ -314,6 +379,10 @@ export const tripleLayerBrownies: Recipe = withHighAltitude({
     'brown-sugar': { quantity: 7 / 8 },
   },
   steps: {
+    'quick-bake': {
+      text: 'Stir together the flour, baking powder and salt and mix them into the chocolate, then the walnuts if you are using them. Take out the crust and turn the oven down to 325°F. Spread the batter over the crust and bake 22 to 28 minutes, until a toothpick in the middle comes out with moist crumbs.',
+      timers: [{ label: 'Bake brownies', seconds: 22 * 60, maxSeconds: 28 * 60, doneWhen: 'a toothpick in the middle comes out with moist crumbs' }],
+    },
     'bake-chocolate': {
       text: 'Bake at 325°F for 22 to 28 minutes, or until a toothpick poked in the middle comes out with moist crumbs. Do not overbake.',
       timers: [

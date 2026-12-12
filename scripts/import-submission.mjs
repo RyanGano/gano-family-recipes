@@ -64,7 +64,7 @@ for (const p of ordered) {
 }
 
 // Field order follows the hand-written recipes; anything else keeps the draft's order after them.
-const ORDER = ['slug', 'title', 'from', 'sharedBy', 'story', 'category', 'tags', 'yield', 'prepMinutes', 'cookMinutes', 'waitTime', 'stamps', 'sections', 'equipment', 'choices', 'ingredients', 'steps', 'goesWith', 'notes', 'photos']
+const ORDER = ['slug', 'title', 'from', 'sharedBy', 'story', 'category', 'tags', 'yield', 'prepMinutes', 'cookMinutes', 'waitTime', 'stamps', 'sections', 'equipment', 'choices', 'ingredients', 'steps', 'quickSteps', 'goesWith', 'notes', 'photos']
 const { photos: _drop, ...rest } = draft
 const merged = { ...rest, slug, sharedBy: sharedBy.trim(), ...(recipePhotos.length ? { photos: recipePhotos } : {}) }
 const recipe = Object.fromEntries([...ORDER.filter((k) => k in merged).map((k) => [k, merged[k]]), ...Object.entries(merged).filter(([k]) => !ORDER.includes(k))])

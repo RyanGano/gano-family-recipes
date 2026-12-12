@@ -540,6 +540,45 @@ button {
   gap: 6px;
 }
 
+/* "How much help?": the guided / experienced switch on the gather screen. */
+.level-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 10px 12px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius);
+}
+
+.level-picker legend {
+  float: left;
+  grid-column: 1 / -1;
+  width: 100%;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.level-picker__opt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 2px solid var(--ink-soft);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.level-picker__opt.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
 /* A recipe choice ("Frosting: Cream cheese | Chocolate"), styled to sit under the scaler. */
 .choice {
   display: flex;

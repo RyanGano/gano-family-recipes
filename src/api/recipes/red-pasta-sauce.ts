@@ -112,6 +112,43 @@ export const redPastaSauce: Recipe = {
       tip: 'Stir all the way to the bottom so the tomato paste does not stick and burn. Lid or no lid, as you like: no lid lets the sauce thicken, a lid tilted partway keeps splatters down, and a lid all the way on keeps the sauce thinner.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-onion',
+      section: 'Sauce',
+      title: 'Cook the onion',
+      text: 'Dice the onion and mince the garlic. Heat half the olive oil in a large saucepan over medium, add the onion and cook until soft.',
+      uses: [{ ref: 'onion' }, { ref: 'garlic' }, { ref: 'olive-oil', fraction: 0.5, label: 'olive oil (half)' }],
+      timers: [{ label: 'Soften onion', seconds: 5 * 60, maxSeconds: 8 * 60, doneWhen: 'soft and a little see-through' }],
+    },
+    {
+      id: 'quick-seasonings',
+      section: 'Sauce',
+      title: 'Measure the seasonings',
+      text: 'While the onion cooks, measure the basil, oregano, sugar, salt and red pepper flakes into one small bowl.',
+      uses: [{ ref: 'basil' }, { ref: 'oregano' }, { ref: 'sugar' }, { ref: 'salt' }, { ref: 'red-pepper' }],
+      whileWaiting: true,
+    },
+    {
+      id: 'quick-add',
+      section: 'Sauce',
+      title: 'Add everything else',
+      text: 'Add the rest of the oil, the garlic, the tomato sauce, diced tomatoes, tomato paste and the bowl of seasonings. Stir until the paste is mixed in and bring it to a gentle bubble.',
+      uses: [
+        { ref: 'olive-oil', fraction: 0.5, label: 'olive oil (the rest)' },
+        { ref: 'tomato-sauce' },
+        { ref: 'diced-tomatoes' },
+        { ref: 'tomato-paste' },
+      ],
+    },
+    {
+      id: 'quick-simmer',
+      section: 'Sauce',
+      title: 'Simmer 30 minutes',
+      text: 'Turn the heat to low and simmer 30 minutes, stirring often.',
+      timers: [{ label: 'Simmer sauce', seconds: 30 * 60, doneWhen: 'thick and the flavors blended' }],
+    },
+  ],
   goesWith: [{ slug: 'homemade-pasta-noodles', note: 'Spoon this sauce over the homemade noodles.' }],
   notes: [
     'Keeps in the refrigerator for 5 days, or in the freezer for 3 months.',

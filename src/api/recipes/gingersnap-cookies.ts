@@ -137,5 +137,38 @@ export const gingersnapCookies: Recipe = {
       tip: 'Roll the next sheet while one bakes. Let a hot baking sheet cool for a few minutes before putting dough on it, or the cookies spread too much.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-wet',
+      section: 'Dough',
+      title: 'Cream the wet ingredients',
+      text: 'Heat the oven to 350°F. In a large bowl, cream the shortening, then beat in the sugar, egg and molasses until smooth.',
+      uses: [{ ref: 'shortening' }, { ref: 'sugar' }, { ref: 'egg' }, { ref: 'molasses' }],
+      temperature: { degrees: 350, unit: 'F' },
+    },
+    {
+      id: 'quick-dry',
+      section: 'Dough',
+      title: 'Add the dry ingredients',
+      text: 'Stir together the flour, ginger, baking soda, cinnamon and salt, then slowly mix them into the shortening mixture.',
+      uses: [{ ref: 'flour' }, { ref: 'ginger' }, { ref: 'soda' }, { ref: 'cinnamon' }, { ref: 'salt' }],
+    },
+    {
+      id: 'quick-bake',
+      section: 'Baking',
+      title: 'Shape and bake',
+      text: 'Roll the dough into 1½-inch balls, coat them in sugar, and set them 2 inches apart on an ungreased sheet. Bake 15 minutes.',
+      uses: [{ ref: 'rolling-sugar' }],
+      temperature: { degrees: 350, unit: 'F' },
+      timers: [{ label: 'Bake gingersnaps', seconds: 15 * 60, doneWhen: 'crackly tops, still a little soft in the middle' }],
+    },
+    {
+      id: 'quick-cool',
+      section: 'Baking',
+      title: 'Cool, then bake the rest',
+      text: 'Cool the cookies a couple of minutes on the sheet, then move them to a rack. Bake the rest of the dough the same way.',
+      timers: [{ label: 'Cool on the sheet', seconds: 2 * 60, doneWhen: 'move them to a rack' }],
+    },
+  ],
   notes: ['Store in an airtight container at room temperature for up to a week.'],
 };

@@ -1,5 +1,11 @@
 import { parseNumber, parseStringArray, useStored } from './storage';
 
+export type CookLevel = 'guided' | 'experienced';
+const parseCookLevel = (raw: unknown): CookLevel | undefined => (raw === 'guided' || raw === 'experienced' ? raw : undefined);
+
+/** How much help cook mode gives: every step with tips, or fewer, fuller steps. Same for every recipe. */
+export const useCookLevel = () => useStored<CookLevel>('cookLevel', parseCookLevel, 'guided');
+
 export const SCALES = [0.5, 1, 2, 3] as const;
 
 export const scaleKey = (slug: string) => `scale.${slug}`;

@@ -142,6 +142,51 @@ export const chocolateChipScones: Recipe = withHighAltitude({
       timers: [{ label: 'Cool on the sheet', seconds: 5 * 60, doneWhen: 'move them to a rack' }],
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-ready',
+      section: 'Scones',
+      title: 'Get ready',
+      text: 'Heat the oven to 350°F and lightly grease a large baking sheet.',
+      temperature: { degrees: 350, unit: 'F' },
+    },
+    {
+      id: 'quick-dry',
+      section: 'Scones',
+      title: 'Mix the dry, cut in the butter',
+      text: 'In a large bowl, mix the flour, sugar, baking powder, cream of tartar and salt. Cut in the cold butter until it looks like coarse crumbs.',
+      uses: [
+        { ref: 'flour' },
+        { ref: 'sugar' },
+        { ref: 'baking-powder' },
+        { ref: 'cream-of-tartar' },
+        { ref: 'salt' },
+        { ref: 'butter' },
+      ],
+    },
+    {
+      id: 'quick-wet',
+      section: 'Scones',
+      title: 'Stir in the wet & the chips',
+      text: 'Blend the sour cream and baking soda, then stir it and the egg into the flour mixture until just moistened. Mix in the chips.',
+      uses: [{ ref: 'sour-cream' }, { ref: 'baking-soda' }, { ref: 'egg' }, { ref: 'chips' }],
+    },
+    {
+      id: 'quick-shape',
+      section: 'Scones',
+      title: 'Shape and cut',
+      text: 'Knead the dough 5 or 6 times on a floured counter. Pat it ¾ inch thick, into a 10-inch round for 12 wedges or an 8 × 10 inch rectangle for 12 squares. Cut, and set the pieces 2 inches apart on the sheet.',
+      uses: [{ ref: 'counter-flour' }],
+    },
+    {
+      id: 'quick-bake',
+      section: 'Scones',
+      title: 'Bake',
+      text: 'Bake 12 to 15 minutes, until golden brown on the bottom. Cool 5 minutes on the sheet, then move them to a rack. Serve warm.',
+      temperature: { degrees: 350, unit: 'F' },
+      timers: [{ label: 'Bake scones', seconds: 12 * 60, maxSeconds: 15 * 60, doneWhen: 'golden brown on the bottom' }],
+    },
+  ],
   notes: ['Keep leftovers in an airtight container for up to 2 days.'],
   photos: [
     { src: 'photos/chocolate-chip-scones-wedge.jpg', caption: 'Cut into wedges and cooling on the rack' },
@@ -154,6 +199,15 @@ export const chocolateChipScones: Recipe = withHighAltitude({
     sugar: { quantity: 7 / 8 },
   },
   steps: {
+    'quick-ready': {
+      text: 'Heat the oven to 365°F and lightly grease a large baking sheet.',
+      temperature: { degrees: 365, unit: 'F' },
+    },
+    'quick-bake': {
+      text: 'Bake 11 to 14 minutes, until golden brown on the bottom. Cool 5 minutes on the sheet, then move them to a rack. Serve warm.',
+      temperature: { degrees: 365, unit: 'F' },
+      timers: [{ label: 'Bake scones', seconds: 11 * 60, maxSeconds: 14 * 60, doneWhen: 'golden brown on the bottom' }],
+    },
     preheat: { text: 'Heat the oven to 365°F.', temperature: { degrees: 365, unit: 'F' } },
     bake: {
       text: 'Bake 11 to 14 minutes, until golden brown on the bottom.',

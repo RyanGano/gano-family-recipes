@@ -60,4 +60,22 @@ export const creamCheeseFrosting: Recipe = {
       tip: 'Frost only after whatever you are frosting has cooled, or it melts. Keep leftovers in the fridge.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-cream',
+      section: 'Frosting',
+      title: 'Beat the cream cheese & butter',
+      text: 'Once the cream cheese and butter are soft, beat them together until smooth, then beat in the vanilla.',
+      uses: [{ ref: 'cream-cheese' }, { ref: 'butter' }, { ref: 'vanilla' }],
+      timers: [{ label: 'Beat cream cheese and butter', seconds: 2 * 60, doneWhen: 'smooth, with no lumps' }],
+    },
+    {
+      id: 'quick-sugar',
+      section: 'Frosting',
+      title: 'Add the sugar, beat until fluffy',
+      text: 'Beat in the powdered sugar a little at a time on low, then turn the mixer up and beat until light and fluffy.',
+      uses: [{ ref: 'powdered-sugar' }],
+      timers: [{ label: 'Beat until fluffy', seconds: 60, maxSeconds: 2 * 60, doneWhen: 'light and fluffy' }],
+    },
+  ],
 };

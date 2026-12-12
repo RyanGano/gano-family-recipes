@@ -106,4 +106,28 @@ export const gooeyCaramelPopcorn: Recipe = {
       tip: 'Pour it slowly in a circle while someone else stirs, if you have a helper. Use a spoon, not your hands: the caramel stays very hot for a few minutes.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-pop',
+      section: 'Popcorn',
+      title: 'Pop the popcorn',
+      text: 'Air-pop 5 quarts of plain popcorn into a very large bowl or roasting pan.',
+      uses: [{ ref: 'popcorn' }],
+    },
+    {
+      id: 'quick-caramel',
+      section: 'Caramel',
+      title: 'Cook the caramel',
+      text: 'In a heavy saucepan, bring the brown sugar, butter and Karo to a boil on medium, stirring often. Stir in the condensed milk and keep it boiling, stirring, to the soft-ball stage.',
+      uses: [{ ref: 'brown-sugar' }, { ref: 'butter' }, { ref: 'corn-syrup' }, { ref: 'condensed-milk' }],
+      timers: [{ label: 'Boil to soft ball', seconds: 4 * 60, maxSeconds: 8 * 60, doneWhen: 'a drop in cold water forms a soft ball' }],
+    },
+    {
+      id: 'quick-coat',
+      section: 'Caramel',
+      title: 'Coat the popcorn',
+      text: 'Off the heat, stir in the vanilla. Pour the caramel over the popcorn and stir until it is well covered. Eat it warm.',
+      uses: [{ ref: 'vanilla' }, { ref: 'popcorn' }],
+    },
+  ],
 };

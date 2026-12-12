@@ -64,4 +64,21 @@ export const chocolateFrosting: Recipe = {
       tip: 'Too thick to spread? Beat in a little more milk, a teaspoon at a time.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-cream',
+      section: 'Frosting',
+      title: 'Beat the butter & cocoa',
+      text: 'Once the butter is soft, beat it until creamy, then beat in the cocoa on low.',
+      uses: [{ ref: 'butter' }, { ref: 'cocoa' }],
+    },
+    {
+      id: 'quick-finish',
+      section: 'Frosting',
+      title: 'Add the sugar & milk, beat until fluffy',
+      text: 'On low, add the powdered sugar and milk a little at a time, switching between them. Add the vanilla, turn the mixer up and beat until light and fluffy.',
+      uses: [{ ref: 'powdered-sugar' }, { ref: 'milk' }, { ref: 'vanilla' }],
+      timers: [{ label: 'Beat until fluffy', seconds: 60, maxSeconds: 2 * 60, doneWhen: 'light and fluffy' }],
+    },
+  ],
 };

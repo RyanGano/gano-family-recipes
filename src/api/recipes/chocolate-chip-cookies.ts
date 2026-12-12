@@ -1,4 +1,4 @@
-import { withHighAltitude } from '../altitude';
+import { HIGH_ALTITUDE, NORMAL_ALTITUDE, withHighAltitude } from '../altitude';
 import type { Recipe, When } from '../types';
 
 const NO_NUTS: When = { choice: 'nuts', option: 'no-nuts' };
@@ -99,7 +99,7 @@ export const chocolateChipCookies: Recipe = withHighAltitude({
       id: 'dry',
       section: 'Dough',
       title: 'Mix the dry ingredients',
-      text: 'In a small bowl, combine the flour, baking soda and salt (and the water, at high altitude).',
+      text: 'In a small bowl, combine the flour, baking soda and salt.',
       uses: [
         { ref: 'flour' },
         { ref: 'extra-flour' },
@@ -189,9 +189,55 @@ export const chocolateChipCookies: Recipe = withHighAltitude({
       tip: 'Scoop the next sheet while one bakes. Let a hot baking sheet cool for a few minutes before putting dough on it, or the cookies spread too much.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-ready',
+      section: 'Dough',
+      title: 'Get ready',
+      text: 'Soften the butter. Heat the oven to 375°F with a rack in the middle, and line 2 baking sheets with parchment.',
+      temperature: { degrees: 375, unit: 'F' },
+    },
+    {
+      id: 'quick-wet',
+      section: 'Dough',
+      title: 'Cream the wet ingredients',
+      text: 'In a large bowl, cream the butter, both sugars and vanilla until fluffy, then beat in the eggs one at a time.',
+      uses: [{ ref: 'butter' }, { ref: 'sugar' }, { ref: 'brown-sugar' }, { ref: 'vanilla' }, { ref: 'eggs' }],
+      timers: [{ label: 'Cream', seconds: 2 * 60, maxSeconds: 3 * 60, doneWhen: 'light, fluffy and paler in color' }],
+    },
+    {
+      id: 'quick-dry',
+      section: 'Dough',
+      title: 'Add the dry ingredients & chips',
+      text: 'Whisk the flour, baking soda and salt, then mix them into the butter mixture on low just until combined. Stir in the chips (and nuts) by hand.',
+      uses: [{ ref: 'flour' }, { ref: 'extra-flour' }, { ref: 'baking-soda' }, { ref: 'salt' }, { ref: 'chips' }, { ref: 'nuts' }],
+    },
+    {
+      id: 'quick-bake',
+      section: 'Baking',
+      title: 'Scoop and bake',
+      text: 'Drop 2-tablespoon mounds of dough 2 inches apart on the lined sheets. Bake one sheet at a time for 11 to 13 minutes.',
+      temperature: { degrees: 375, unit: 'F' },
+      timers: [{ label: 'Bake cookies', seconds: 11 * 60, maxSeconds: 13 * 60, doneWhen: 'the edges are golden and the centers still look a little soft' }],
+    },
+    {
+      id: 'quick-cool',
+      section: 'Baking',
+      title: 'Cool, then bake the rest',
+      text: 'Cool the cookies on the sheet for 2 minutes, then move them to a rack. Bake the rest of the dough the same way, letting the sheet cool between batches.',
+      timers: [{ label: 'Cool on the sheet', seconds: 2 * 60, doneWhen: 'move them to a rack' }],
+    },
+  ],
   notes: [
     'Based on the Nestlé Toll House recipe, with half the salt.',
-    'Pan cookie: spread the dough in a greased 15 × 10-inch jelly-roll pan and bake at 350°F for 20 to 25 minutes, until golden brown (17 to 19 minutes at high altitude). Cool on a wire rack and cut into about 4 dozen bars.',
+    {
+      text: 'Pan cookie: spread the dough in a greased 15 × 10-inch jelly-roll pan and bake at 350°F for 20 to 25 minutes, until golden brown. Cool on a wire rack and cut into about 4 dozen bars.',
+      when: NORMAL_ALTITUDE,
+    },
+    {
+      text: 'Pan cookie: spread the dough in a greased 15 × 10-inch jelly-roll pan and bake at 350°F for 17 to 19 minutes, until golden brown. Cool on a wire rack and cut into about 4 dozen bars.',
+      when: HIGH_ALTITUDE,
+    },
     'Store in an airtight container at room temperature for up to a week.',
   ],
   photos: [{ src: 'photos/chocolate-chip-cookies-rack.jpg', caption: 'Cooling on the rack' }],
@@ -201,8 +247,16 @@ export const chocolateChipCookies: Recipe = withHighAltitude({
     sugar: { quantity: 2 / 3 },
     'brown-sugar': { quantity: 2 / 3 },
   },
-  add: [{ id: 'water', section: 'Dough', quantity: 2, unit: 'teaspoon', name: 'water', addTo: 'dry' }],
+  add: [{ id: 'water', section: 'Dough', quantity: 2, unit: 'teaspoon', name: 'water', addTo: ['dry', 'quick-dry'] }],
   steps: {
+    dry: { text: 'In a small bowl, combine the flour, baking soda, salt and water.' },
+    'quick-dry': {
+      text: 'Whisk the flour, baking soda, salt and water, then mix them into the butter mixture on low just until combined. Stir in the chips (and nuts) by hand.',
+    },
+    'quick-bake': {
+      text: 'Drop 2-tablespoon mounds of dough 2 inches apart on the lined sheets. Bake one sheet at a time for 10 to 12 minutes.',
+      timers: [{ label: 'Bake cookies', seconds: 10 * 60, maxSeconds: 12 * 60, doneWhen: 'the edges are golden and the centers still look a little soft' }],
+    },
     bake: {
       text: 'Bake for 10 to 12 minutes, until golden brown.',
       timers: [

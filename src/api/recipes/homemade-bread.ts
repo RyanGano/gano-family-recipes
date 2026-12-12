@@ -176,6 +176,60 @@ export const homemadeBread: Recipe = withHighAltitude({
       timers: [{ label: 'Cool in pans', seconds: 10 * 60 }],
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-start',
+      section: 'Dough',
+      title: 'Get started',
+      text: 'Dissolve the yeast and sugar in the warm water. Warm the oven to 150°F, then turn it off.',
+      uses: [{ ref: 'warm-water' }, { ref: 'yeast' }, { ref: 'yeast-sugar' }],
+      temperature: { degrees: 150, unit: 'F' },
+      timers: [{ label: 'Proof yeast', seconds: 5 * 60, doneWhen: 'foamy on top' }],
+    },
+    {
+      id: 'quick-dough',
+      section: 'Dough',
+      title: 'Make the dough',
+      text: 'In the mixer bowl, combine the yeast mixture with 2 cups of the flour, the sugar, shortening, salt and very warm water. Add the rest of the flour a little at a time until the dough is not tacky at all, then knead on a floured counter until smooth.',
+      uses: [{ ref: 'flour' }, { ref: 'sugar' }, { ref: 'shortening' }, { ref: 'salt' }, { ref: 'hot-water' }, { ref: 'counter-flour' }],
+    },
+    {
+      id: 'quick-rise-1',
+      section: 'Dough',
+      title: 'Let it rise',
+      text: 'Put the dough in a greased plastic bowl, seal and burp the lid, and let it rise on a hot pad in the warm oven until nearly doubled.',
+      timers: [{ label: 'First rise', seconds: 45 * 60, maxSeconds: 60 * 60, doneWhen: 'nearly doubled, and a finger pressed an inch in leaves a dent' }],
+    },
+    {
+      id: 'quick-shape',
+      section: 'Loaves',
+      title: 'Shape 2 loaves',
+      text: 'Grease two 9×5-inch loaf pans. Punch the dough down and divide it in half. Roll each half into a ½-inch-thick rectangle, roll it up from a short end, tuck the ends under, and set it in a pan.',
+    },
+    {
+      id: 'quick-rise-2',
+      section: 'Loaves',
+      title: 'Let the loaves rise',
+      text: 'Let the loaves rise in the warm oven until about 1 inch above the pan.',
+      timers: [{ label: 'Second rise', seconds: 30 * 60, maxSeconds: 45 * 60, doneWhen: 'light and about 1 inch above the pan' }],
+    },
+    {
+      id: 'quick-bake',
+      section: 'Loaves',
+      title: 'Bake',
+      text: 'Take the loaves out, heat the oven to 350°F, and bake 22 to 25 minutes, until browned.',
+      temperature: { degrees: 350, unit: 'F' },
+      timers: [{ label: 'Bake loaves', seconds: 22 * 60, maxSeconds: 25 * 60, doneWhen: 'browned and done' }],
+    },
+    {
+      id: 'quick-finish',
+      section: 'Loaves',
+      title: 'Butter and cool',
+      text: 'Rub the tops with butter. Leave the loaves in the pans 10 minutes, then turn them out onto a rack to cool.',
+      uses: [{ ref: 'butter' }],
+      timers: [{ label: 'Cool in pans', seconds: 10 * 60 }],
+    },
+  ],
   photos: [
     { src: 'photos/homemade-bread-loaf.jpg', caption: 'A finished loaf cooling on the rack' },
   ],
@@ -184,6 +238,12 @@ export const homemadeBread: Recipe = withHighAltitude({
     yeast: { quantity: 0.75, note: 'about 1¾ teaspoons' },
   },
   steps: {
+    'quick-rise-1': {
+      timers: [{ label: 'First rise', seconds: 30 * 60, maxSeconds: 45 * 60, doneWhen: 'nearly doubled, and a finger pressed an inch in leaves a dent' }],
+    },
+    'quick-rise-2': {
+      timers: [{ label: 'Second rise', seconds: 20 * 60, maxSeconds: 30 * 60, doneWhen: 'light and about 1 inch above the pan' }],
+    },
     'rise-1': {
       timers: [
         {
