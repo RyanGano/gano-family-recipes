@@ -80,6 +80,14 @@ describe('validateRecipe', () => {
     expect(validateRecipe(r, box)).toEqual(['Ingredient "nutmeg" is never used in a quick step.']);
   });
 
+  it('reports a quick step with too many ingredients for one screen', () => {
+    const r = broken((x) => {
+      const all = x.ingredients.filter((i) => !i.when || i.when.option === 'normal').map((i) => ({ ref: i.id }));
+      x.quickSteps = [{ ...x.quickSteps![0], uses: all }, ...x.quickSteps!.slice(1)];
+    });
+    expect(validateRecipe(r, box).join()).toMatch(/Quick step "quick-ready" lists 11 ingredients. Keep it to 7/);
+  });
+
   it('reports a tip on a quick step', () => {
     const r = broken((x) => (x.quickSteps![0].tip = 'Use the middle rack.'));
     expect(validateRecipe(r, box).join()).toMatch(/Quick step "quick-ready" has a tip/);

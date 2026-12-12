@@ -323,7 +323,6 @@ export const tripleLayerBrownies: Recipe = withHighAltitude({
         { ref: 'crust-salt' },
         { ref: 'oats' },
         { ref: 'coconut' },
-        { ref: 'crust-butter' },
         { ref: 'crust-milk' },
       ],
       temperature: { degrees: 350, unit: 'F' },
@@ -332,8 +331,8 @@ export const tripleLayerBrownies: Recipe = withHighAltitude({
     {
       id: 'quick-chocolate',
       section: 'Chocolate Layer',
-      title: 'Make the chocolate layer',
-      text: 'Melt the butter and chocolate together and let it cool slightly. Mix the eggs, brown sugar, milk and vanilla, then stir in the chocolate. Stir together the flour, baking powder and salt and mix them in, then the walnuts if you are using them.',
+      title: 'Start the chocolate layer',
+      text: 'Melt the butter and chocolate together and let it cool slightly. In a mixing bowl, mix the eggs, brown sugar, milk and vanilla, then stir in the chocolate.',
       uses: [
         { ref: 'choc-butter' },
         { ref: 'chocolate' },
@@ -341,18 +340,15 @@ export const tripleLayerBrownies: Recipe = withHighAltitude({
         { ref: 'brown-sugar' },
         { ref: 'choc-milk' },
         { ref: 'choc-vanilla' },
-        { ref: 'choc-flour' },
-        { ref: 'choc-baking-powder' },
-        { ref: 'choc-salt' },
-        { ref: 'choc-walnuts' },
       ],
       whileWaiting: true,
     },
     {
       id: 'quick-bake',
       section: 'Chocolate Layer',
-      title: 'Bake the brownies',
-      text: 'Take out the crust and turn the oven down to 325°F. Spread the chocolate batter over the crust and bake 25 to 30 minutes, until a toothpick in the middle comes out with moist crumbs.',
+      title: 'Finish and bake the brownies',
+      text: 'Stir together the flour, baking powder and salt and mix them into the chocolate, then the walnuts if you are using them. Take out the crust and turn the oven down to 325°F. Spread the batter over the crust and bake 25 to 30 minutes, until a toothpick in the middle comes out with moist crumbs.',
+      uses: [{ ref: 'choc-flour' }, { ref: 'choc-baking-powder' }, { ref: 'choc-salt' }, { ref: 'choc-walnuts' }],
       temperature: { degrees: 325, unit: 'F' },
       timers: [{ label: 'Bake brownies', seconds: 25 * 60, maxSeconds: 30 * 60, doneWhen: 'a toothpick in the middle comes out with moist crumbs' }],
     },
@@ -384,7 +380,7 @@ export const tripleLayerBrownies: Recipe = withHighAltitude({
   },
   steps: {
     'quick-bake': {
-      text: 'Take out the crust and turn the oven down to 325°F. Spread the chocolate batter over the crust and bake 22 to 28 minutes, until a toothpick in the middle comes out with moist crumbs.',
+      text: 'Stir together the flour, baking powder and salt and mix them into the chocolate, then the walnuts if you are using them. Take out the crust and turn the oven down to 325°F. Spread the batter over the crust and bake 22 to 28 minutes, until a toothpick in the middle comes out with moist crumbs.',
       timers: [{ label: 'Bake brownies', seconds: 22 * 60, maxSeconds: 28 * 60, doneWhen: 'a toothpick in the middle comes out with moist crumbs' }],
     },
     'bake-chocolate': {

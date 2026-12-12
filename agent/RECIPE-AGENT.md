@@ -108,7 +108,8 @@ row of the feature catalog that fits, with these differences:
   the recipe itself (steps, tips, timers, ingredients or its `notes`): a cook at normal
   altitude sees all of it, and the recipe checks reject it.
 - **`quickSteps` are required.** Write them as the skill's "Quick steps for an experienced
-  cook" says: fewer, fuller steps, no tips, every ingredient used, ids starting `quick-`.
+  cook" says: fewer, fuller steps, no tips, at most 7 ingredients a step, every ingredient
+  used, ids starting `quick-`.
 - **Linked recipes** (`Ingredient.recipe`, `makesRecipe`, `recipesTagged`, `goesWith`) only to
   recipes already in `src/api/recipes`. `goesWith` must link back, which needs a change to the
   other recipe, so suggest it in `notes` instead.

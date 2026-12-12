@@ -139,22 +139,19 @@ export const gingersnapCookies: Recipe = {
   ],
   quickSteps: [
     {
-      id: 'quick-dough',
+      id: 'quick-wet',
       section: 'Dough',
-      title: 'Make the dough',
-      text: 'Heat the oven to 350°F. Stir together the flour, ginger, baking soda, cinnamon and salt. In a large bowl, cream the shortening, then beat in the sugar, egg and molasses until smooth. Slowly mix in the dry ingredients.',
-      uses: [
-        { ref: 'flour' },
-        { ref: 'ginger' },
-        { ref: 'soda' },
-        { ref: 'cinnamon' },
-        { ref: 'salt' },
-        { ref: 'shortening' },
-        { ref: 'sugar' },
-        { ref: 'egg' },
-        { ref: 'molasses' },
-      ],
+      title: 'Cream the wet ingredients',
+      text: 'Heat the oven to 350°F. In a large bowl, cream the shortening, then beat in the sugar, egg and molasses until smooth.',
+      uses: [{ ref: 'shortening' }, { ref: 'sugar' }, { ref: 'egg' }, { ref: 'molasses' }],
       temperature: { degrees: 350, unit: 'F' },
+    },
+    {
+      id: 'quick-dry',
+      section: 'Dough',
+      title: 'Add the dry ingredients',
+      text: 'Stir together the flour, ginger, baking soda, cinnamon and salt, then slowly mix them into the shortening mixture.',
+      uses: [{ ref: 'flour' }, { ref: 'ginger' }, { ref: 'soda' }, { ref: 'cinnamon' }, { ref: 'salt' }],
     },
     {
       id: 'quick-bake',

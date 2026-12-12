@@ -166,20 +166,19 @@ export const chocolateCrinkleCookies: Recipe = {
   ],
   quickSteps: [
     {
+      id: 'quick-beat',
+      section: 'Dough',
+      title: 'Beat the cocoa, sugar, butter & eggs',
+      text: 'Once the butter is at room temperature, beat the cocoa, sugar and butter on medium until it looks like damp sand. Turn the mixer to low and mix in the eggs.',
+      uses: [{ ref: 'cocoa' }, { ref: 'sugar' }, { ref: 'butter' }, { ref: 'eggs' }],
+      timers: [{ label: 'Beat', seconds: 60, maxSeconds: 2 * 60, doneWhen: 'the butter is worked all through; it looks like damp, crumbly sand' }],
+    },
+    {
       id: 'quick-dough',
       section: 'Dough',
-      title: 'Make the dough',
-      text: 'Once the butter is at room temperature, beat the cocoa, sugar and butter on medium until it looks like damp sand. On low, mix in the eggs, then the vanilla, salt, baking powder and flour.',
-      uses: [
-        { ref: 'cocoa' },
-        { ref: 'sugar' },
-        { ref: 'butter' },
-        { ref: 'eggs' },
-        { ref: 'vanilla' },
-        { ref: 'salt' },
-        { ref: 'baking-powder' },
-        { ref: 'flour' },
-      ],
+      title: 'Mix in the rest',
+      text: 'Mix in the vanilla, salt, baking powder and flour until well combined.',
+      uses: [{ ref: 'vanilla' }, { ref: 'salt' }, { ref: 'baking-powder' }, { ref: 'flour' }],
     },
     {
       id: 'quick-chill',

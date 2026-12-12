@@ -1,5 +1,8 @@
 import type { Recipe, Step, When } from '../api/types';
 
+/** The most ingredients one quick step may list. */
+export const MAX_QUICK_INGREDIENTS = 7;
+
 /**
  * Everything that makes a recipe internally consistent, as readable problems.
  * An empty list means the recipe is fine.
@@ -32,6 +35,17 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
   const quick = recipe.quickSteps ?? [];
   if (!quick.length) say('The recipe has no quick steps (quickSteps) for an experienced cook.');
   for (const id of duplicates(quick.map((s) => s.id))) say(`Two quick steps share the id "${id}".`);
+  // A quick step's ingredient list has to fit on a phone screen with the text under it.
+  const pickedFirst = (w: When) => {
+    const c = recipe.choices?.find((x) => x.id === w.choice);
+    return !c?.options.length || (c.default ?? c.options[0].id) === w.option;
+  };
+  const shownByDefault = new Set(recipe.ingredients.filter((i) => !i.when || pickedFirst(i.when)).map((i) => i.id));
+  for (const s of quick) {
+    if (s.when && !pickedFirst(s.when)) continue;
+    const refs = new Set([...(s.uses ?? []), ...(s.checklist ?? []).flatMap((c) => (c.use ? [c.use] : []))].map((u) => u.ref).filter((r) => shownByDefault.has(r)));
+    if (refs.size > MAX_QUICK_INGREDIENTS) say(`Quick step "${s.id}" lists ${refs.size} ingredients. Keep it to ${MAX_QUICK_INGREDIENTS} so it fits on a phone screen: split it in two.`);
+  }
   for (const s of quick) {
     if (recipe.steps.some((g) => g.id === s.id)) say(`Quick step "${s.id}" has the same id as a step; give it its own.`);
     if (s.tip) say(`Quick step "${s.id}" has a tip. Quick steps are for experienced cooks: put what matters in the text and leave tips out.`);

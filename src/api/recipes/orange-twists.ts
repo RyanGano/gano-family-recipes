@@ -212,13 +212,19 @@ export const orangeTwists: Recipe = withHighAltitude({
       nightBefore: 'recommended',
     },
     {
+      id: 'quick-yeast',
+      section: 'Roll Dough',
+      title: 'Proof the yeast',
+      text: 'Dissolve the yeast in the warm water until foamy. Meanwhile, heat the oven to its lowest setting, then turn it off.',
+      uses: [{ ref: 'yeast' }, { ref: 'water' }],
+      timers: [{ label: 'Proof yeast', seconds: 5 * 60, doneWhen: 'foamy on top' }],
+    },
+    {
       id: 'quick-dough',
       section: 'Roll Dough',
       title: 'Make the dough',
-      text: 'Dissolve the yeast in the warm water until foamy. Heat the oven to its lowest setting, then turn it off. Add the rest of the dough ingredients to the yeast, then the flour a little at a time, to make a soft, non-sticky dough.',
+      text: 'Add the rest of the dough ingredients to the yeast, then the flour a little at a time, to make a soft, non-sticky dough.',
       uses: [
-        { ref: 'yeast' },
-        { ref: 'water' },
         { ref: 'sugar' },
         { ref: 'salt' },
         { ref: 'orange-juice' },
@@ -227,7 +233,6 @@ export const orangeTwists: Recipe = withHighAltitude({
         { ref: 'dough-rind' },
         { ref: 'flour' },
       ],
-      timers: [{ label: 'Proof yeast', seconds: 5 * 60, doneWhen: 'foamy on top' }],
     },
     {
       id: 'quick-rise-1',

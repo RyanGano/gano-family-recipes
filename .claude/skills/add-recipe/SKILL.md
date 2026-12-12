@@ -94,7 +94,7 @@ Then look for a **new feature**: a signal in this recipe that no catalog row cov
 
 Every recipe also gets `quickSteps`: the same recipe for someone who knows their way around a kitchen, picked with "I know my way around" on the gather screen. Aim for a third to a half as many screens. [`src/api/recipes/chocolate-chip-cookies.ts`](../../../src/api/recipes/chocolate-chip-cookies.ts) is the worked example: 12 steps become 5.
 
-- Group the actions that happen together (heat the oven, grease the pan and melt the butter are one "Get ready"; wet ingredients, then dry). Keep a screen short enough to read without scrolling on a phone, about 8 ingredients at most. Split it in two before it gets longer.
+- Group the actions that happen together (heat the oven, grease the pan and melt the butter are one "Get ready"; wet ingredients, then dry). Keep a screen short enough to read on a phone: at most 7 ingredients. Split a longer one in two (cream the wet, then add the dry), or list an ingredient on the screen where it is measured or prepared (the milk you warm, the butter you melt) and not again where it goes in.
 - The `text` holds every action, in order, in plain cook's words ("cream until fluffy", "just until combined"). Nothing the guided steps do may be left out: softening butter, every rise, cooling between batches.
 - No `tip`s. Fold anything that matters into the text.
 - Every ingredient appears in a quick step's `uses`, with the amount. Use the whole amount when it goes in during one screen, and `fraction` or `quantity` when it is split across screens.
@@ -102,7 +102,7 @@ Every recipe also gets `quickSteps`: the same recipe for someone who knows their
 - Keep `nightBefore`, `whileWaiting`, `makesRecipe` and `when` where they apply. A linked recipe folds in its own quick steps.
 - Give each quick step an id starting `quick-`. At high altitude, add the quick step ids to `withHighAltitude`'s `steps` (shorter timers, the extra ingredient in the text) and to each added ingredient's `addTo` (`addTo: ['dry', 'quick-dry']`).
 
-The recipe checks fail when a recipe has no quick steps, a quick step has a tip, or an ingredient never appears in a quick step.
+The recipe checks fail when a recipe has no quick steps, a quick step has a tip or more than 7 ingredients, or an ingredient never appears in a quick step.
 
 ## 4. Propose, and wait for approval
 

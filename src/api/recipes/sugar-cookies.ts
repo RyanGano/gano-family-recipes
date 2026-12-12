@@ -227,10 +227,10 @@ export const sugarCookies: Recipe = withHighAltitude({
   ],
   quickSteps: [
     {
-      id: 'quick-dough',
+      id: 'quick-cream',
       section: 'Dough',
-      title: 'Make the dough',
-      text: 'Once the butter is soft, cream it with the shortening and sugar on medium. Mix in the eggs and the flavoring, then the buttermilk on low. Add the baking soda and salt with a little of the flour, then the rest of the flour about a cup at a time.',
+      title: 'Cream, then add eggs & flavoring',
+      text: 'Once the butter is soft, cream it with the shortening and sugar on medium. Mix in the eggs and the flavoring.',
       uses: [
         { ref: 'butter' },
         { ref: 'shortening' },
@@ -239,12 +239,16 @@ export const sugarCookies: Recipe = withHighAltitude({
         { ref: 'lemon' },
         { ref: 'lemon-extract' },
         { ref: 'orange-extract' },
-        { ref: 'buttermilk' },
-        { ref: 'baking-soda' },
-        { ref: 'salt' },
-        { ref: 'flour' },
       ],
       timers: [{ label: 'Cream', seconds: 2 * 60, maxSeconds: 3 * 60, doneWhen: 'light, fluffy and paler in color' }],
+      nightBefore: 'required',
+    },
+    {
+      id: 'quick-dough',
+      section: 'Dough',
+      title: 'Add the buttermilk & flour',
+      text: 'Mix in the buttermilk on low. Add the baking soda and salt with a little of the flour, then the rest of the flour about a cup at a time.',
+      uses: [{ ref: 'buttermilk' }, { ref: 'baking-soda' }, { ref: 'salt' }, { ref: 'flour' }],
       nightBefore: 'required',
     },
     {

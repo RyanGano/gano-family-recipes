@@ -248,7 +248,6 @@ export const cinnamonRolls: Recipe = withHighAltitude({
         { ref: 'sugar' },
         { ref: 'shortening' },
         { ref: 'salt' },
-        { ref: 'milk' },
         { ref: 'eggs' },
         { ref: 'flour' },
         { ref: 'extra-flour' },
