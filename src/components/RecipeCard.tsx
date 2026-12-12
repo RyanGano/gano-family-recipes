@@ -19,7 +19,7 @@ import { linkTo } from '../lib/shareLink';
 import { handPlaced } from '../lib/handPlaced';
 import { PhotoViewer } from './PhotoViewer';
 import { ChoicePicker } from './ChoicePicker';
-import { applyPicks, usePicks } from '../lib/choices';
+import { applyPicks, noteText, usePicks } from '../lib/choices';
 import { liveHost, type RecipeHost } from '../lib/recipeHost';
 import { useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
 import { CookPhotoShare } from './CookPhotoShare';
@@ -233,7 +233,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
           <section>
             <h2 className="card-section">Notes</h2>
             <ul className="plain-list">
-              {recipe.notes.map((n) => (
+              {recipe.notes.map(noteText).map((n) => (
                 <li key={n}>{n}</li>
               ))}
             </ul>

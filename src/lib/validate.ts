@@ -1,4 +1,4 @@
-import type { Recipe } from '../api/types';
+import type { Recipe, Step, When } from '../api/types';
 
 /**
  * Everything that makes a recipe internally consistent, as readable problems.
@@ -29,25 +29,57 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
   for (const i of recipe.ingredients) {
     if (!sections.has(i.section)) say(`Ingredient "${i.id}" is in section "${i.section}", which isn't in the section list.`);
   }
-  for (const s of recipe.steps) {
-    if (!sections.has(s.section)) say(`Step "${s.id}" is in section "${s.section}", which isn't in the section list.`);
-    for (const u of s.uses ?? []) {
-      if (!ingredientIds.has(u.ref)) say(`Step "${s.id}" uses ingredient "${u.ref}", which isn't in the ingredient list.`);
-    }
-    (s.checklist ?? []).forEach((c, n) => {
-      if (c.use) {
-        if (!ingredientIds.has(c.use.ref)) say(`Step "${s.id}" checklist item ${n + 1} uses ingredient "${c.use.ref}", which isn't in the ingredient list.`);
-      } else if (!c.text) {
-        say(`Step "${s.id}" checklist item ${n + 1} needs text or an ingredient.`);
-      }
-    });
+  const quick = recipe.quickSteps ?? [];
+  if (!quick.length) say('The recipe has no quick steps (quickSteps) for an experienced cook.');
+  for (const id of duplicates(quick.map((s) => s.id))) say(`Two quick steps share the id "${id}".`);
+  for (const s of quick) {
+    if (recipe.steps.some((g) => g.id === s.id)) say(`Quick step "${s.id}" has the same id as a step; give it its own.`);
+    if (s.tip) say(`Quick step "${s.id}" has a tip. Quick steps are for experienced cooks: put what matters in the text and leave tips out.`);
   }
 
-  const used = new Set(
-    recipe.steps.flatMap((s) => [...(s.uses ?? []), ...(s.checklist ?? []).flatMap((c) => (c.use ? [c.use] : []))]).map((u) => u.ref),
-  );
+  const checkSteps = (list: Step[], kind: string) => {
+    for (const s of list) {
+      if (!sections.has(s.section)) say(`${kind} "${s.id}" is in section "${s.section}", which isn't in the section list.`);
+      for (const u of s.uses ?? []) {
+        if (!ingredientIds.has(u.ref)) say(`${kind} "${s.id}" uses ingredient "${u.ref}", which isn't in the ingredient list.`);
+      }
+      (s.checklist ?? []).forEach((c, n) => {
+        if (c.use) {
+          if (!ingredientIds.has(c.use.ref)) say(`${kind} "${s.id}" checklist item ${n + 1} uses ingredient "${c.use.ref}", which isn't in the ingredient list.`);
+        } else if (!c.text) {
+          say(`${kind} "${s.id}" checklist item ${n + 1} needs text or an ingredient.`);
+        }
+      });
+      for (const t of s.timers ?? []) {
+        if (!(t.seconds > 0)) say(`${kind} "${s.id}" has a timer "${t.label}" that isn't longer than zero.`);
+        if (t.maxSeconds !== undefined && !(t.maxSeconds > t.seconds)) say(`${kind} "${s.id}" timer "${t.label}" ends before it starts.`);
+      }
+    }
+  };
+  checkSteps(recipe.steps, 'Step');
+  checkSteps(quick, 'Quick step');
+
+  const usedIn = (list: Step[]) =>
+    new Set(list.flatMap((s) => [...(s.uses ?? []), ...(s.checklist ?? []).flatMap((c) => (c.use ? [c.use] : []))]).map((u) => u.ref));
+  const used = usedIn(recipe.steps);
+  const quickUsed = usedIn(quick);
   for (const i of recipe.ingredients) {
     if (!used.has(i.id)) say(`Ingredient "${i.id}" is never used in a step.`);
+    else if (quick.length && !quickUsed.has(i.id)) say(`Ingredient "${i.id}" is never used in a quick step.`);
+  }
+
+  // What a cook at normal altitude sees must not mention high altitude: that wording
+  // belongs in the high-altitude copy (withHighAltitude's `steps`, or a note with `when`).
+  const atNormal = (x: { when?: When }) => !(x.when?.choice === 'altitude' && x.when.option !== 'normal');
+  const shown = [
+    ...[...recipe.steps, ...quick].filter(atNormal).flatMap((s) => [
+      [`Step "${s.id}"`, [s.title, s.text, s.tip, ...(s.checklist ?? []).map((c) => c.text), ...(s.timers ?? []).flatMap((t) => [t.label, t.doneWhen])]] as const,
+    ]),
+    ...recipe.ingredients.filter(atNormal).map((i) => [`Ingredient "${i.id}"`, [i.name, i.note]] as const),
+    ...(recipe.notes ?? []).filter((n) => typeof n === 'string' || atNormal(n)).map((n, k) => [`Note ${k + 1}`, [typeof n === 'string' ? n : n.text]] as const),
+  ];
+  for (const [where, texts] of shown) {
+    if (texts.some((t) => t && /altitude|up high/i.test(t))) say(`${where} mentions high altitude where a cook at normal altitude sees it. Put that wording in the high-altitude version only.`);
   }
 
   const slugs = new Set(box.map((r) => r.slug));
@@ -59,13 +91,6 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
   for (const s of recipe.steps.filter((x) => x.makesRecipe)) {
     const ing = recipe.ingredients.find((i) => i.id === s.makesRecipe);
     if (!(ing?.recipe ?? ing?.recipeFrom)) say(`Step "${s.id}" makes "${s.makesRecipe}", which isn't a linked-recipe ingredient.`);
-  }
-
-  for (const s of recipe.steps) {
-    for (const t of s.timers ?? []) {
-      if (!(t.seconds > 0)) say(`Step "${s.id}" has a timer "${t.label}" that isn't longer than zero.`);
-      if (t.maxSeconds !== undefined && !(t.maxSeconds > t.seconds)) say(`Step "${s.id}" timer "${t.label}" ends before it starts.`);
-    }
   }
 
   for (const g of recipe.goesWith ?? []) {

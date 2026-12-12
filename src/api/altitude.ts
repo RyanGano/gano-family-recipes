@@ -19,10 +19,15 @@ export interface HighAltitudeChanges {
   ingredients?: Record<string, Partial<Pick<Ingredient, 'quantity' | 'maxQuantity' | 'unit' | 'note'>>>;
   /**
    * Ingredients only used at high altitude (water, extra flour). Each needs `addTo`: the
-   * id of the step that uses it. They are tagged `HIGH_ALTITUDE` for you.
+   * id of the step that uses it, or ids, one in `steps` and one in `quickSteps`. They are
+   * tagged `HIGH_ALTITUDE` for you.
    */
-  add?: (Omit<Ingredient, 'when'> & { addTo: string })[];
-  /** Changed fields for existing steps, by id: a hotter `temperature`, shorter `timers`, a new `tip`. */
+  add?: (Omit<Ingredient, 'when'> & { addTo: string | string[] })[];
+  /**
+   * Changed fields for existing steps, by id, in `steps` or `quickSteps`: a hotter
+   * `temperature`, shorter `timers`, a new `tip`, or `text` that mentions what only
+   * high altitude does ("and the water"). Normal-altitude text never mentions altitude.
+   */
   steps?: Record<string, Partial<Omit<Step, 'id' | 'section' | 'when'>>>;
 }
 
@@ -35,11 +40,15 @@ export interface HighAltitudeChanges {
 export function withHighAltitude(recipe: Recipe, changes: HighAltitudeChanges): Recipe {
   const changedIngredients = changes.ingredients ?? {};
   const changedSteps = changes.steps ?? {};
+  const added = (changes.add ?? []).map((a) => ({ ...a, addTo: [a.addTo].flat() }));
   const high = (id: string) => `${id}-high`;
   const isChanged = (ref: string) => ref in changedIngredients;
-  for (const id of [...Object.keys(changedIngredients), ...Object.keys(changedSteps)]) {
-    const found = recipe.ingredients.some((i) => i.id === id) || recipe.steps.some((s) => s.id === id);
-    if (!found) throw new Error(`${recipe.slug}: high-altitude change for unknown id "${id}"`);
+  const allSteps = [...recipe.steps, ...(recipe.quickSteps ?? [])];
+  for (const id of Object.keys(changedIngredients)) {
+    if (!recipe.ingredients.some((i) => i.id === id)) throw new Error(`${recipe.slug}: high-altitude change for unknown ingredient "${id}"`);
+  }
+  for (const id of [...Object.keys(changedSteps), ...added.flatMap((a) => a.addTo)]) {
+    if (!allSteps.some((s) => s.id === id)) throw new Error(`${recipe.slug}: high-altitude change for unknown step "${id}"`);
   }
 
   const ingredients = recipe.ingredients.flatMap((ing): Ingredient[] =>
@@ -50,27 +59,35 @@ export function withHighAltitude(recipe: Recipe, changes: HighAltitudeChanges): 
         ]
       : [ing],
   );
-  for (const { addTo: _, ...extra } of changes.add ?? []) ingredients.push({ ...extra, when: HIGH_ALTITUDE });
+  for (const { addTo: _, ...extra } of added) ingredients.push({ ...extra, when: HIGH_ALTITUDE });
 
   const withCopies = (step: Step): Step => ({
     ...step,
     uses: [
       ...(step.uses ?? []).flatMap((u) => (isChanged(u.ref) ? [u, { ...u, ref: high(u.ref) }] : [u])),
-      ...(changes.add ?? []).filter((a) => a.addTo === step.id).map((a) => ({ ref: a.id })),
+      ...added.filter((a) => a.addTo.includes(step.id)).map((a) => ({ ref: a.id })),
     ],
     checklist: step.checklist?.flatMap((c) =>
       c.use && isChanged(c.use.ref) ? [c, { ...c, use: { ...c.use, ref: high(c.use.ref) } }] : [c],
     ),
   });
-  const steps = recipe.steps.flatMap((s): Step[] => {
-    const step = withCopies(s);
-    if (!step.uses?.length) delete step.uses;
-    if (!(s.id in changedSteps)) return [step];
-    return [
-      { ...step, when: NORMAL_ALTITUDE },
-      { ...step, ...changedSteps[s.id], id: high(s.id), when: HIGH_ALTITUDE },
-    ];
-  });
+  const adjust = (list: Step[]) =>
+    list.flatMap((s): Step[] => {
+      const step = withCopies(s);
+      if (!step.uses?.length) delete step.uses;
+      if (!step.checklist) delete step.checklist;
+      if (!(s.id in changedSteps)) return [step];
+      return [
+        { ...step, when: NORMAL_ALTITUDE },
+        { ...step, ...changedSteps[s.id], id: high(s.id), when: HIGH_ALTITUDE },
+      ];
+    });
 
-  return { ...recipe, choices: [...(recipe.choices ?? []), altitudeChoice], ingredients, steps };
+  return {
+    ...recipe,
+    choices: [...(recipe.choices ?? []), altitudeChoice],
+    ingredients,
+    steps: adjust(recipe.steps),
+    ...(recipe.quickSteps ? { quickSteps: adjust(recipe.quickSteps) } : {}),
+  };
 }

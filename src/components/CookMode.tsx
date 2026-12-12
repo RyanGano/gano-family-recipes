@@ -19,7 +19,7 @@ import { GlossaryText } from './GlossaryText';
 import { SubstituteButton } from './SubstituteButton';
 import { ScalePicker } from './ScalePicker';
 import { ChoicePicker } from './ChoicePicker';
-import { applyPicks, usePicks, type Picks } from '../lib/choices';
+import { applyPicks, noteText, usePicks, type Picks } from '../lib/choices';
 import { TimerTray } from './TimerTray';
 import { WakeToggle } from './WakeToggle';
 
@@ -663,7 +663,7 @@ function FinishScreen({ recipe, draft, onRestart }: { recipe: Recipe; draft: boo
       ) : null}
       {recipe.notes?.length ? (
         <ul className="plain-list">
-          {recipe.notes.map((n) => (
+          {recipe.notes.map(noteText).map((n) => (
             <li key={n}>{n}</li>
           ))}
         </ul>
