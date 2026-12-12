@@ -234,7 +234,8 @@ export const share = {
   addPhoto: (id: string, role: 'card' | 'dish', photo: Blob) =>
     call<SubmissionPhoto>('POST', `/api/recipes/submissions/${id}/photos?role=${role}`, photo),
   removePhoto: (id: string, photoId: string) => call<void>('DELETE', `/api/recipes/submissions/${id}/photos/${photoId}`),
-  send: (id: string) => call<void>('POST', `/api/recipes/submissions/${id}/send`),
+  /** `note` is for the agent: what the photos or text don't say, like a swap the family makes. */
+  send: (id: string, note?: string) => call<void>('POST', `/api/recipes/submissions/${id}/send`, note ? { note } : undefined),
   reading: (id: string, text: string) => call<void>('POST', `/api/recipes/submissions/${id}/reading`, { text }),
   answers: (id: string, answers: { questionId: string; answer: string }[]) =>
     call<void>('POST', `/api/recipes/submissions/${id}/answers`, { answers }),

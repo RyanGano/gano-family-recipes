@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { Submission } from '../../lib/share/api';
 
 const create = vi.fn(async (_body: unknown) => ({ id: 'new1' }));
-const send = vi.fn(async (_id: string) => undefined);
+const send = vi.fn(async (_id: string, _note?: string) => undefined);
 const mine = vi.fn(async () => [] as { id: string; title: string; stage: string }[]);
 const review = vi.fn(async (_id: string, _body: unknown) => undefined);
 
@@ -15,7 +15,7 @@ vi.mock('../../lib/share/api', async (real) => ({
   ensureUser: async () => ({ name: 'Jenny' }),
   share: {
     create: (body: unknown) => create(body),
-    send: (id: string) => send(id),
+    send: (id: string, note?: string) => send(id, note),
     mine: () => mine(),
     review: (id: string, body: unknown) => review(id, body),
     answers: vi.fn(),
@@ -118,7 +118,22 @@ describe('photos', () => {
     expect(screen.getByText('The finished dish', { selector: '[aria-current="step"]' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Skip and send it in ›' }));
-    await waitFor(() => expect(send).toHaveBeenCalledWith('abc123'));
+    await waitFor(() => expect(send).toHaveBeenCalledWith('abc123', undefined));
+  });
+
+  it('sends a note typed beside the card photos along with them', async () => {
+    const card = { id: 'p1', role: 'card' as const, url: '/p1' };
+    render(<PhotoStep submission={submission({ stage: 'new', photos: [card] })} reload={reload} />);
+    fireEvent.change(screen.getByRole('textbox', { name: /Anything to add/ }), { target: { value: ' We use sweet potatoes instead. ' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next: the finished dish ›' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Skip and send it in ›' }));
+    await waitFor(() => expect(send).toHaveBeenCalledWith('abc123', 'We use sweet potatoes instead.'));
+  });
+
+  it('asks a typed recipe for its note on the dish screen', () => {
+    render(<PhotoStep submission={submission({ stage: 'new', sourceText: '3 lb roast' })} reload={reload} />);
+    expect(screen.getByRole('textbox', { name: /Anything to add/ })).toBeTruthy();
   });
 
   it('takes a typed recipe straight to the finished dish', () => {

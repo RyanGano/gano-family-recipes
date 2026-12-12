@@ -2,14 +2,23 @@ import { useRef, useState } from 'react';
 import { photoAddress, share, type Submission } from '../../lib/share/api';
 import { shrinkPhoto } from '../../lib/share/photos';
 import { useAction } from '../../lib/share/useShare';
+import { useStored, writeStored } from '../../lib/storage';
 import { WizardSteps } from './ShareStart';
 
 const MAX_PHOTOS = 8;
+/** Matches the API's limit on a note. */
+const NOTE_MAX = 1000;
+const noteKey = (id: string) => `share.note.${id}`;
+const parseNote = (raw: unknown) => (typeof raw === 'string' ? raw : undefined);
 
 /**
  * Steps 2 and 3 of adding a recipe: photos of the card, front and back and any more pages, then
  * an optional photo of the finished dish, on a screen of its own so it isn't missed. A typed
  * recipe has its text already and only gets the dish screen.
+ *
+ * A note for us rides along with the send: what the photos or text can't say, like "we use
+ * sweet potatoes instead". It sits under the card photos, or on the dish screen for a typed
+ * recipe, and is kept on the phone until it's sent.
  */
 export function PhotoStep({ submission: s, reload }: { submission: Submission; reload: () => Promise<void> }) {
   const cards = s.photos.filter((p) => p.role === 'card');
@@ -24,6 +33,7 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
   const cardCamera = useRef<HTMLInputElement>(null);
   const dishCamera = useRef<HTMLInputElement>(null);
   const full = s.photos.length >= MAX_PHOTOS;
+  const [note, setNote] = useStored(noteKey(s.id), parseNote, '');
 
   const upload = (role: 'card' | 'dish', files: FileList | null) => {
     const list = [...(files ?? [])].slice(0, MAX_PHOTOS - s.photos.length);
@@ -50,7 +60,8 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
 
   const send = () =>
     void action.run(async () => {
-      await share.send(s.id);
+      await share.send(s.id, note.trim() || undefined);
+      writeStored(noteKey(s.id), '');
       await reload();
     });
 
@@ -85,6 +96,7 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
               </div>
             )}
             <p className="share-muted">Tip: lay the card flat near a window. Messy is fine: margin notes and crossed-out amounts help us.</p>
+            <NoteBox note={note} setNote={setNote} />
           </>
         )}
 
@@ -114,6 +126,7 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
                 </button>
               </div>
             )}
+            {typed && <NoteBox note={note} setNote={setNote} />}
           </>
         )}
 
@@ -145,5 +158,24 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
         </nav>
       )}
     </>
+  );
+}
+
+/** Anything the sender wants us to know that isn't on the card, for whoever writes it up. */
+function NoteBox({ note, setNote }: { note: string; setNote: (note: string) => void }) {
+  return (
+    <label className="field">
+      <span>
+        Anything to add? <small>· optional</small>
+      </span>
+      <textarea
+        className="field__input"
+        rows={3}
+        value={note}
+        maxLength={NOTE_MAX}
+        onChange={(e) => setNote(e.target.value)}
+        placeholder="We got this from Pinterest, but we use sweet potatoes instead of regular ones."
+      />
+    </label>
   );
 }
