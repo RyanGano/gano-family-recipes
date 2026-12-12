@@ -10,10 +10,13 @@
 // downloads the chosen photos to public/photos/<slug>-dish.jpg and <slug>-card-<n>.jpg.
 // A slug already in the box is refused unless `replaces` names it (a change to a live recipe),
 // in which case the file and its imported photos are replaced and the index is left alone.
+// A change drafted before recipes had quickSteps keeps the live recipe's quick steps; the
+// recipe checks in npm test still have to pass on the result.
 // Build My App's publish-recipe.yml runs this, then npm test and npm run build.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { runnerImport } from 'vite'
 
 const args = process.argv.slice(2)
 const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--root')
@@ -66,6 +69,10 @@ for (const p of ordered) {
 // Field order follows the hand-written recipes; anything else keeps the draft's order after them.
 const ORDER = ['slug', 'title', 'from', 'sharedBy', 'story', 'category', 'tags', 'yield', 'prepMinutes', 'cookMinutes', 'waitTime', 'stamps', 'sections', 'equipment', 'choices', 'ingredients', 'steps', 'quickSteps', 'goesWith', 'notes', 'photos']
 const { photos: _drop, ...rest } = draft
+if (exists && !draft.quickSteps?.length) {
+  const live = Object.values((await runnerImport(recipePath, { configFile: false, logLevel: 'silent' })).module).find((v) => v && typeof v === 'object' && v.slug === slug)
+  if (live?.quickSteps?.length) rest.quickSteps = live.quickSteps
+}
 const merged = { ...rest, slug, sharedBy: sharedBy.trim(), ...(recipePhotos.length ? { photos: recipePhotos } : {}) }
 const recipe = Object.fromEntries([...ORDER.filter((k) => k in merged).map((k) => [k, merged[k]]), ...Object.entries(merged).filter(([k]) => !ORDER.includes(k))])
 

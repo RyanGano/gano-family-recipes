@@ -78,6 +78,23 @@ describe('import-submission', { timeout: 60_000 }, () => {
     expect(existsSync(join(root, 'public/photos/sunday-pot-roast-card-1.jpg'))).toBe(false)
   })
 
+  it('keeps the live quick steps when a change comes without any', async () => {
+    const root = sandbox()
+    // Gingersnap Cookies: an update drafted before recipes had quick steps, halving the shortening.
+    const live = (await load(join(root, 'src/api/recipes/gingersnap-cookies.ts'))).gingersnapCookies
+    const { quickSteps: _quick, photos: _photos, ...draft } = live
+    const halved = { ...draft, ingredients: draft.ingredients.map((i) => (i.id === 'shortening' ? { ...i, quantity: 0.75 } : i)) }
+    const change = { ...submission, slug: 'gingersnap-cookies', replaces: 'gingersnap-cookies', recipe: halved, photos: [] }
+    expect(await importInto(root, change)).toEqual({ code: 0, out: 'Updated gingersnap-cookies (gingersnapCookies) with 0 photos.' })
+
+    const { allRecipes } = await load(join(root, 'src/api/recipes/index.ts'))
+    const updated = allRecipes.find((r) => r.slug === 'gingersnap-cookies')
+    expect(updated.quickSteps.map((s) => s.id)).toEqual(['quick-wet', 'quick-dry', 'quick-bake', 'quick-cool'])
+    expect(updated.ingredients.find((i) => i.id === 'shortening').quantity).toBe(0.75)
+    const { validateRecipe } = await load(join(root, 'src/lib/validate.ts'))
+    expect(validateRecipe(updated, allRecipes)).toEqual([])
+  })
+
   it('refuses a change to a recipe that is not in the box', async () => {
     const root = sandbox()
     expect((await importInto(root, { ...submission, replaces: 'sunday-pot-roast' })).code).toBe(1)
