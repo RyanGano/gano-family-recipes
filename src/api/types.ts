@@ -21,6 +21,12 @@ export interface Recipe {
   /** One or two sentences of family history shown on the card. */
   story?: string;
   category: Category;
+  /**
+   * More recipe box tabs to list the recipe under, besides `category`, so it can be
+   * found wherever a cook looks: peppermint bars under Holiday and Desserts. The card
+   * still shows only `category`.
+   */
+  alsoIn?: Category[];
   tags?: string[];
   /**
    * What one batch makes. `amount` is what the scaler multiplies; units listed in
