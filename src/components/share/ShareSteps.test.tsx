@@ -7,6 +7,7 @@ const create = vi.fn(async (_body: unknown) => ({ id: 'new1' }));
 const send = vi.fn(async (_id: string, _note?: string) => undefined);
 const mine = vi.fn(async () => [] as { id: string; title: string; stage: string }[]);
 const review = vi.fn(async (_id: string, _body: unknown) => undefined);
+const reconsider = vi.fn(async (_id: string, _note?: string) => undefined);
 
 vi.mock('../../lib/share/api', async (real) => ({
   ...(await real<typeof import('../../lib/share/api')>()),
@@ -18,6 +19,7 @@ vi.mock('../../lib/share/api', async (real) => ({
     send: (id: string, note?: string) => send(id, note),
     mine: () => mine(),
     review: (id: string, body: unknown) => review(id, body),
+    reconsider: (id: string, note?: string) => reconsider(id, note),
     answers: vi.fn(),
     reading: vi.fn(),
   },
@@ -28,6 +30,7 @@ const { ReadingStep } = await import('./ReadingStep');
 const { PhotoStep } = await import('./PhotoStep');
 const { ShareStart } = await import('./ShareStart');
 const { ReviewStep } = await import('./ReviewStep');
+const { Stopped } = await import('./ShareFlow');
 const { allRecipes } = await import('../../api/recipes');
 const { setRecipeSource } = await import('../../api');
 
@@ -235,5 +238,40 @@ describe('review', () => {
     fireEvent.change(screen.getByLabelText('Your note on step 1'), { target: { value: 'Too hot.' } });
     expect((screen.getByRole('button', { name: /Send to/ }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/Your notes on screens go back as changes/)).toBeTruthy();
+  });
+});
+
+describe('turned down', () => {
+  const declined = (author: 'agent' | 'admin', more: Submission['messages'] = []) =>
+    submission({
+      stage: 'declined',
+      messages: [{ id: 1, author, kind: 'declined', body: "It's from a cookbook.", private: false, at: '' }, ...more],
+    });
+
+  it('lets the sender ask the agent to look again, with a note', async () => {
+    reconsider.mockClear();
+    render(<Stopped submission={declined('agent')} reload={reload} />);
+    expect(screen.getByText("It's from a cookbook.")).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Ask us to look again/ }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: "It's Grandma's version." } });
+    fireEvent.click(screen.getByRole('button', { name: 'Look at it again' }));
+    await waitFor(() => expect(reconsider).toHaveBeenCalledWith('abc123', "It's Grandma's version."));
+  });
+
+  it('sends no note when none is written', async () => {
+    reconsider.mockClear();
+    render(<Stopped submission={declined('agent')} reload={reload} />);
+    fireEvent.click(screen.getByRole('button', { name: /Ask us to look again/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Look at it again' }));
+    await waitFor(() => expect(reconsider).toHaveBeenCalledWith('abc123', undefined));
+  });
+
+  it('offers no second ask, and none after the admin turned it down', () => {
+    const asked = { id: 2, author: 'user' as const, kind: 'reconsider', body: '', private: false, at: '' };
+    render(<Stopped submission={declined('agent', [asked, { id: 3, author: 'agent', kind: 'declined', body: 'Still no.', private: false, at: '' }])} reload={reload} />);
+    expect(screen.queryByRole('button', { name: /Ask us to look again/ })).toBeNull();
+    cleanup();
+    render(<Stopped submission={declined('admin')} reload={reload} />);
+    expect(screen.queryByRole('button', { name: /Ask us to look again/ })).toBeNull();
   });
 });

@@ -30,6 +30,8 @@ first, so skip that recipe.
 2. Take each recipe in order (oldest first). Read its `stage` and every message, including
    private ones (`notes` you wrote earlier, `sent-back` notes from Ryan). The body of the
    `sent` message, when there is one, is the sender's note: see "The sender's note" below.
+   A `reconsider` message means a recipe you (or Ryan) declined is back: see "Looking again
+   at a declined recipe" below.
 3. Make exactly **one move** per recipe, by stage:
 
 | Stage | What it means | Your move |
@@ -95,6 +97,21 @@ and the card disagree, the note wins: that's how the family makes it.
   to know ("The card says russets; the family uses sweet potatoes").
 - **Where it came from**: a note that names a book or site is where to find `source`; see
   "Recipes from a book or website" above.
+
+## Looking again at a declined recipe
+
+A recipe you declined can come back for another look, with a `reconsider` message after the
+`declined` one. Ryan sends one back (private) when the rules changed or he thinks the decline
+was wrong; the sender can send one back once if they think you got it wrong. Its body, if any,
+says why. It returns to the stage it was declined from: `reading` (no transcript yet),
+`thinking` (no draft yet) or `revising` (a draft exists).
+
+Judge it afresh under this runbook as it is today, not under the reason you gave before. Read
+the note as you would the sender's note: it may answer what made you decline. Then make the
+usual move for the stage. On `revising` with no new notes, look at the existing draft against
+today's rules and post it again with `draft` (fix anything that the rules now need, such as
+the box's own wording for a recipe from a book); `changed` lists only the steps you changed.
+Decline again only if it still breaks a rule, and say in `reason` that you looked again.
 
 ## reading: transcribe the card
 
@@ -195,6 +212,8 @@ Read the newest messages after your last `draft`:
   whole recipe) and `filled` are `{ index, ok, note }` checks on your `filled` list (by index).
   Do what each note asks, in the family's words where you can.
 - **`sent-back`** from Ryan (private): what he wants changed. Do it.
+- **`reconsider`**: a declined recipe sent back for another look. See "Looking again at a
+  declined recipe".
 - **`change`** from the sender, on a live recipe (`isChange` is true, `liveSlug` is set). Start
   from the recipe as it is on `main`, not the submission's old `draft`, so edits Ryan made to
   the file after it went live are kept: `node scripts/live-recipe.mjs <liveSlug> > live.json`.

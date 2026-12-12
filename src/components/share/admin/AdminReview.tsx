@@ -216,7 +216,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 const QA_KINDS = new Set(['questions', 'answers']);
-const CHANGE_KINDS = new Set(['review-notes', 'sent-back', 'change', 'draft', 'sent-for-approval', 'declined', 'change-declined', 'approved', 'published', 'publish-failed', 'live', 'changed', 'withdrawn', 'change-withdrawn']);
+const CHANGE_KINDS = new Set(['review-notes', 'sent-back', 'change', 'draft', 'sent-for-approval', 'declined', 'change-declined', 'approved', 'published', 'publish-failed', 'live', 'changed', 'withdrawn', 'change-withdrawn', 'reconsider']);
 
 function SourceTabs({ s }: { s: Submission }) {
   const tabs = [
@@ -397,13 +397,14 @@ function CardDetails({ api, s, box, draft, editable, reload }: { api: AdminApi; 
   );
 }
 
-/** Make it live, send back with a note, or decline. */
+/** Make it live, send back with a note, or decline. A declined recipe can go back to the agent. */
 function Actions({ api, s, reload }: { api: AdminApi; s: Submission; reload: () => Promise<void> }) {
   const [open, setOpen] = useState<'send-back' | 'decline' | null>(null);
   const [note, setNote] = useState('');
   const action = useAction();
   const ready = s.stage === 'approval';
   const canDecline = !['live', 'declined', 'withdrawn', 'publishing'].includes(s.stage);
+  if (s.stage === 'declined') return <Reconsider api={api} s={s} reload={reload} />;
   if (!ready && !canDecline && s.stage !== 'publishing') return null;
   const last = s.messages[s.messages.length - 1];
   const failed = ready && last?.kind === 'publish-failed' ? last : null;
@@ -473,6 +474,47 @@ function Actions({ api, s, reload }: { api: AdminApi; s: Submission; reload: () 
           </button>
         </div>
       )}
+      {action.error && <p className="share-error">{action.error}</p>}
+    </div>
+  );
+}
+
+/** Turned down: send it back to the agent to check again under today's rules, with an optional note. */
+function Reconsider({ api, s, reload }: { api: AdminApi; s: Submission; reload: () => Promise<void> }) {
+  const [note, setNote] = useState('');
+  const action = useAction();
+  const declined = [...s.messages].reverse().find((m) => m.kind === 'declined');
+  return (
+    <div className="admin-actions">
+      {declined && (
+        <p className="share-muted">
+          {declined.author === 'agent' ? 'The agent' : 'You'} turned this down: “{declined.body}”
+        </p>
+      )}
+      <div className="admin-note">
+        <textarea
+          className="field__input"
+          rows={3}
+          maxLength={2000}
+          value={note}
+          placeholder="Anything the agent should know? (optional, only the agent sees this)"
+          onChange={(e) => setNote(e.target.value)}
+          aria-label="Note for the agent"
+        />
+        <button
+          className="btn btn--primary"
+          disabled={action.busy}
+          onClick={() =>
+            void action.run(async () => {
+              await api.reconsider(s.id, note.trim() || undefined);
+              setNote('');
+              await reload();
+            })
+          }
+        >
+          {action.busy ? 'Sending…' : '↻ Send back to the agent'}
+        </button>
+      </div>
       {action.error && <p className="share-error">{action.error}</p>}
     </div>
   );

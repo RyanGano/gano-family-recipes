@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ADMIN_NAME } from './names';
-import { share, sharingEnabled, type Stage, type Submission } from '../../lib/share/api';
+import { canReconsider, share, sharingEnabled, type Stage, type Submission } from '../../lib/share/api';
 import { useAction, useSubmission } from '../../lib/share/useShare';
 import { go, href } from '../../lib/route';
 import { ShareTop, SharingOff } from './ShareStart';
@@ -70,7 +70,7 @@ function Step({ submission: s, reload }: { submission: Submission; reload: () =>
       return <LiveStep submission={s} reload={reload} />;
     case 'declined':
     case 'withdrawn':
-      return <Stopped submission={s} />;
+      return <Stopped submission={s} reload={reload} />;
     default:
       return <Waiting submission={s} />;
   }
@@ -163,16 +163,61 @@ function Waiting({ submission: s }: { submission: Submission }) {
   );
 }
 
-function Stopped({ submission: s }: { submission: Submission }) {
+/** Turned down or stopped; the sender may ask the agent to look again at its decline. */
+export function Stopped({ submission: s, reload }: { submission: Submission; reload: () => Promise<void> }) {
   const last = [...s.messages].reverse().find((m) => m.kind === 'declined' || m.kind === 'withdrawn');
   return (
     <article className="index-card share-card">
       <h2 className="share-hand">{s.stage === 'withdrawn' ? 'You stopped this one' : 'Not added to the box'}</h2>
       {last?.body && <p>{last.body}</p>}
+      {canReconsider(s) && <AskAgain submission={s} reload={reload} />}
       <a className="btn" href={href({ kind: 'share-start' })}>
         Add another recipe
       </a>
     </article>
+  );
+}
+
+/** The sender thinks the agent got it wrong: one more look, with a note if they like. */
+function AskAgain({ submission: s, reload }: { submission: Submission; reload: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const action = useAction();
+  if (!open) {
+    return (
+      <p>
+        <button className="link-btn" onClick={() => setOpen(true)}>
+          Think we got this wrong? Ask us to look again.
+        </button>
+      </p>
+    );
+  }
+  return (
+    <div>
+      <label className="field">
+        <span>Anything we should know? (optional)</span>
+        <textarea className="field__input" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="It's my own version, changed a lot from the book." autoFocus />
+      </label>
+      <p className="share-muted">You can ask once. We'll check it again and let you know.</p>
+      {action.error && <p className="share-error">{action.error}</p>}
+      <div className="share-row">
+        <button className="btn" onClick={() => setOpen(false)} disabled={action.busy}>
+          Cancel
+        </button>
+        <button
+          className="btn btn--primary"
+          disabled={action.busy}
+          onClick={() =>
+            void action.run(async () => {
+              await share.reconsider(s.id, note.trim() || undefined);
+              await reload();
+            })
+          }
+        >
+          {action.busy ? 'Sending…' : 'Look at it again'}
+        </button>
+      </div>
+    </div>
   );
 }
 

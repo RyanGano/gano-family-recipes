@@ -57,6 +57,7 @@ function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] =
     approve: vi.fn(async () => undefined),
     sendBack: vi.fn(async () => undefined),
     decline: vi.fn(async () => undefined),
+    reconsider: vi.fn(async () => undefined),
     hide: vi.fn(async () => undefined),
     unhide: vi.fn(async () => undefined),
     subscribePush: vi.fn(async () => undefined),
@@ -211,6 +212,32 @@ describe('make it live', () => {
     const failed = { id: 9, author: 'admin' as const, kind: 'publish-failed', body: 'npm test failed', url: 'https://github.com/run/1', private: true, at: '' };
     wrap(<Desk api={fakeApi(submission({ messages: [failed] }))} id="abc123" />);
     expect(await screen.findByText(/The last publish failed: npm test failed/)).toBeTruthy();
+  });
+});
+
+describe('a declined recipe', () => {
+  const declined = (author: 'agent' | 'admin') =>
+    submission({
+      stage: 'declined',
+      messages: [{ id: 2, author, kind: 'declined', body: "It's from a cookbook.", private: false, at: '' }],
+    });
+
+  it('goes back to the agent with an optional note', async () => {
+    const api = fakeApi(declined('agent'));
+    wrap(<Desk api={api} id="abc123" />);
+    expect(await screen.findByText(/The agent turned this down: “It's from a cookbook.”/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Note for the agent'), { target: { value: 'Books are fine now.' } });
+    fireEvent.click(screen.getByRole('button', { name: '↻ Send back to the agent' }));
+    await waitFor(() => expect(api.reconsider).toHaveBeenCalledWith('abc123', 'Books are fine now.'));
+  });
+
+  it('needs no note, and works on one the admin turned down', async () => {
+    const api = fakeApi(declined('admin'));
+    wrap(<Desk api={api} id="abc123" />);
+    expect(await screen.findByText(/You turned this down/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '↻ Send back to the agent' }));
+    await waitFor(() => expect(api.reconsider).toHaveBeenCalledWith('abc123', undefined));
   });
 });
 

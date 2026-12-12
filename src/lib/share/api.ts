@@ -126,6 +126,16 @@ export interface AdminSummary {
   hidden?: boolean;
 }
 
+/**
+ * Whether the sender may ask the agent to look again: once per recipe, and only when the agent
+ * (not the admin) turned it down. The API makes the same check.
+ */
+export function canReconsider(s: Submission): boolean {
+  if (s.stage !== 'declined') return false;
+  const declined = [...s.messages].reverse().find((m) => m.kind === 'declined');
+  return declined?.author === 'agent' && !s.messages.some((m) => m.kind === 'reconsider' && m.author === 'user');
+}
+
 /** A refusal from the API, with its short reason and a title fit to show. */
 export class ApiError extends Error {
   constructor(
@@ -245,6 +255,9 @@ export const share = {
   remove: (id: string) => call<void>('DELETE', `/api/recipes/submissions/${id}`),
   withdraw: (id: string) => call<void>('POST', `/api/recipes/submissions/${id}/withdraw`),
   change: (id: string, text: string) => call<void>('POST', `/api/recipes/submissions/${id}/change`, { text }),
+  /** Asks the agent to look again at a recipe it turned down. Once per recipe; `note` says why. */
+  reconsider: (id: string, note?: string) =>
+    call<void>('POST', `/api/recipes/submissions/${id}/reconsider`, note ? { note } : undefined),
 };
 
 /** Photos of recipes people made, for any recipe in the box. */
@@ -279,6 +292,9 @@ export const adminApi = (token: () => Promise<string>) => {
     approve: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/approve`, undefined, auth),
     sendBack: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/send-back`, { note }, auth),
     decline: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/decline`, { note }, auth),
+    /** A declined recipe back to the agent, checked again under today's rules. The note is optional and private. */
+    reconsider: (id: string, note?: string) =>
+      call<void>('POST', `/api/admin/recipes/${id}/reconsider`, note ? { note } : undefined, auth),
     /** Out of the inbox (and the sender's list, unless it's in the box). Finished recipes only; nothing else changes. */
     hide: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/hide`, undefined, auth),
     unhide: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/unhide`, undefined, auth),
