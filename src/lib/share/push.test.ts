@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiBase } from './api';
-import { pushState, turnOnPush } from './push';
+import { adminPushState, pushState, turnOffAdminPush, turnOnAdminPush, turnOnPush } from './push';
 
 const user = { id: 'u1', name: 'Ruth', token: 'secret-token' };
 const subscription = {
@@ -85,5 +85,49 @@ describe('pushState', () => {
   it('is blocked when the browser refused', async () => {
     stubBrowser('denied');
     expect(await pushState()).toBe('blocked');
+  });
+});
+
+describe('admin notices', () => {
+  const endpoint = 'https://fcm.googleapis.com/fcm/send/abc';
+  const adminApi = () => ({ subscribePush: vi.fn(async () => undefined), unsubscribePush: vi.fn(async () => undefined) });
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ publicKey: 'BAAA' }))));
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it('saves this browser under the admin, and then reads as on', async () => {
+    const { registration } = stubBrowser('default', 'granted');
+    const api = adminApi();
+
+    expect(await turnOnAdminPush(api)).toBe('on');
+
+    expect(api.subscribePush).toHaveBeenCalledWith({ endpoint, keys: { p256dh: 'p-key', auth: 'a-key' } });
+    registration.pushManager.getSubscription.mockResolvedValue({ ...subscription, endpoint } as never);
+    (Notification as unknown as { permission: string }).permission = 'granted';
+    expect(await adminPushState()).toBe('on');
+  });
+
+  it('is off for the admin when only a recipe sender subscribed here', async () => {
+    const { registration } = stubBrowser('granted');
+    registration.pushManager.getSubscription.mockResolvedValue({ ...subscription, endpoint } as never);
+
+    expect(await pushState()).toBe('on');
+    expect(await adminPushState()).toBe('off');
+  });
+
+  it('turning off removes it from the admin only', async () => {
+    stubBrowser('granted');
+    localStorage.setItem('share.adminPush', endpoint);
+    const api = adminApi();
+
+    expect(await turnOffAdminPush(api)).toBe('off');
+
+    expect(api.unsubscribePush).toHaveBeenCalledWith(endpoint);
+    expect(await adminPushState()).toBe('off');
   });
 });

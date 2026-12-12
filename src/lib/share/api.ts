@@ -281,6 +281,9 @@ export const adminApi = (token: () => Promise<string>) => {
     turnedAway: () => call<CookPhoto[]>('GET', '/api/admin/cook-photos?status=rejected', undefined, auth),
     approvePhoto: (id: string) => call<void>('POST', `/api/admin/cook-photos/${id}/approve`, undefined, auth),
     declinePhoto: (id: string) => call<void>('POST', `/api/admin/cook-photos/${id}/decline`, undefined, auth),
+    /** This browser's push subscription, for notices when something needs the admin. */
+    subscribePush: (body: { endpoint: string; keys: { p256dh: string; auth: string } }) => call<void>('PUT', '/api/admin/push', body, auth),
+    unsubscribePush: (endpoint: string) => call<void>('DELETE', '/api/admin/push', { endpoint }, auth),
   };
 };
 export type AdminApi = ReturnType<typeof adminApi>;

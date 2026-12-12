@@ -56,6 +56,8 @@ function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] =
     approve: vi.fn(async () => undefined),
     sendBack: vi.fn(async () => undefined),
     decline: vi.fn(async () => undefined),
+    subscribePush: vi.fn(async () => undefined),
+    unsubscribePush: vi.fn(async () => undefined),
   } satisfies AdminApi;
 }
 
