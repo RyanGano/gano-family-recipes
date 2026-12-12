@@ -122,7 +122,7 @@ export interface AdminSummary {
   isChange: boolean;
   liveSlug?: string | null;
   updatedAt: string;
-  /** Taken out of the inbox by the admin. Nothing is deleted; it can be put back. */
+  /** Hidden from the inbox by the admin. Nothing is deleted; it can be put back, and any move brings it back. */
   hidden?: boolean;
 }
 
@@ -278,7 +278,7 @@ export const adminApi = (token: () => Promise<string>) => {
     approve: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/approve`, undefined, auth),
     sendBack: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/send-back`, { note }, auth),
     decline: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/decline`, { note }, auth),
-    /** Out of the inbox (and the sender's list, unless it's in the box). One still going is turned down first. */
+    /** Out of the inbox (and the sender's list, unless it's in the box). Finished recipes only; nothing else changes. */
     hide: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/hide`, undefined, auth),
     unhide: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/unhide`, undefined, auth),
     photos: () => call<CookPhoto[]>('GET', '/api/admin/cook-photos', undefined, auth),

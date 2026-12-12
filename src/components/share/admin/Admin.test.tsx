@@ -85,6 +85,8 @@ describe('admin inbox', () => {
     expect(screen.getByText(/⚠ 1 flag$/)).toBeTruthy();
     const open = (title: string) => (screen.getByRole('heading', { name: new RegExp(`^${title}`) }).closest('details') as HTMLDetailsElement).open;
     expect([open('Waiting for you'), open('Waiting on them'), open('Live')]).toEqual([true, false, false]);
+    // Only a finished recipe can be hidden: the others still need something done.
+    expect(screen.getAllByRole('button', { name: /^Hide / }).map((b) => b.getAttribute('aria-label'))).toEqual(['Hide Aunt Jo’s Chili']);
   });
 
   it('says so when nothing waits on the admin, and sorts turned-down and stopped recipes apart', async () => {
@@ -93,20 +95,22 @@ describe('admin inbox', () => {
     const heads = await screen.findAllByRole('heading', { level: 2 });
     expect(heads.map((h) => h.textContent)).toEqual(['Waiting for you · 0', 'Being worked on · 1', 'Not added · 1', 'Stopped · 1']);
     expect(screen.getByText('Nothing needs you right now.')).toBeTruthy();
-    // Not while it's publishing.
-    expect(screen.queryByRole('button', { name: 'Take c out of the inbox' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hide c' })).toBeNull();
   });
 
-  it('takes a recipe out after asking, and puts it back from "Taken out"', async () => {
+  it('hides a finished recipe after asking, and puts it back from "Hidden"', async () => {
     const lemon: AdminSummary = { id: 'a', title: 'Lemon Bars', stage: 'declined', ownerName: 'Sam', flags: 0, isChange: false, updatedAt: '' };
     const api = fakeApi(submission(), [lemon]);
     api.list.mockResolvedValueOnce([lemon]).mockResolvedValueOnce([{ ...lemon, hidden: true }]).mockResolvedValue([lemon]);
     wrap(<Inbox api={api} name="Ryan" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Take Lemon Bars out of the inbox' }));
-    expect(screen.getByText("It leaves Sam's list too.")).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Take it out' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Hide Lemon Bars' }));
+    expect(screen.getByText(/Nothing is deleted/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(api.hide).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Lemon Bars' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide it' }));
     await waitFor(() => expect(api.hide).toHaveBeenCalledWith('a'));
-    expect(await screen.findByRole('heading', { name: 'Taken out · 1' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Hidden · 1' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /^Not added/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Put back' }));
     await waitFor(() => expect(api.unhide).toHaveBeenCalledWith('a'));
