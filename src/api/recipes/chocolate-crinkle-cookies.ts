@@ -12,7 +12,7 @@ export const chocolateCrinkleCookies: Recipe = {
   yield: { amount: 48, unit: 'cookies' },
   prepMinutes: 30,
   cookMinutes: 40,
-  waitTime: { minutes: 240, label: 'of chilling' },
+  waitTime: { minutes: 240, label: 'chilling' },
   sections: ['Dough', 'Baking'],
   equipment: [
     'Stand mixer or hand mixer, and a large mixing bowl',

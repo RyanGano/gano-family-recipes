@@ -42,7 +42,6 @@ interface TimersApi {
 
 const STORAGE_KEY = 'timers.v1';
 // Captured once: the effect below swaps the title, so reading it later could capture the swapped one.
-const PAGE_TITLE = typeof document === 'undefined' ? '' : document.title;
 
 export function remainingMs(t: ActiveTimer, now: number): number {
   switch (t.phase.kind) {
@@ -147,7 +146,7 @@ export function TimersProvider({ children }: { children: ReactNode }) {
     if (!anyRinging) return;
     playAlarm();
     const id = window.setInterval(playAlarm, 2500);
-    const title = PAGE_TITLE;
+    const title = document.title;
     document.title = '⏰ Timer done!';
     return () => {
       window.clearInterval(id);

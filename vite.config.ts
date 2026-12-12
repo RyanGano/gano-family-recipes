@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, runnerImport } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // Each build gets its own id. The page carries it in its code, and /version.json holds
@@ -24,6 +24,29 @@ export default defineConfig(({ command }) => ({
         const page = bundle['index.html'];
         if (page?.type !== 'asset') throw new Error('index.html missing from the bundle');
         this.emitFile({ type: 'asset', fileName: '404.html', source: page.source });
+      },
+    },
+    {
+      // A page per recipe with its own link preview: see src/lib/linkPreview.ts.
+      name: 'recipe-link-previews',
+      apply: 'build',
+      enforce: 'post',
+      async generateBundle(_options, bundle) {
+        const page = bundle['index.html'];
+        if (page?.type !== 'asset') throw new Error('index.html missing from the bundle');
+        const indexHtml = String(page.source);
+        // Loaded through Vite, not imported above: the recipes are app code, not config code.
+        const { module } = await runnerImport<typeof import('./src/lib/linkPreview')>('/src/lib/linkPreview.ts', {
+          configFile: false,
+        });
+        const { allRecipes, recipePreviewPage } = module;
+        for (const recipe of allRecipes) {
+          this.emitFile({
+            type: 'asset',
+            fileName: `recipe/${recipe.slug}.html`,
+            source: recipePreviewPage(indexHtml, recipe),
+          });
+        }
       },
     },
     {
