@@ -1,18 +1,20 @@
-import { defineConfig, runnerImport } from 'vite';
+/// <reference types="vitest/config" />
+import { defineConfig, runnerImport, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Each build gets its own id. The page carries it in its code, and /version.json holds
-// the id of what is live now, so a page left open can tell when a newer site went up.
-const buildId = Date.now().toString(36);
+/** The recipes as written in src/api/recipes, loaded through Vite: they are app code, not config code. */
+async function loadRecipes(): Promise<typeof import('./src/api/recipes').allRecipes> {
+  const { module } = await runnerImport<typeof import('./src/api/recipes')>('/src/api/recipes/index.ts', { configFile: false });
+  return module.allRecipes;
+}
 
 // Served at the root of the custom domain recipes.ryangano.com (see public/CNAME).
 // Routes are plain paths (/recipe/<slug>); GitHub Pages answers unknown paths with
 // 404.html, so ship a copy of index.html there and the app routes itself.
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   base: '/',
-  define: {
-    // The dev server reloads itself, so it has nothing to check.
-    __BUILD_ID__: JSON.stringify(command === 'build' ? buildId : 'dev'),
+  test: {
+    setupFiles: ['src/test-setup.ts'],
   },
   plugins: [
     react(),
@@ -35,26 +37,55 @@ export default defineConfig(({ command }) => ({
         const page = bundle['index.html'];
         if (page?.type !== 'asset') throw new Error('index.html missing from the bundle');
         const indexHtml = String(page.source);
-        // Loaded through Vite, not imported above: the recipes are app code, not config code.
         const { module } = await runnerImport<typeof import('./src/lib/linkPreview')>('/src/lib/linkPreview.ts', {
           configFile: false,
         });
-        const { allRecipes, recipePreviewPage } = module;
-        for (const recipe of allRecipes) {
+        for (const recipe of await loadRecipes()) {
           this.emitFile({
             type: 'asset',
             fileName: `recipe/${recipe.slug}.html`,
-            source: recipePreviewPage(indexHtml, recipe),
+            source: module.recipePreviewPage(indexHtml, recipe),
           });
         }
       },
     },
     {
+      // The recipes live outside the app's code, at /recipes.json: a new recipe needs no new
+      // code, and a page already open picks it up (see src/api/index.ts).
+      name: 'recipes-file',
+      async generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'recipes.json', source: JSON.stringify(await loadRecipes()) });
+      },
+      configureServer(server: ViteDevServer) {
+        server.middlewares.use('/recipes.json', (_req, res, next) => {
+          server
+            .ssrLoadModule('/src/api/recipes/index.ts')
+            .then(({ allRecipes }) => {
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify(allRecipes));
+            })
+            .catch(next);
+        });
+      },
+      // The page doesn't import the recipes, so an edit to one reloads it instead.
+      hotUpdate({ file }) {
+        if (this.environment.name === 'client' && /[\\/]src[\\/]api[\\/]recipes[\\/]/.test(file)) {
+          this.environment.hot.send({ type: 'full-reload' });
+          return [];
+        }
+      },
+    },
+    {
+      // /version.json names the app's code that is live now, by its entry file, whose name is a
+      // hash of the code. A page left open compares it with its own (src/lib/update.ts), so new
+      // code offers a refresh while a new or changed recipe, which changes no code, doesn't.
       name: 'version-file',
       apply: 'build',
-      generateBundle() {
-        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: buildId }) });
+      generateBundle(_options, bundle) {
+        const entry = Object.values(bundle).find((file) => file.type === 'chunk' && file.isEntry);
+        if (!entry) throw new Error('No entry chunk in the bundle');
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: `/${entry.fileName}` }) });
       },
     },
   ],
-}));
+});

@@ -2,6 +2,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UpdateNotice } from './UpdateNotice';
+import { thisBuild } from '../lib/update';
 
 const serving = (build: string | null) =>
   vi.fn(async () => (build === null ? new Response('', { status: 404 }) : Response.json({ build }))) as unknown as typeof fetch;
@@ -43,5 +44,21 @@ describe('UpdateNotice', () => {
     await settle();
     act(() => screen.getByRole('button', { name: 'Not now' }).click());
     expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
+describe('thisBuild', () => {
+  it("names the page's code by its entry script, which the build names after the code", () => {
+    const script = Object.assign(document.createElement('script'), { type: 'module', src: '/assets/index-D83Q-X-h.js' });
+    document.head.append(script);
+    try {
+      expect(thisBuild()).toBe('/assets/index-D83Q-X-h.js');
+    } finally {
+      script.remove();
+    }
+  });
+
+  it("is 'dev' under the dev server", () => {
+    expect(thisBuild()).toBe('dev');
   });
 });

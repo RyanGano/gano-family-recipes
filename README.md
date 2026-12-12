@@ -26,7 +26,7 @@ Family recipes, made easy to cook from a phone.
 
 In Claude Code, run `/add-recipe` (or just say "add a recipe") and give it a photo or the text. It asks about anything unclear, proposes the step-by-step breakdown and any new cook-mode features, and adds the recipe after you approve.
 
-The recipes live in `src/api/recipes/`. Everything else gets them through `src/api/index.ts`, so swapping in a real database later means changing only that file.
+The recipes live in `src/api/recipes/`, but they aren't bundled into the app: the build writes them to `/recipes.json`, and the page fetches that file. A page that's already open picks up a new or changed recipe the next time it comes back into view, with no refresh. `/version.json` names the live app code, so the refresh prompt only appears when the code changes. Everything else gets recipes through `src/api/index.ts`, so swapping in a real database later means changing only that file.
 
 ## Development
 

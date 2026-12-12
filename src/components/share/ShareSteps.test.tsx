@@ -184,9 +184,9 @@ describe('review', () => {
   const draft = { ...live, ingredients: live.ingredients.map((i) => (i.id === 'shortening' ? { ...i, quantity: 0.75 } : i)) };
   const change = submission({ stage: 'review', isChange: true, liveSlug: live.slug, draft, changed: [] });
 
-  it('shows an ingredient amount that a change alters, old beside new', () => {
+  it('shows an ingredient amount that a change alters, old beside new', async () => {
     render(<ReviewStep submission={change} reload={reload} />);
-    expect(screen.getByRole('heading', { name: "What's changing" })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: "What's changing" })).toBeTruthy();
     expect(screen.getByText('1½ cups shortening')).toBeTruthy();
     expect(screen.getByText('¾ cup shortening')).toBeTruthy();
   });

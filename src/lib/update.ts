@@ -20,10 +20,20 @@ export async function liveBuild(fetcher: typeof fetch = fetch): Promise<string |
 }
 
 /**
- * True once a newer build than the one this page runs is live. Checks when the
- * page comes back into view and every few minutes while it is in view.
+ * The app code this page runs: its entry script, whose name is a hash of the code. 'dev' under
+ * the dev server, which reloads itself. /version.json names the live one (see vite.config.ts).
  */
-export function useUpdateReady(current: string = __BUILD_ID__, fetcher?: typeof fetch): boolean {
+export function thisBuild(): string {
+  const src = document.querySelector<HTMLScriptElement>('script[type="module"][src*="/assets/"]')?.src;
+  return src ? new URL(src).pathname : 'dev';
+}
+
+/**
+ * True once newer app code than this page runs is live. Checks when the page comes back into
+ * view and every few minutes while it is in view. A new or changed recipe isn't new code: the
+ * page picks those up by itself (see src/api/index.ts).
+ */
+export function useUpdateReady(current: string = thisBuild(), fetcher?: typeof fetch): boolean {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
