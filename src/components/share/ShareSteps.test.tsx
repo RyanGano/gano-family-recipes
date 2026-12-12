@@ -6,6 +6,7 @@ import type { Submission } from '../../lib/share/api';
 const create = vi.fn(async (_body: unknown) => ({ id: 'new1' }));
 const send = vi.fn(async (_id: string) => undefined);
 const mine = vi.fn(async () => [] as { id: string; title: string; stage: string }[]);
+const review = vi.fn(async (_id: string, _body: unknown) => undefined);
 
 vi.mock('../../lib/share/api', async (real) => ({
   ...(await real<typeof import('../../lib/share/api')>()),
@@ -16,6 +17,7 @@ vi.mock('../../lib/share/api', async (real) => ({
     create: (body: unknown) => create(body),
     send: (id: string) => send(id),
     mine: () => mine(),
+    review: (id: string, body: unknown) => review(id, body),
     answers: vi.fn(),
     reading: vi.fn(),
   },
@@ -25,6 +27,8 @@ const { QuestionsStep } = await import('./QuestionsStep');
 const { ReadingStep } = await import('./ReadingStep');
 const { PhotoStep } = await import('./PhotoStep');
 const { ShareStart } = await import('./ShareStart');
+const { ReviewStep } = await import('./ReviewStep');
+const { allRecipes } = await import('../../api/recipes');
 
 const submission = (over: Partial<Submission> = {}): Submission => ({
   id: 'abc123',
@@ -172,5 +176,42 @@ describe('start', () => {
     mine.mockResolvedValueOnce([{ id: 'old1', title: 'Pot Roast', stage: 'new' }]);
     render(<ShareStart />);
     expect(await screen.findByRole('link', { name: /Keep going with Pot Roast/ })).toBeTruthy();
+  });
+});
+
+describe('review', () => {
+  const live = allRecipes.find((r) => r.slug === 'gingersnap-cookies')!;
+  const draft = { ...live, ingredients: live.ingredients.map((i) => (i.id === 'shortening' ? { ...i, quantity: 0.75 } : i)) };
+  const change = submission({ stage: 'review', isChange: true, liveSlug: live.slug, draft, changed: [] });
+
+  it('shows an ingredient amount that a change alters, old beside new', () => {
+    render(<ReviewStep submission={change} reload={reload} />);
+    expect(screen.getByRole('heading', { name: "What's changing" })).toBeTruthy();
+    expect(screen.getByText('1½ cups shortening')).toBeTruthy();
+    expect(screen.getByText('¾ cup shortening')).toBeTruthy();
+  });
+
+  it('sends the whole-recipe note to the admin along with the recipe', async () => {
+    review.mockClear();
+    render(<ReviewStep submission={change} reload={reload} />);
+    fireEvent.change(screen.getByPlaceholderText(/A note about the whole recipe/), { target: { value: 'Mom halved the shortening.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Send to/ }));
+    await waitFor(() => expect(review).toHaveBeenCalledWith('abc123', { send: true, notes: [], filled: [], note: 'Mom halved the shortening.' }));
+  });
+
+  it('can still send the whole-recipe note back as a change', async () => {
+    review.mockClear();
+    render(<ReviewStep submission={change} reload={reload} />);
+    fireEvent.change(screen.getByPlaceholderText(/A note about the whole recipe/), { target: { value: 'Use butter instead.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask for changes' }));
+    await waitFor(() => expect(review).toHaveBeenCalledWith('abc123', { send: false, notes: [{ step: '', note: 'Use butter instead.' }], filled: [] }));
+  });
+
+  it('holds back the send while a screen has a note', () => {
+    render(<ReviewStep submission={change} reload={reload} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Note on step 1' }));
+    fireEvent.change(screen.getByLabelText('Your note on step 1'), { target: { value: 'Too hot.' } });
+    expect((screen.getByRole('button', { name: /Send to/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/Your notes on screens go back as changes/)).toBeTruthy();
   });
 });

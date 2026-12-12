@@ -122,6 +122,13 @@ describe('review desk', () => {
     expect(screen.getByText(/Recipe checks pass/)).toBeTruthy();
   });
 
+  it("shows the note the owner sent along", async () => {
+    const sent = { id: 2, author: 'user' as const, kind: 'sent-for-approval', body: 'Mom used the big blue pot.', private: false, at: '2026-12-02T00:00:00Z' };
+    wrap(<Desk api={fakeApi(submission({ messages: [sent] }))} id="abc123" />);
+    expect(await screen.findByRole('heading', { name: 'Note from Jenny' })).toBeTruthy();
+    expect(screen.getAllByText('Mom used the big blue pot.').length).toBeGreaterThan(0);
+  });
+
   it('sends the draft back to the agent with the note', async () => {
     const api = fakeApi(submission());
     wrap(<Desk api={api} id="abc123" />);
