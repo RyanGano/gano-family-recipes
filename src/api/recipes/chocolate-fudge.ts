@@ -6,7 +6,7 @@ const SYRUP: When = { choice: 'make', option: 'syrup' };
 export const chocolateFudge: Recipe = {
   slug: 'chocolate-fudge',
   title: 'Chocolate Fudge or Syrup',
-  from: 'Anita Gano',
+  from: 'Norma Lemon',
   story: 'One card, two treats: cook it to a ball for fudge, or take it off sooner for chocolate syrup. The syrup is great on ice cream.',
   category: 'Desserts',
   tags: ['fudge', 'chocolate', 'candy', 'syrup', 'ice cream', 'stovetop'],
@@ -130,10 +130,18 @@ export const chocolateFudge: Recipe = {
       tip: 'It may sputter when the vanilla goes in. Stand back a little.',
     },
     {
+      id: 'whip',
+      section: 'Fudge or Syrup',
+      title: 'Whip until it loses its gloss',
+      text: 'Whip the fudge hard until it loses its gloss and starts to thicken. As soon as it does, move straight on to the pan.',
+      tip: 'Beat with a wooden spoon, or a hand mixer if you have one. At first it is shiny like syrup; keep going until the shine turns dull and it starts to feel thick. This can take a while, but when it happens it happens fast, so have the buttered pan right next to you.',
+      when: FUDGE,
+    },
+    {
       id: 'pour',
       section: 'Fudge or Syrup',
-      title: 'Pour into the pan and let set',
-      text: 'Pour the fudge into the buttered pan right away and let it set at room temperature. Cut into squares once it\'s firm.',
+      title: 'Into the pan, quickly',
+      text: 'Quickly scrape the fudge into the buttered pan, spread it out, and let it set at room temperature. Cut into squares once it\'s firm.',
       timers: [
         {
           label: 'Let the fudge set',
@@ -142,7 +150,7 @@ export const chocolateFudge: Recipe = {
           doneWhen: 'firm to the touch in the middle',
         },
       ],
-      tip: 'Scrape the pan with a spatula, but don\'t fuss: it starts to firm up fast. Cut 6 rows each way for about 36 pieces. Keep in a covered container at room temperature for about a week.',
+      tip: 'Work fast: it sets within a minute or two. Don\'t worry about scraping the saucepan clean. Cut 6 rows each way for about 36 pieces. Keep in a covered container at room temperature for about a week.',
       when: FUDGE,
     },
     {
