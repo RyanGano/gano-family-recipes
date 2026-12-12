@@ -182,6 +182,15 @@ describe('review desk', () => {
     await waitFor(() => expect(api.edit).toHaveBeenCalledWith('abc123', { cardPhotos: true, dishPhoto: true }));
   });
 
+  it('keeps card photos off a recipe adapted from a book or website', async () => {
+    const api = fakeApi(submission({ draft: { ...draft, source: 'Betty Crocker Cookbook' } }));
+    wrap(<Desk api={api} id="abc123" />);
+    const box = (await screen.findByLabelText("No card photos: it's adapted from Betty Crocker Cookbook")) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    expect(box.disabled).toBe(true);
+    expect(screen.getAllByText('Betty Crocker Cookbook').length).toBeGreaterThan(0);
+  });
+
   it('flags a title already in the box', async () => {
     wrap(<Desk api={fakeApi(submission({ draft: { ...draft, title: 'Breakfast Puffs' } }))} id="abc123" />);
     expect(await screen.findByText(/The box already has "Breakfast Puffs"/)).toBeTruthy();
