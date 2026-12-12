@@ -18,7 +18,7 @@ Family recipes, made easy to cook from a phone.
   - **"While you wait"**: steps marked this way, like making the coating, are done while something bakes.
   - **Pick up where you left off**: the site remembers which step you were on.
   - **Text size (Aa)**: switches between three sizes.
-- **Family photos**: under every recipe, and on the "All done" screen in cook mode, "Made this? Share a photo" lets anyone send a photo of how theirs turned out. It goes to Ryan at `/admin` first and shows on the recipe (and its box card) once approved. The photos live on the sharing API, not in this repo.
+- **Family photos**: under every recipe, and on the "All done" screen in cook mode, "Made this? Share a photo" lets anyone send a photo of how theirs turned out. It goes to Ryan at `/admin` first and shows on the recipe (and its box card) once approved. The photos live on the sharing API, not in this repo. Before Ryan sees a photo, the API turns away adult content, pictures that are mostly words, and photos already sent. The sender is told why, and `/admin` lists each one turned away with its reason, never the image.
 - **Screen stays on**: the site keeps the phone screen awake whenever it is open. Use the ☀︎ toggle to turn this off.
 
 ## Adding a recipe
