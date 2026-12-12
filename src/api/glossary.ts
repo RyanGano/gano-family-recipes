@@ -109,4 +109,10 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'Poke a toothpick into the middle of the pan and pull it out. A few damp crumbs stuck to it means it is done. Wet, shiny batter means it needs a few more minutes. A perfectly clean toothpick means it baked a little too long.',
   },
+  {
+    term: 'Soft ball / firm ball',
+    forms: ['soft ball', 'soft-ball', 'firm ball', 'soft/firm ball'],
+    definition:
+      'A test for boiling sugar. Drip a little from a spoon into a glass of cold water and gather it with your fingers. Soft ball: it makes a ball that flattens when you take it out. Firm ball: the ball holds its shape but still squishes when pressed. If it just spreads out in the water, keep boiling. On a candy thermometer, soft ball is about 235–240°F and firm ball about 245°F.',
+  },
 ];
