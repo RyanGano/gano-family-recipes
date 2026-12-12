@@ -105,7 +105,7 @@ export const glossary: GlossaryTerm[] = [
   },
   {
     term: 'Rolling boil',
-    forms: ['rolling boil'],
+    forms: ['rolling boil', 'full boil'],
     definition:
       'Water boiling so hard that the bubbles keep going even when you stir it. Big pots of pasta water take 15 to 20 minutes on high to get there; a lid speeds it up.',
   },
