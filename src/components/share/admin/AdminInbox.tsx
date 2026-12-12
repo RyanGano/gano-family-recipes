@@ -23,7 +23,27 @@ export const WAITING_ON: Record<Stage, (owner: string) => string> = {
   withdrawn: (o) => `${o} stopped it`,
 };
 
-const IN_PROGRESS = new Set<Stage>(['new', 'reading', 'check-reading', 'thinking', 'questions', 'review', 'revising', 'publishing']);
+/** The inbox's sections, in order. Only the first is the admin's to act on; it starts open. */
+interface Group {
+  title: string;
+  empty?: string;
+  has: (r: AdminSummary) => boolean;
+}
+const GROUPS: Group[] = [
+  { title: 'Waiting for you', empty: 'Nothing needs you right now.', has: (r) => r.stage === 'approval' },
+  { title: 'Waiting on them', has: (r) => (['new', 'check-reading', 'questions', 'review'] as Stage[]).includes(r.stage) },
+  { title: 'Being worked on', has: (r) => (['reading', 'thinking', 'revising', 'publishing'] as Stage[]).includes(r.stage) },
+  { title: 'Live', has: (r) => r.stage === 'live' },
+  { title: 'Not added', has: (r) => r.stage === 'declined' },
+  { title: 'Stopped', has: (r) => r.stage === 'withdrawn' },
+];
+
+/** What taking a recipe out of the inbox does, said before it's done. */
+function takeOutWarning(r: AdminSummary): string {
+  if (r.stage === 'live') return 'It stays in the box.';
+  if (r.stage === 'declined' || r.stage === 'withdrawn') return `It leaves ${r.ownerName}'s list too.`;
+  return r.isChange ? `${r.ownerName} is told the change won't be made.` : `${r.ownerName} is told it won't go in the box.`;
+}
 
 /** /admin: every recipe sent in, the ones that need Ryan first. */
 export function AdminInbox() {
@@ -36,6 +56,7 @@ export function AdminInbox() {
 
 export function Inbox({ api, name }: { api: AdminApi; name: string }) {
   const [list, setList] = useState<Remote<AdminSummary[]>>({ kind: 'loading' });
+  const [error, setError] = useState('');
   useEffect(() => {
     let live = true;
     api
@@ -48,11 +69,19 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
   }, [api]);
 
   const all = list.kind === 'ready' ? list.value : [];
-  const groups: [string, AdminSummary[]][] = [
-    ['Ready for you', all.filter((r) => r.stage === 'approval')],
-    ['In progress', all.filter((r) => IN_PROGRESS.has(r.stage))],
-    ['Done', all.filter((r) => r.stage === 'live' || r.stage === 'declined' || r.stage === 'withdrawn')],
-  ];
+  const shown = all.filter((r) => !r.hidden);
+  const removed = all.filter((r) => r.hidden);
+
+  /** Hides or puts back one recipe. A recipe still going comes back turned down, so the list is fetched again. */
+  const setHidden = async (r: AdminSummary, hidden: boolean) => {
+    setError('');
+    try {
+      await (hidden ? api.hide(r.id) : api.unhide(r.id));
+      setList({ kind: 'ready', value: await api.list() });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
 
   return (
     <div className="share-page">
@@ -64,32 +93,81 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
         {list.kind === 'loading' && <p className="share-muted">Opening the inbox…</p>}
         {list.kind === 'error' && <p className="share-error">{list.error.status === 403 ? "This account isn't the admin." : list.error.message}</p>}
         {list.kind === 'ready' && all.length === 0 && <p className="share-muted">Nobody has sent in a recipe yet.</p>}
+        {error && <p className="share-error">{error}</p>}
         {list.kind === 'ready' &&
-          groups.map(([title, items]) =>
-            items.length ? (
-              <section key={title}>
-                <h2 className="admin-inbox__head">
-                  {title} · {items.length}
-                </h2>
-                <ul className="admin-inbox__list">
-                  {items.map((r) => (
-                    <InboxRow key={r.id} r={r} />
-                  ))}
-                </ul>
-              </section>
-            ) : null,
-          )}
+          all.length > 0 &&
+          GROUPS.map((g, i) => {
+            const items = shown.filter(g.has);
+            if (!items.length && !g.empty) return null;
+            return (
+              <InboxGroup key={g.title} title={g.title} count={items.length} open={i === 0}>
+                {items.length ? (
+                  <ul className="admin-inbox__list">
+                    {items.map((r) => (
+                      <InboxRow key={r.id} r={r} onTakeOut={() => setHidden(r, true)} />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="share-muted admin-inbox__empty">{g.empty}</p>
+                )}
+              </InboxGroup>
+            );
+          })}
+        {removed.length > 0 && (
+          <InboxGroup title="Taken out" count={removed.length} open={false}>
+            <ul className="admin-inbox__list">
+              {removed.map((r) => (
+                <li key={r.id} className="admin-inbox__item">
+                  <span className="admin-inbox__row">
+                    <span>
+                      <b className="admin-inbox__title">{r.title}</b>
+                      <span className="admin-inbox__sub">
+                        {r.ownerName} · {WAITING_ON[r.stage](r.ownerName)}
+                      </span>
+                    </span>
+                  </span>
+                  <button className="btn btn--ghost admin-inbox__act" onClick={() => void setHidden(r, false)}>
+                    Put back
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </InboxGroup>
+        )}
       </article>
     </div>
   );
 }
 
-function InboxRow({ r }: { r: AdminSummary }) {
+/** One section of the inbox: an expander with its count in the heading. */
+function InboxGroup({ title, count, open, children }: { title: string; count: number; open: boolean; children: React.ReactNode }) {
+  return (
+    <details className="admin-inbox__group" open={open}>
+      <summary>
+        <h2 className="admin-inbox__head">
+          {title} · {count}
+        </h2>
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+function InboxRow({ r, onTakeOut }: { r: AdminSummary; onTakeOut: () => Promise<void> }) {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
   const ready = r.stage === 'approval';
   const badge = ready ? 'Review' : r.stage === 'live' ? 'Live' : r.stage === 'publishing' ? 'Going live' : r.stage === 'declined' || r.stage === 'withdrawn' ? 'Closed' : 'Waiting';
   const tone = ready ? 'need' : r.stage === 'live' ? 'live' : r.stage === 'publishing' ? 'wait' : 'grey';
+  const canTakeOut = r.stage !== 'publishing';
+  const takeOut = async () => {
+    setBusy(true);
+    await onTakeOut();
+    setBusy(false);
+    setAsking(false);
+  };
   return (
-    <li>
+    <li className="admin-inbox__item">
       <a className="admin-inbox__row" href={href({ kind: 'admin-item', id: r.id })}>
         <span>
           <b className="admin-inbox__title">
@@ -103,6 +181,26 @@ function InboxRow({ r }: { r: AdminSummary }) {
         </span>
         <span className={`share-badge share-badge--${tone}`}>{badge}</span>
       </a>
+      {canTakeOut && !asking && (
+        <button className="admin-inbox__x" aria-label={`Take ${r.title} out of the inbox`} title="Take out of the inbox" onClick={() => setAsking(true)}>
+          ×
+        </button>
+      )}
+      {asking && (
+        <div className="admin-inbox__confirm" role="group" aria-label={`Take ${r.title} out?`}>
+          <span>
+            <b>Take it out of the inbox?</b> {takeOutWarning(r)}
+          </span>
+          <span className="admin-inbox__confirm-actions">
+            <button className="btn btn--primary" disabled={busy} onClick={() => void takeOut()}>
+              Take it out
+            </button>
+            <button className="btn btn--ghost" disabled={busy} onClick={() => setAsking(false)}>
+              Keep it
+            </button>
+          </span>
+        </div>
+      )}
     </li>
   );
 }

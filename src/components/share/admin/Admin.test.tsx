@@ -56,6 +56,8 @@ function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] =
     approve: vi.fn(async () => undefined),
     sendBack: vi.fn(async () => undefined),
     decline: vi.fn(async () => undefined),
+    hide: vi.fn(async () => undefined),
+    unhide: vi.fn(async () => undefined),
     subscribePush: vi.fn(async () => undefined),
     unsubscribePush: vi.fn(async () => undefined),
   } satisfies AdminApi;
@@ -78,9 +80,37 @@ describe('admin inbox', () => {
     const row = (id: string, title: string, stage: AdminSummary['stage'], flags = 0): AdminSummary => ({ id, title, stage, ownerName: 'Sam', flags, isChange: false, updatedAt: '' });
     wrap(<Inbox api={fakeApi(submission(), [row('a', 'Lemon Bars', 'approval', 1), row('b', 'Tamales', 'questions'), row('c', 'Aunt Jo’s Chili', 'live')])} name="Ryan" />);
     const heads = await screen.findAllByRole('heading', { level: 2 });
-    expect(heads.map((h) => h.textContent)).toEqual(['Ready for you · 1', 'In progress · 1', 'Done · 1']);
+    expect(heads.map((h) => h.textContent)).toEqual(['Waiting for you · 1', 'Waiting on them · 1', 'Live · 1']);
     expect(screen.getByText("Waiting on Sam's answers")).toBeTruthy();
     expect(screen.getByText(/⚠ 1 flag$/)).toBeTruthy();
+    const open = (title: string) => (screen.getByRole('heading', { name: new RegExp(`^${title}`) }).closest('details') as HTMLDetailsElement).open;
+    expect([open('Waiting for you'), open('Waiting on them'), open('Live')]).toEqual([true, false, false]);
+  });
+
+  it('says so when nothing waits on the admin, and sorts turned-down and stopped recipes apart', async () => {
+    const row = (id: string, stage: AdminSummary['stage']): AdminSummary => ({ id, title: id, stage, ownerName: 'Sam', flags: 0, isChange: false, updatedAt: '' });
+    wrap(<Inbox api={fakeApi(submission(), [row('a', 'declined'), row('b', 'withdrawn'), row('c', 'publishing')])} name="Ryan" />);
+    const heads = await screen.findAllByRole('heading', { level: 2 });
+    expect(heads.map((h) => h.textContent)).toEqual(['Waiting for you · 0', 'Being worked on · 1', 'Not added · 1', 'Stopped · 1']);
+    expect(screen.getByText('Nothing needs you right now.')).toBeTruthy();
+    // Not while it's publishing.
+    expect(screen.queryByRole('button', { name: 'Take c out of the inbox' })).toBeNull();
+  });
+
+  it('takes a recipe out after asking, and puts it back from "Taken out"', async () => {
+    const lemon: AdminSummary = { id: 'a', title: 'Lemon Bars', stage: 'declined', ownerName: 'Sam', flags: 0, isChange: false, updatedAt: '' };
+    const api = fakeApi(submission(), [lemon]);
+    api.list.mockResolvedValueOnce([lemon]).mockResolvedValueOnce([{ ...lemon, hidden: true }]).mockResolvedValue([lemon]);
+    wrap(<Inbox api={api} name="Ryan" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Take Lemon Bars out of the inbox' }));
+    expect(screen.getByText("It leaves Sam's list too.")).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Take it out' }));
+    await waitFor(() => expect(api.hide).toHaveBeenCalledWith('a'));
+    expect(await screen.findByRole('heading', { name: 'Taken out · 1' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /^Not added/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Put back' }));
+    await waitFor(() => expect(api.unhide).toHaveBeenCalledWith('a'));
+    expect(await screen.findByRole('heading', { name: 'Not added · 1' })).toBeTruthy();
   });
 
   it('shows family photos waiting to go up, and puts one up when approved', async () => {
