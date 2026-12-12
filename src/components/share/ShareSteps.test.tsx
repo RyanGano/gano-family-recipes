@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Submission } from '../../lib/share/api';
 
@@ -29,6 +29,7 @@ const { PhotoStep } = await import('./PhotoStep');
 const { ShareStart } = await import('./ShareStart');
 const { ReviewStep } = await import('./ReviewStep');
 const { allRecipes } = await import('../../api/recipes');
+const { setRecipeSource } = await import('../../api');
 
 const submission = (over: Partial<Submission> = {}): Submission => ({
   id: 'abc123',
@@ -180,9 +181,15 @@ describe('start', () => {
 });
 
 describe('review', () => {
-  const live = allRecipes.find((r) => r.slug === 'gingersnap-cookies')!;
-  const draft = { ...live, ingredients: live.ingredients.map((i) => (i.id === 'shortening' ? { ...i, quantity: 0.75 } : i)) };
+  // The test pins its own "live" recipe, so an approved change to the real Gingersnap Cookies
+  // (such as its shortening amount) can't turn this change into no change at all.
+  const real = allRecipes.find((r) => r.slug === 'gingersnap-cookies')!;
+  const withShortening = (quantity: number) => ({ ...real, ingredients: real.ingredients.map((i) => (i.id === 'shortening' ? { ...i, quantity } : i)) });
+  const live = withShortening(1.5);
+  const draft = withShortening(0.75);
   const change = submission({ stage: 'review', isChange: true, liveSlug: live.slug, draft, changed: [] });
+  beforeAll(() => setRecipeSource(async () => allRecipes.map((r) => (r.slug === live.slug ? live : r))));
+  afterAll(() => setRecipeSource(async () => allRecipes));
 
   it('shows an ingredient amount that a change alters, old beside new', async () => {
     render(<ReviewStep submission={change} reload={reload} />);
