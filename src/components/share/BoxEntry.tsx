@@ -30,15 +30,17 @@ export function NotInBox() {
   );
 }
 
-/** On the lid: "My recipes" with how many this phone has going. Hidden when there are none. */
+/**
+ * On the lid: "My recipes", whenever this phone has ever sent one in (finished, declined or stopped
+ * ones included), with how many are still going when there are any. Hidden until the first.
+ */
 export function MinePill() {
   const mine = useMine();
-  if (!sharingEnabled || mine.kind !== 'ready') return null;
+  if (!sharingEnabled || mine.kind !== 'ready' || mine.value.length === 0) return null;
   const going = mine.value.filter((r) => r.stage !== 'withdrawn' && r.stage !== 'declined' && r.stage !== 'live').length;
-  if (going === 0) return null;
   return (
     <a className="pill" href={href({ kind: 'mine' })}>
-      My recipes · {going}
+      My recipes{going > 0 && ` · ${going}`}
     </a>
   );
 }
