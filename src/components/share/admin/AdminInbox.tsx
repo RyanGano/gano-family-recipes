@@ -5,6 +5,7 @@ import { useRecipeList } from '../../../lib/useRecipes';
 import type { Remote } from '../../../lib/share/useShare';
 import { ShareTop } from '../ShareStart';
 import { AdminGate } from './AdminGate';
+import { AdminNotify } from './AdminNotify';
 
 /** What a recipe in progress is waiting on, for the inbox. */
 export const WAITING_ON: Record<Stage, (owner: string) => string> = {
@@ -56,6 +57,7 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
   return (
     <div className="share-page">
       <ShareTop title="Recipe inbox" sub={`Admin · ${name}`} back={{ kind: 'box' }} />
+      <AdminNotify api={api} />
       <PhotoQueue api={api} />
       <TurnedAway api={api} />
       <article className="index-card share-card admin-inbox">

@@ -44,8 +44,8 @@ function keyBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-/** Asks permission (call it from a tap), subscribes this browser and hands it to the API. */
-export async function turnOnPush(): Promise<PushState> {
+/** Asks permission (call it from a tap), subscribes this browser and hands it to `save`: the sender's by default. */
+export async function turnOnPush(save: (body: PushSubscriptionBody) => Promise<void> = pushApi.subscribe): Promise<PushState> {
   const { publicKey } = await pushApi.key();
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return permission === 'denied' ? 'blocked' : 'off';
@@ -58,6 +58,49 @@ export async function turnOnPush(): Promise<PushState> {
 
   const json = subscription.toJSON();
   if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return 'off';
-  await pushApi.subscribe({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } });
+  await save({ endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } });
   return 'on';
+}
+
+/**
+ * The admin's notices: new recipes and photos to look at. The browser's one subscription is saved
+ * under the admin as well as (maybe) a sender, so which it is saved under is kept here: having a
+ * subscription doesn't mean the admin gets notices on it.
+ */
+const ADMIN_KEY = 'share.adminPush';
+
+export interface AdminPush {
+  subscribePush: (body: PushSubscriptionBody) => Promise<void>;
+  unsubscribePush: (endpoint: string) => Promise<void>;
+}
+
+async function currentEndpoint(): Promise<string | undefined> {
+  const registration = await navigator.serviceWorker.getRegistration('/');
+  return (await registration?.pushManager.getSubscription())?.endpoint;
+}
+
+/** Whether this browser gets the admin's notices. Never asks for permission. */
+export async function adminPushState(): Promise<PushState> {
+  const state = await pushState();
+  if (state !== 'on') return state;
+  const saved = localStorage.getItem(ADMIN_KEY);
+  return saved && saved === (await currentEndpoint()) ? 'on' : 'off';
+}
+
+export async function turnOnAdminPush(api: AdminPush): Promise<PushState> {
+  let endpoint = '';
+  const state = await turnOnPush(async (body) => {
+    endpoint = body.endpoint;
+    await api.subscribePush(body);
+  });
+  if (state === 'on') localStorage.setItem(ADMIN_KEY, endpoint);
+  return state;
+}
+
+/** Stops the admin's notices here. The browser stays subscribed, for any recipe it sent in. */
+export async function turnOffAdminPush(api: AdminPush): Promise<PushState> {
+  const endpoint = localStorage.getItem(ADMIN_KEY) ?? (await currentEndpoint());
+  if (endpoint) await api.unsubscribePush(endpoint);
+  localStorage.removeItem(ADMIN_KEY);
+  return 'off';
 }

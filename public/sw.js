@@ -25,8 +25,11 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   // The API links to the live site; open the same path on whichever site this worker serves.
+  // The admin's notices also carry Build My App's plans, linked as /admin/p/<id> on that site.
   const link = new URL((event.notification.data && event.notification.data.url) || '/mine', self.location.origin);
-  const target = new URL(link.pathname + link.search, self.location.origin).href;
+  const target = link.pathname.startsWith('/admin/p/')
+    ? new URL(link.pathname + link.search, 'https://build.ryangano.com').href
+    : new URL(link.pathname + link.search, self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
       const open = windows.find((client) => new URL(client.url).origin === self.location.origin && 'focus' in client);
