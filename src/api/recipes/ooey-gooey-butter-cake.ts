@@ -164,6 +164,46 @@ export const ooeyGooeyButterCake: Recipe = withHighAltitude({
       tip: 'Dust it by shaking a spoonful of sugar through a fine-mesh strainer. Cut 4 rows by 6 for 24 squares.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-ready',
+      section: 'Cake Layer',
+      title: 'Get ready',
+      text: 'Set the cream cheese out to soften. Heat the oven to 350°F, grease a 9 × 13 inch dish, and melt the butter.',
+      uses: [{ ref: 'cream-cheese' }, { ref: 'butter' }],
+      temperature: { degrees: 350, unit: 'F' },
+    },
+    {
+      id: 'quick-cake',
+      section: 'Cake Layer',
+      title: 'Make the cake layer',
+      text: 'In a large bowl, mix the cake mix and 2 eggs, then the melted butter and vanilla, until smooth and thick. Spread it evenly in the dish.',
+      uses: [{ ref: 'cake-mix' }, { ref: 'cake-eggs' }, { ref: 'butter' }, { ref: 'vanilla' }],
+    },
+    {
+      id: 'quick-topping',
+      section: 'Topping',
+      title: 'Make the topping',
+      text: 'Beat the cream cheese until smooth, then beat in the eggs one at a time and the powdered sugar in three parts. Spread it over the batter to the edges.',
+      uses: [{ ref: 'cream-cheese' }, { ref: 'topping-eggs' }, { ref: 'powdered-sugar' }],
+    },
+    {
+      id: 'quick-bake',
+      section: 'Topping',
+      title: 'Bake',
+      text: 'Bake until the sides pull away from the dish and brown, 25 to 35 minutes.',
+      temperature: { degrees: 350, unit: 'F' },
+      timers: [{ label: 'Bake butter cake', seconds: 25 * 60, maxSeconds: 35 * 60, doneWhen: 'sides pulled away from the dish and browned; middle still a little jiggly' }],
+    },
+    {
+      id: 'quick-finish',
+      section: 'Topping',
+      title: 'Cool, dust and cut',
+      text: 'Cool the cake completely in the dish, then dust it with more powdered sugar and cut it into squares.',
+      uses: [{ ref: 'dusting-sugar' }],
+      timers: [{ label: 'Cool cake', seconds: 60 * 60, doneWhen: 'the bottom of the dish no longer feels warm' }],
+    },
+  ],
   notes: [
     'Cover and keep in the fridge for up to 5 days, because the topping has cream cheese and eggs.',
     'A ½ batch fits an 8 × 8 inch dish. A double batch needs two 9 × 13 inch dishes.',
@@ -177,10 +217,17 @@ export const ooeyGooeyButterCake: Recipe = withHighAltitude({
       unit: 'tablespoon',
       name: 'all-purpose flour',
       note: 'stirred into the cake mix',
-      addTo: 'mix-cake',
+      addTo: ['mix-cake', 'quick-cake'],
     },
   ],
   steps: {
+    'quick-cake': {
+      text: 'In a large bowl, stir the flour into the cake mix, then mix in the 2 eggs, then the melted butter and vanilla, until smooth and thick. Spread it evenly in the dish.',
+    },
+    'quick-bake': {
+      text: 'Bake until the sides pull away from the dish and brown, 22 to 32 minutes.',
+      timers: [{ label: 'Bake butter cake', seconds: 22 * 60, maxSeconds: 32 * 60, doneWhen: 'sides pulled away from the dish and browned; middle still a little jiggly' }],
+    },
     'mix-cake': { text: 'In a large bowl, stir the flour into the cake mix, then mix in the 2 eggs.' },
     bake: {
       text: 'Bake until the sides of the cake have pulled away from the dish and are browned, 22 to 32 minutes.',

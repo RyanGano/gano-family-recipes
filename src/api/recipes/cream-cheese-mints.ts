@@ -82,6 +82,28 @@ export const creamCheeseMints: Recipe = {
       text: 'Then store the mints in an air-tight container in the freezer or refrigerator.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-dough',
+      section: 'Mints',
+      title: 'Make the dough',
+      text: 'Once the cream cheese is soft, beat it with the flavoring and coloring. Mix in the powdered sugar a little at a time until the dough is soft and not sticky.',
+      uses: [{ ref: 'cream-cheese' }, { ref: 'flavoring' }, { ref: 'coloring' }, { ref: 'powdered-sugar' }],
+    },
+    {
+      id: 'quick-mold',
+      section: 'Mints',
+      title: 'Mold the mints',
+      text: 'Roll the dough into ¾-inch balls. Dip each in granulated sugar, press it into a candy mold, and pop it out onto waxed paper.',
+      uses: [{ ref: 'granulated-sugar' }],
+    },
+    {
+      id: 'quick-dry',
+      section: 'Mints',
+      title: 'Dry, then store cold',
+      text: 'Let the mints dry on the waxed paper for 2 to 3 days, then store them in an airtight container in the freezer or fridge.',
+    },
+  ],
   photos: [
     { src: 'photos/cream-cheese-mints.jpg', caption: 'Molded roses and leaves, drying on wax paper' },
   ],

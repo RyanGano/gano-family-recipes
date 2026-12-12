@@ -54,7 +54,7 @@ function CookLoaded({ base, host, step, extra }: { base: Recipe; host: RecipeHos
   const [level, setLevel] = useCookLevel();
   const quick = level === 'experienced' && base.quickSteps?.length ? base.quickSteps : undefined;
   const recipe = useMemo(() => applyPicks(quick ? { ...base, steps: quick } : base, picks), [base, quick, picks]);
-  const screens = useCookSteps(recipe);
+  const screens = useCookSteps(recipe, !!quick);
   if (!screens) return <div className="cook" />;
   const levels = base.quickSteps?.length
     ? {

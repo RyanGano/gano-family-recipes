@@ -579,10 +579,6 @@ button {
   color: var(--paper);
 }
 
-.level-picker__opt small {
-  opacity: 0.8;
-}
-
 /* A recipe choice ("Frosting: Cream cheese | Chocolate"), styled to sit under the scaler. */
 .choice {
   display: flex;

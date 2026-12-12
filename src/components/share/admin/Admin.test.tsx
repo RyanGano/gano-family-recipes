@@ -17,6 +17,7 @@ const draft: Recipe = {
   sections: ['Roast'],
   ingredients: [{ id: 'roast', section: 'Roast', quantity: 3, unit: 'pound', name: 'chuck roast' }],
   steps: [{ id: 'roast', section: 'Roast', title: 'Roast it', text: 'Roast the meat until fork tender.', uses: [{ ref: 'roast' }] }],
+  quickSteps: [{ id: 'quick-roast', section: 'Roast', title: 'Roast it', text: 'Roast until fork tender.', uses: [{ ref: 'roast' }] }],
 };
 
 const submission = (over: Partial<Submission> = {}): Submission => ({

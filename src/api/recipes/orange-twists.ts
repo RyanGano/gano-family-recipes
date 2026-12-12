@@ -202,11 +202,93 @@ export const orangeTwists: Recipe = withHighAltitude({
       text: 'Spread or drizzle the thin frosting over the cooled twists.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-rind',
+      section: 'Inside Rolls',
+      title: 'Ready the orange rind',
+      text: 'Mix the sugar and orange rind for the inside and leave it uncovered. Seal the orange rind for the dough in an airtight container.',
+      uses: [{ ref: 'inside-sugar' }, { ref: 'inside-rind' }, { ref: 'dough-rind' }],
+      nightBefore: 'recommended',
+    },
+    {
+      id: 'quick-dough',
+      section: 'Roll Dough',
+      title: 'Make the dough',
+      text: 'Dissolve the yeast in the warm water until foamy. Heat the oven to its lowest setting, then turn it off. Add the rest of the dough ingredients to the yeast, then the flour a little at a time, to make a soft, non-sticky dough.',
+      uses: [
+        { ref: 'yeast' },
+        { ref: 'water' },
+        { ref: 'sugar' },
+        { ref: 'salt' },
+        { ref: 'orange-juice' },
+        { ref: 'shortening' },
+        { ref: 'egg' },
+        { ref: 'dough-rind' },
+        { ref: 'flour' },
+      ],
+      timers: [{ label: 'Proof yeast', seconds: 5 * 60, doneWhen: 'foamy on top' }],
+    },
+    {
+      id: 'quick-rise-1',
+      section: 'Roll Dough',
+      title: 'First rise',
+      text: 'Put the dough in a greased plastic bowl, seal and burp the lid, and let it rise on a hot pad in the warm oven for 1 hour.',
+      timers: [{ label: 'First rise', seconds: 60 * 60 }],
+    },
+    {
+      id: 'quick-rise-2',
+      section: 'Roll Dough',
+      title: 'Punch down, rise again',
+      text: 'Punch the dough down, seal and burp the lid again, and let it rise in the oven about ½ hour more.',
+      timers: [{ label: 'Second rise', seconds: 30 * 60 }],
+    },
+    {
+      id: 'quick-shape',
+      section: 'Inside Rolls',
+      title: 'Fill and twist',
+      text: 'Grease a baking sheet and melt the butter. Roll the dough into a 12″ × 18″ rectangle and spread it with the butter and the sugar-and-rind mixture. Fold it lengthwise into thirds, slice 1″ wide, twist each slice and set it on the sheet.',
+      uses: [{ ref: 'butter' }, { ref: 'inside-sugar' }, { ref: 'inside-rind' }],
+    },
+    {
+      id: 'quick-rise-3',
+      section: 'Inside Rolls',
+      title: 'Let them rise',
+      text: 'Cover the twists with a thin towel and let them rise in the warm oven until doubled.',
+      timers: [{ label: 'Last rise', seconds: 45 * 60, maxSeconds: 60 * 60, doneWhen: 'doubled in size' }],
+    },
+    {
+      id: 'quick-bake',
+      section: 'Inside Rolls',
+      title: 'Bake',
+      text: 'Take the twists out, heat the oven to 350°F, and bake 15 to 20 minutes.',
+      temperature: { degrees: 350, unit: 'F' },
+      timers: [{ label: 'Bake twists', seconds: 15 * 60, maxSeconds: 20 * 60, doneWhen: 'lightly golden on top' }],
+    },
+    {
+      id: 'quick-frost',
+      section: 'Frosting',
+      title: 'Cool and frost',
+      text: 'Cool the twists on a rack. Mix the softened butter, almond and orange flavoring and milk with enough powdered sugar for a thin frosting, and drizzle it over the cooled twists.',
+      uses: [{ ref: 'powdered-sugar' }, { ref: 'frosting-butter' }, { ref: 'almond' }, { ref: 'orange-flavoring' }, { ref: 'milk' }],
+    },
+  ],
 }, {
   ingredients: {
     yeast: { quantity: 0.75, note: 'about 1¾ teaspoons' },
   },
   steps: {
+    'quick-rise-1': {
+      text: 'Put the dough in a greased plastic bowl, seal and burp the lid, and let it rise on a hot pad in the warm oven 40 to 50 minutes.',
+      timers: [{ label: 'First rise', seconds: 40 * 60, maxSeconds: 50 * 60, doneWhen: 'about doubled' }],
+    },
+    'quick-rise-2': {
+      text: 'Punch the dough down, seal and burp the lid again, and let it rise in the oven 20 to 25 minutes more.',
+      timers: [{ label: 'Second rise', seconds: 20 * 60, maxSeconds: 25 * 60, doneWhen: 'about doubled' }],
+    },
+    'quick-rise-3': {
+      timers: [{ label: 'Last rise', seconds: 30 * 60, maxSeconds: 45 * 60, doneWhen: 'doubled in size' }],
+    },
     'rise-1': {
       text: 'Place the dough in a greased plastic bowl. Seal the lid and burp it. Set the bowl on a hot pad or towel in the warm (turned-off) oven, and let the dough rise 40 to 50 minutes.',
       timers: [{ label: 'First rise', seconds: 40 * 60, maxSeconds: 50 * 60, doneWhen: 'about doubled' }],

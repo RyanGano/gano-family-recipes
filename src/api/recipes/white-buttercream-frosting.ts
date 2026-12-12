@@ -78,6 +78,24 @@ export const whiteButtercreamFrosting: Recipe = {
       tip: 'For piping shapes, keep it stiff enough to hold a peak. For spreading on a cake, make it a little softer. Too thin? Beat in more powdered sugar a few tablespoons at a time.',
     },
   ],
+  quickSteps: [
+    {
+      id: 'quick-cream',
+      section: 'Frosting',
+      title: 'Beat the butter & shortening',
+      text: 'Once the butter is soft, beat it with the shortening on medium until pale and creamy, then beat in the vanilla and salt. Skip the salt if your butter is salted.',
+      uses: [{ ref: 'butter' }, { ref: 'shortening' }, { ref: 'vanilla' }, { ref: 'salt' }],
+      timers: [{ label: 'Beat butter and shortening', seconds: 2 * 60, doneWhen: 'smooth, pale and creamy, with no streaks' }],
+    },
+    {
+      id: 'quick-sugar',
+      section: 'Frosting',
+      title: 'Add the sugar & milk, beat until fluffy',
+      text: 'On low, add the powdered sugar a little at a time, then 2 tablespoons of the milk. Beat on medium-high until light, fluffy and very white. If it is too stiff, beat in more milk a teaspoon at a time.',
+      uses: [{ ref: 'powdered-sugar' }, { ref: 'milk' }],
+      timers: [{ label: 'Beat until fluffy', seconds: 2 * 60, maxSeconds: 3 * 60, doneWhen: 'light, fluffy and very white' }],
+    },
+  ],
   notes: [
     'Other flavors: in place of the vanilla, use ½ teaspoon almond extract, 1 teaspoon lemon extract (or 1 tablespoon lemon juice and some grated lemon zest), ¼ teaspoon peppermint extract, or another extract you like. Add it in step 3.',
     'Coloring: use gel food coloring, not liquid, which thins the frosting. Add it with a toothpick a tiny bit at a time and beat it in. Colors get darker as the frosting sits, so stop a shade lighter than you want. For several colors, split the frosting into small bowls first.',

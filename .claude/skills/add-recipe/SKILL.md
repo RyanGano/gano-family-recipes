@@ -77,7 +77,7 @@ Walk the instructions one sentence at a time and decide the cook-mode screens. F
 | A yield given as a range ("serves 4–6") | "Makes 4–6 servings", scaled to "8–12" at 2× | `yield.maxAmount` |
 | An ingredient on the substitution chart (buttermilk, eggs, sugar, milk, baking powder, ...) | Automatic: a "⇄ Substitute" button under the ingredient on the card, gather screen and steps opens a popup with the swap measured for that amount (scaled, spoons/cups converted). Add new chart entries to `src/api/substitutions.ts`; set `substitute` only to pick a different entry or turn it off | `src/api/substitutions.ts`, `Ingredient.substitute` |
 | One step that adds whichever option of a choice was picked (rind or extract) | List every option's ingredient in `uses`; only the picked one shows | `uses` + `when` on the ingredients |
-| Amounts, times or temperatures that change at high altitude (a "high altitude" note), or any baked or yeast recipe whose rise or spread depends on altitude | An "Altitude" picker (Normal / High altitude) on the card and gather screen; the high-altitude amounts, temperatures and timers swap in when picked. With no family numbers, use standard adjustments worded as a starting point, and list them in the stage 4 proposal | Wrap the recipe: `withHighAltitude(recipe, { ingredients, add, steps })` from `src/api/altitude.ts`. List only what changes |
+| Amounts, times or temperatures that change at high altitude (a "high altitude" note), or any baked or yeast recipe whose rise or spread depends on altitude | An "Altitude" picker (Normal / High altitude) on the card and gather screen; the high-altitude amounts, temperatures and timers swap in when picked. With no family numbers, use standard adjustments worded as a starting point, and list them in the stage 4 proposal | Wrap the recipe: `withHighAltitude(recipe, { ingredients, add, steps })` from `src/api/altitude.ts`. List only what changes. What a normal-altitude cook sees never mentions altitude: no "(and the water, at high altitude)" in a step. Give the step plain text and put the high-altitude wording in the changed step's `text`. A note that differs by altitude is `{ text, when: NORMAL_ALTITUDE }` plus `{ text, when: HIGH_ALTITUDE }`. The recipe checks fail on any normal-altitude step, tip, timer, ingredient or note that says "altitude" or "up high" |
 
 Shape the steps like this:
 
@@ -90,15 +90,30 @@ Then look for a **new feature**: a signal in this recipe that no catalog row cov
 
 **Done when** every sentence of the transcript maps to a screen, every ingredient is used on at least one screen, every catalog signal in the recipe has its feature, and every new-cook question from stage 2 is answered on the screen, tip, glossary term or gather screen where the cook would be asking it.
 
+### Quick steps for an experienced cook
+
+Every recipe also gets `quickSteps`: the same recipe for someone who knows their way around a kitchen, picked with "I know my way around" on the gather screen. Aim for a third to a half as many screens. [`src/api/recipes/chocolate-chip-cookies.ts`](../../../src/api/recipes/chocolate-chip-cookies.ts) is the worked example: 12 steps become 5.
+
+- Group the actions that happen together (heat the oven, grease the pan and melt the butter are one "Get ready"; wet ingredients, then dry). Keep a screen short enough to read without scrolling on a phone, about 8 ingredients at most. Split it in two before it gets longer.
+- The `text` holds every action, in order, in plain cook's words ("cream until fluffy", "just until combined"). Nothing the guided steps do may be left out: softening butter, every rise, cooling between batches.
+- No `tip`s. Fold anything that matters into the text.
+- Every ingredient appears in a quick step's `uses`, with the amount. Use the whole amount when it goes in during one screen, and `fraction` or `quantity` when it is split across screens.
+- Keep the temperature, and one timer per screen with its `doneWhen`: the timer that paces that screen (the bake, the rise). The Start button only starts a step's first timer, so a screen that waits twice (two rises) is two screens.
+- Keep `nightBefore`, `whileWaiting`, `makesRecipe` and `when` where they apply. A linked recipe folds in its own quick steps.
+- Give each quick step an id starting `quick-`. At high altitude, add the quick step ids to `withHighAltitude`'s `steps` (shorter timers, the extra ingredient in the text) and to each added ingredient's `addTo` (`addTo: ['dry', 'quick-dry']`).
+
+The recipe checks fail when a recipe has no quick steps, a quick step has a tip, or an ingredient never appears in a quick step.
+
 ## 4. Propose, and wait for approval
 
 Show the user:
 
 1. A table of the screens: number, section, title, ingredients with amounts, and features (timer, checklist, temperature, while-you-wait, tip).
-2. Any reordering compared with the original card, and why.
-3. Any new features, each as one line on what it does and one line on how it looks on the phone.
-4. The new-cook questions you answered from general cooking knowledge, each with the answer you used and where it appears (step, tip or glossary), so the user can correct any that don't match how the family does it.
-5. The metadata: title, slug, from, category, yield, and prep and cook minutes.
+2. A second, shorter table of the quick steps: number, title, the full text, and the timer.
+3. Any reordering compared with the original card, and why.
+4. Any new features, each as one line on what it does and one line on how it looks on the phone.
+5. The new-cook questions you answered from general cooking knowledge, each with the answer you used and where it appears (step, tip or glossary), so the user can correct any that don't match how the family does it.
+6. The metadata: title, slug, from, category, yield, and prep and cook minutes.
 
 Then ask with `AskUserQuestion`: approve, or change something. Loop on their changes.
 
@@ -114,7 +129,7 @@ Then ask with `AskUserQuestion`: approve, or change something. Loop on their cha
 3. **Verify**:
    - `npm test`. The recipe checks catch bad ingredient references, unused ingredients, bad sections and bad timers.
    - `npm run build`.
-   - Start the dev server (`.claude/launch.json` → `recipes-dev`) and open `/recipe/<slug>` at the mobile viewport. Step through every cook-mode screen, start one timer, and check that amounts look right at ½× and 2×.
+   - Start the dev server (`.claude/launch.json` → `recipes-dev`) and open `/recipe/<slug>` at the mobile viewport. Step through every cook-mode screen, start one timer, and check that amounts look right at ½× and 2×. Then pick "I know my way around" on the gather screen and step through the quick steps too. With an altitude picker, look at both altitudes.
 4. **Ship**: commit on a branch, push, and open a PR. Then merge it yourself (`gh pr merge --squash --delete-branch`). The user approved the breakdown in stage 4, and merging to `main` deploys the site to GitHub Pages through `.github/workflows/deploy.yml`. Don't merge if you have a serious concern about the recipe: something on it may be unsafe (an undercooked meat, a canning shortcut), an amount looks wrong for what it makes, or a check failed. In that case leave the PR open and tell the user why.
 5. **Confirm the deploy**: watch the Pages run for the merge commit (`gh run watch`) and report the live URL, `https://recipes.ryangano.com/recipe/<slug>`.
 
