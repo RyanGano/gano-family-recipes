@@ -13,9 +13,29 @@ import { AdminInbox } from './components/share/admin/AdminInbox';
 import { AdminReview } from './components/share/admin/AdminReview';
 import { AdminCook } from './components/share/admin/AdminCook';
 import { UpdateNotice } from './components/UpdateNotice';
+import { useEffect } from 'react';
+import { getRecipe } from './api';
+import { SITE_NAME, recipePageTitle } from './lib/linkPreview';
 
 export function App() {
   const route = useRoute();
+
+  // A recipe link opens on a page titled for that recipe (see lib/linkPreview.ts); keep the tab's
+  // title in step as the cook moves around the site.
+  const slug = route.kind === 'recipe' || route.kind === 'cook' ? route.slug : undefined;
+  useEffect(() => {
+    if (!slug) {
+      document.title = SITE_NAME;
+      return;
+    }
+    let live = true;
+    getRecipe(slug).then((recipe) => {
+      if (live) document.title = recipe ? recipePageTitle(recipe) : SITE_NAME;
+    });
+    return () => {
+      live = false;
+    };
+  }, [slug]);
 
   return (
     <WakeLockProvider>

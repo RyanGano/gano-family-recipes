@@ -19,6 +19,7 @@ Family recipes, made easy to cook from a phone.
   - **Pick up where you left off**: the site remembers which step you were on.
   - **Text size (Aa)**: switches between three sizes.
 - **Family photos**: under every recipe, and on the "All done" screen in cook mode, "Made this? Share a photo" lets anyone send a photo of how theirs turned out. It goes to Ryan at `/admin` first and shows on the recipe (and its box card) once approved. The photos live on the sharing API, not in this repo. Before Ryan sees a photo, the API turns away adult content, pictures that are mostly words, and photos already sent. The sender is told why, and `/admin` lists each one turned away with its reason, never the image.
+- **Link previews**: a shared recipe link shows that recipe's name, its first photo, and its story (or who it's from and what it makes) in texts and chat apps. The build writes a page per recipe at `recipe/<slug>.html` for this (`src/lib/linkPreview.ts`).
 - **Screen stays on**: the site keeps the phone screen awake whenever it is open. Use the ☀︎ toggle to turn this off.
 
 ## Adding a recipe
