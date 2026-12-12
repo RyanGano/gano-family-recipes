@@ -38,11 +38,13 @@ const GROUPS: Group[] = [
   { title: 'Stopped', has: (r) => r.stage === 'withdrawn' },
 ];
 
-/** What taking a recipe out of the inbox does, said before it's done. */
-function takeOutWarning(r: AdminSummary): string {
-  if (r.stage === 'live') return 'It stays in the box.';
-  if (r.stage === 'declined' || r.stage === 'withdrawn') return `It leaves ${r.ownerName}'s list too.`;
-  return r.isChange ? `${r.ownerName} is told the change won't be made.` : `${r.ownerName} is told it won't go in the box.`;
+/** Finished recipes, the only ones that can be hidden. Anything still going needs a decision. */
+const HIDEABLE: Stage[] = ['live', 'declined', 'withdrawn'];
+
+/** What hiding a recipe does, said before it's done. */
+function hideNote(r: AdminSummary): string {
+  const where = r.stage === 'live' ? 'It stays in the box.' : `It leaves ${r.ownerName}'s list too.`;
+  return `${where} Nothing is deleted: put it back any time from Hidden, and it comes back by itself if ${r.ownerName} changes it.`;
 }
 
 /** /admin: every recipe sent in, the ones that need Ryan first. */
@@ -104,7 +106,7 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
                 {items.length ? (
                   <ul className="admin-inbox__list">
                     {items.map((r) => (
-                      <InboxRow key={r.id} r={r} onTakeOut={() => setHidden(r, true)} />
+                      <InboxRow key={r.id} r={r} onHide={() => setHidden(r, true)} />
                     ))}
                   </ul>
                 ) : (
@@ -114,7 +116,7 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
             );
           })}
         {removed.length > 0 && (
-          <InboxGroup title="Taken out" count={removed.length} open={false}>
+          <InboxGroup title="Hidden" count={removed.length} open={false}>
             <ul className="admin-inbox__list">
               {removed.map((r) => (
                 <li key={r.id} className="admin-inbox__item">
@@ -153,16 +155,16 @@ function InboxGroup({ title, count, open, children }: { title: string; count: nu
   );
 }
 
-function InboxRow({ r, onTakeOut }: { r: AdminSummary; onTakeOut: () => Promise<void> }) {
+function InboxRow({ r, onHide }: { r: AdminSummary; onHide: () => Promise<void> }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const ready = r.stage === 'approval';
   const badge = ready ? 'Review' : r.stage === 'live' ? 'Live' : r.stage === 'publishing' ? 'Going live' : r.stage === 'declined' || r.stage === 'withdrawn' ? 'Closed' : 'Waiting';
   const tone = ready ? 'need' : r.stage === 'live' ? 'live' : r.stage === 'publishing' ? 'wait' : 'grey';
-  const canTakeOut = r.stage !== 'publishing';
-  const takeOut = async () => {
+  const canHide = HIDEABLE.includes(r.stage);
+  const hide = async () => {
     setBusy(true);
-    await onTakeOut();
+    await onHide();
     setBusy(false);
     setAsking(false);
   };
@@ -181,22 +183,22 @@ function InboxRow({ r, onTakeOut }: { r: AdminSummary; onTakeOut: () => Promise<
         </span>
         <span className={`share-badge share-badge--${tone}`}>{badge}</span>
       </a>
-      {canTakeOut && !asking && (
-        <button className="admin-inbox__x" aria-label={`Take ${r.title} out of the inbox`} title="Take out of the inbox" onClick={() => setAsking(true)}>
-          ×
+      {canHide && !asking && (
+        <button className="btn btn--ghost admin-inbox__act" aria-label={`Hide ${r.title}`} onClick={() => setAsking(true)}>
+          Hide
         </button>
       )}
       {asking && (
-        <div className="admin-inbox__confirm" role="group" aria-label={`Take ${r.title} out?`}>
+        <div className="admin-inbox__confirm" role="group" aria-label={`Hide ${r.title}?`}>
           <span>
-            <b>Take it out of the inbox?</b> {takeOutWarning(r)}
+            <b>Hide it from the inbox?</b> {hideNote(r)}
           </span>
           <span className="admin-inbox__confirm-actions">
-            <button className="btn btn--primary" disabled={busy} onClick={() => void takeOut()}>
-              Take it out
+            <button className="btn btn--primary" disabled={busy} onClick={() => void hide()}>
+              Hide it
             </button>
             <button className="btn btn--ghost" disabled={busy} onClick={() => setAsking(false)}>
-              Keep it
+              Cancel
             </button>
           </span>
         </div>
