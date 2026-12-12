@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Category, Recipe } from '../../../api/types';
-import { allRecipes } from '../../../api/recipes';
+import { useLiveRecipes } from '../../../api';
 import { validateRecipe } from '../../../lib/validate';
 import { href } from '../../../lib/route';
 import type { RecipeHost } from '../../../lib/recipeHost';
@@ -42,8 +42,8 @@ export function useAdminSubmission(api: AdminApi, id: string): [Remote<Submissio
 }
 
 /** The checks the admin sees: the same rules the tests and the publish step run, plus a title clash. */
-export function reviewChecks(recipe: Recipe, s: Submission): { ok: boolean; text: string }[] {
-  const box = allRecipes.filter((r) => r.slug !== s.liveSlug);
+export function reviewChecks(recipe: Recipe, s: Submission, live: Recipe[]): { ok: boolean; text: string }[] {
+  const box = live.filter((r) => r.slug !== s.liveSlug);
   const problems = validateRecipe(recipe, box);
   const sameTitle = box.find((r) => r.title.trim().toLowerCase() === recipe.title.trim().toLowerCase());
   return [
@@ -55,11 +55,12 @@ export function reviewChecks(recipe: Recipe, s: Submission): { ok: boolean; text
 
 export function Desk({ api, id }: { api: AdminApi; id: string }) {
   const [state, reload] = useAdminSubmission(api, id);
+  const box = useLiveRecipes();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
 
-  if (state.kind === 'loading')
+  if (state.kind === 'loading' || (state.kind === 'ready' && !box))
     return (
       <div className="share-page">
         <p className="share-muted admin-loading">Opening it…</p>
@@ -74,13 +75,13 @@ export function Desk({ api, id }: { api: AdminApi; id: string }) {
         </article>
       </div>
     );
-  return <DeskView key={state.value.updatedAt} api={api} s={state.value} reload={reload} />;
+  return <DeskView key={state.value.updatedAt} api={api} s={state.value} box={box!} reload={reload} />;
 }
 
-function DeskView({ api, s, reload }: { api: AdminApi; s: Submission; reload: () => Promise<void> }) {
+function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: Recipe[]; reload: () => Promise<void> }) {
   const [cardPhotos, setCardPhotos] = useState(s.cardPhotosOnRecipe);
   const [dishPhoto, setDishPhoto] = useState(s.dishPhotoOnRecipe);
-  const live = s.isChange && s.liveSlug ? allRecipes.find((r) => r.slug === s.liveSlug) : undefined;
+  const live = s.isChange && s.liveSlug ? box.find((r) => r.slug === s.liveSlug) : undefined;
   const [view, setView] = useState<'changes' | 'card' | 'box'>(live ? 'changes' : 'card');
   const recipe = useMemo(() => previewRecipe(s, { cardPhotos, dishPhoto }), [s, cardPhotos, dishPhoto]);
   const host = useMemo<RecipeHost>(
@@ -180,7 +181,7 @@ function DeskView({ api, s, reload }: { api: AdminApi; s: Submission; reload: ()
           {recipe && (
             <Panel title="Checks">
               <ul className="admin-checks">
-                {reviewChecks(recipe, s).map((c) => (
+                {reviewChecks(recipe, s, box).map((c) => (
                   <li key={c.text} className={c.ok ? 'is-ok' : 'is-bad'}>
                     {c.ok ? '✓' : '⚠'} {c.text}
                   </li>
@@ -190,7 +191,7 @@ function DeskView({ api, s, reload }: { api: AdminApi; s: Submission; reload: ()
           )}
           <OwnerNote s={s} />
           <PrivateNotes s={s} />
-          {recipe && s.draft && <CardDetails api={api} s={s} draft={s.draft} editable={ready} reload={reload} />}
+          {recipe && s.draft && <CardDetails api={api} s={s} box={box} draft={s.draft} editable={ready} reload={reload} />}
           <Actions api={api} s={s} reload={reload} />
         </section>
       </div>
@@ -327,7 +328,7 @@ function PrivateNotes({ s }: { s: Submission }) {
   );
 }
 
-function CardDetails({ api, s, draft, editable, reload }: { api: AdminApi; s: Submission; draft: Recipe; editable: boolean; reload: () => Promise<void> }) {
+function CardDetails({ api, s, box, draft, editable, reload }: { api: AdminApi; s: Submission; box: Recipe[]; draft: Recipe; editable: boolean; reload: () => Promise<void> }) {
   const [card, setCard] = useState({
     title: draft.title,
     slug: draft.slug,
@@ -347,7 +348,7 @@ function CardDetails({ api, s, draft, editable, reload }: { api: AdminApi; s: Su
     yield: { ...draft.yield, amount: Number.isFinite(amount) && amount > 0 ? amount : draft.yield.amount, unit: card.unit.trim() || draft.yield.unit },
   };
   const changed = JSON.stringify(edited) !== JSON.stringify(draft);
-  const problems = changed ? validateRecipe(edited, allRecipes.filter((r) => r.slug !== s.liveSlug)) : [];
+  const problems = changed ? validateRecipe(edited, box.filter((r) => r.slug !== s.liveSlug)) : [];
   const field = (key: keyof typeof card, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="admin-field">
       <span>{label}</span>

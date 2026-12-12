@@ -1,5 +1,4 @@
 import type { Recipe } from '../api/types';
-import { allRecipes } from '../api/recipes';
 import { timeLine, yieldLine } from './format';
 
 /**
@@ -10,7 +9,6 @@ import { timeLine, yieldLine } from './format';
  */
 
 export const SITE_URL = 'https://recipes.ryangano.com';
-export { allRecipes };
 
 export const SITE_NAME = 'Gano Family Recipe Box';
 

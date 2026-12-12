@@ -6,7 +6,7 @@ import { href } from '../../lib/route';
 import { share, type Submission } from '../../lib/share/api';
 import { readNotes, writeNotes, type ReviewNotes } from '../../lib/share/drafts';
 import { useAction } from '../../lib/share/useShare';
-import { allRecipes } from '../../api/recipes';
+import { useLiveRecipes } from '../../api';
 import { WhatChanged } from './admin/WhatChanged';
 
 /** The newest draft's message id: notes made on an older draft don't carry over. */
@@ -32,6 +32,7 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
   const [editing, setEditing] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(!s.isChange || s.changed.length === 0);
   const action = useAction();
+  const box = useLiveRecipes();
   if (!recipe) return null;
 
   const setNotes = (next: ReviewNotes) => {
@@ -69,7 +70,7 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
       await reload();
     });
 
-  const live = s.isChange && s.liveSlug ? allRecipes.find((r) => r.slug === s.liveSlug) : undefined;
+  const live = s.isChange && s.liveSlug ? box?.find((r) => r.slug === s.liveSlug) : undefined;
 
   const steps = recipe.steps.map((step, i) => ({ step, num: i + 1 })).filter(({ step }) => showAll || s.changed.includes(step.id));
 

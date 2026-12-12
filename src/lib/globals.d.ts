@@ -47,6 +47,3 @@ interface ImportMetaEnv {
   readonly VITE_ADMIN_CLIENT_ID?: string;
   readonly VITE_ADMIN_TENANT_ID?: string;
 }
-
-/** This build's id, set in vite.config.ts. 'dev' under the dev server. */
-declare const __BUILD_ID__: string;
