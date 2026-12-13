@@ -1,5 +1,6 @@
 import type { Recipe } from '../types';
 import { breakfastPuffs } from './breakfast-puffs';
+import { caramelPopcorn } from './caramel-popcorn';
 import { chocolateChipCookies } from './chocolate-chip-cookies';
 import { chocolateChipScones } from './chocolate-chip-scones';
 import { chocolateCrinkleCookies } from './chocolate-crinkle-cookies';
@@ -22,4 +23,4 @@ import { tripleLayerBrownies } from './triple-layer-brownies';
 import { whiteButtercreamFrosting } from './white-buttercream-frosting';
 
 /** Every recipe in the box. Add new recipes here. */
-export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars];
+export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn];
