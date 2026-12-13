@@ -38,6 +38,17 @@ describe.each(allRecipes.map((r) => [r.slug, r] as const))('recipe %s', (_slug, 
   });
 });
 
+it('gives every recipe in the box its own slug', () => {
+  const seen = new Map<string, string>();
+  const clashes: string[] = [];
+  for (const r of allRecipes) {
+    const other = seen.get(r.slug);
+    if (other) clashes.push(`"${r.slug}" is used by both "${other}" and "${r.title}"`);
+    else seen.set(r.slug, r.title);
+  }
+  expect(clashes).toEqual([]);
+});
+
 describe('validateRecipe', () => {
   const broken = (change: (r: Recipe) => void): Recipe => {
     const copy = structuredClone(breakfastPuffs);
