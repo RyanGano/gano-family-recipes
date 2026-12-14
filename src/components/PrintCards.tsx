@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { Recipe } from '../api/types';
 import { scaleIngredient, yieldLine } from '../lib/format';
 import { useScale } from '../lib/prefs';
@@ -6,14 +7,33 @@ import { applyPicks, usePicks } from '../lib/choices';
 import { go, href } from '../lib/route';
 import { useRecipe, useRecipeList } from '../lib/useRecipes';
 import { useStored } from '../lib/storage';
-import { CARD_SIZES, dealCards, pairs, parseCardSize, parseCardSteps, type Block, type CardSize, type CardSteps } from '../lib/printCards';
-import { createPortal } from 'react-dom';
+import {
+  CARD_SIZES,
+  cardsFor,
+  dealCards,
+  fits,
+  pairs,
+  parseCardSize,
+  parseCardSteps,
+  sheets,
+  toCards,
+  type Block,
+  type CardSize,
+  type CardSteps,
+} from '../lib/printCards';
 import { Amount } from './Amount';
+
+/** One printed side of a card, ready to place on a page. */
+interface Side {
+  key: string;
+  node: ReactNode;
+}
 
 /**
  * /print/<slug>/<slug>...: the recipes' ingredients and directions on real-size index cards,
- * a few to a letter page with dashed lines to cut along. On screen it is a preview with the
- * controls; printed, only the cards come out.
+ * a few to a letter page with dashed lines to cut along. Pages come in pairs, the cards'
+ * fronts then their backs in the same places, for a printer set to print both sides. On
+ * screen it is a preview with the controls; printed, only the pages come out.
  */
 export function PrintCards({ slugs }: { slugs: string[] }) {
   const [size, setSize] = useStored<CardSize>('printCardSize', parseCardSize, '4x6');
@@ -22,6 +42,13 @@ export function PrintCards({ slugs }: { slugs: string[] }) {
   const others = list.kind === 'ready' ? list.value.filter((r) => !slugs.includes(r.slug)).sort((a, b) => a.title.localeCompare(b.title)) : [];
   const titleOf = (slug: string) => (list.kind === 'ready' ? list.value.find((r) => r.slug === slug)?.title : undefined) ?? slug;
   const back = slugs.length === 1 ? { label: '← Back to the recipe', to: href({ kind: 'recipe', slug: slugs[0] }) } : { label: '← Recipe box', to: href({ kind: 'box' }) };
+
+  // Each recipe lays itself out, unseen, and hands back its sides; the pages are dealt from those.
+  const [laid, setLaid] = useState<Record<string, Side[]>>({});
+  const onLaid = useCallback((slug: string, sides: Side[]) => setLaid((l) => ({ ...l, [slug]: sides })), []);
+  const cards = slugs.flatMap((slug) => toCards(laid[slug] ?? []));
+  const pages = sheets(cards, CARD_SIZES[size].perPage);
+  const perPage = CARD_SIZES[size].perPage;
 
   return (
     <div className="print-page">
@@ -37,8 +64,8 @@ export function PrintCards({ slugs }: { slugs: string[] }) {
         <div className="index-card print-controls__card">
           <h1 className="hand-title">Print recipe cards</h1>
           <p className="print-controls__hint">
-            Cut along the dashed lines. A {CARD_SIZES[size].label.toLowerCase()} fits {CARD_SIZES[size].perPage} to a page; a long recipe
-            carries on to a second card.
+            Each recipe gets a card, front and back: {perPage} fronts to a page, then a page of their backs. Print on both sides,
+            flipping on the long edge, then cut along the dashed lines.
           </p>
           <div className="print-controls__row" role="group" aria-label="Card size">
             {(Object.keys(CARD_SIZES) as CardSize[]).map((s) => (
@@ -60,25 +87,32 @@ export function PrintCards({ slugs }: { slugs: string[] }) {
             ))}
           </div>
           <ul className="print-controls__list" aria-label="Recipes to print">
-            {slugs.map((slug) => (
-              <li key={slug}>
-                <span>{titleOf(slug)}</span>
-                {slugs.length > 1 && (
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label={`Take ${titleOf(slug)} off the page`}
-                    onClick={() => go({ kind: 'print', slugs: slugs.filter((s) => s !== slug) }, { replace: true })}
-                  >
-                    ✕
-                  </button>
-                )}
-              </li>
-            ))}
+            {slugs.map((slug) => {
+              const many = cardsFor(laid[slug]?.length ?? 0) > 1;
+              return (
+                <li key={slug}>
+                  <span>
+                    {titleOf(slug)}
+                    {many && <span className="print-controls__note"> · takes {cardsFor(laid[slug].length)} cards</span>}
+                    {laid[slug]?.length === 0 && <span className="print-controls__note"> · not in the recipe box</span>}
+                  </span>
+                  {slugs.length > 1 && (
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`Take ${titleOf(slug)} off the page`}
+                      onClick={() => go({ kind: 'print', slugs: slugs.filter((s) => s !== slug) }, { replace: true })}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           {others.length > 0 && (
             <label className="print-controls__add">
-              <span>Fill the page with another recipe</span>
+              <span>Add another recipe</span>
               <select
                 value=""
                 onChange={(e) => e.target.value && go({ kind: 'print', slugs: [...slugs, e.target.value] }, { replace: true })}
@@ -92,28 +126,70 @@ export function PrintCards({ slugs }: { slugs: string[] }) {
               </select>
             </label>
           )}
+          <p className="print-controls__count">
+            {cards.length} {cards.length === 1 ? 'card' : 'cards'} · {pages.length * 2} pages
+          </p>
         </div>
       </div>
 
+      {slugs.map((slug) => (
+        <RecipeCards key={slug} slug={slug} size={size} steps={steps} onLaid={onLaid} />
+      ))}
+
       <div className={`print-sheet print-sheet--${size}`}>
-        {slugs.map((slug) => (
-          <RecipeCards key={slug} slug={slug} size={size} steps={steps} />
+        {pages.map((page, n) => (
+          <Fragment key={n}>
+            <div className="print-paper" aria-label={`Page ${n * 2 + 1}: card fronts`}>
+              <p className="print-paper__label">Page {n * 2 + 1} · fronts</p>
+              {page.map((card) => (
+                <Fragment key={card.front.key}>{card.front.node}</Fragment>
+              ))}
+            </div>
+            <div className="print-paper" aria-label={`Page ${n * 2 + 2}: card backs`}>
+              <p className="print-paper__label">Page {n * 2 + 2} · backs</p>
+              {page.map((card) =>
+                card.back ? (
+                  <Fragment key={card.back.key}>{card.back.node}</Fragment>
+                ) : (
+                  <section key={`${card.front.key}/back`} className="pcard pcard--back" aria-label="Blank back" />
+                ),
+              )}
+            </div>
+          </Fragment>
         ))}
       </div>
     </div>
   );
 }
 
-function RecipeCards({ slug, size, steps }: { slug: string; size: CardSize; steps: CardSteps }) {
+function RecipeCards({
+  slug,
+  size,
+  steps,
+  onLaid,
+}: {
+  slug: string;
+  size: CardSize;
+  steps: CardSteps;
+  onLaid: (slug: string, sides: Side[]) => void;
+}) {
   const loaded = useRecipe(slug);
   const [picks] = usePicks(slug);
   const [scale] = useScale(slug);
-  if (loaded.kind === 'loading') return null;
-  if (loaded.kind === 'missing') return <p className="print-missing">“{slug}” isn't in the recipe box.</p>;
-  const recipe = loaded.value;
+  const missing = loaded.kind === 'missing';
+  useLayoutEffect(() => {
+    if (missing) onLaid(slug, []);
+  }, [missing, slug, onLaid]);
   // Short steps are the recipe's quick steps, picked through the cook's choices like the full ones.
-  const chosen = steps === 'short' && recipe.quickSteps?.length ? { ...recipe, steps: recipe.quickSteps } : recipe;
-  return <CardsFor recipe={applyPicks(chosen, picks)} scale={scale} size={size} />;
+  const recipe = useMemo(() => {
+    if (loaded.kind !== 'ready') return undefined;
+    const r = loaded.value;
+    return applyPicks(steps === 'short' && r.quickSteps?.length ? { ...r, steps: r.quickSteps } : r, picks);
+  }, [loaded, steps, picks]);
+  const laidOut = useCallback((sides: Side[]) => onLaid(slug, sides), [onLaid, slug]);
+  if (!recipe) return null;
+  // A new key starts the fitting over whenever what goes on the card changes.
+  return <CardsFor key={`${size}|${steps}|${scale}|${JSON.stringify(picks)}`} recipe={recipe} scale={scale} size={size} onLaid={laidOut} />;
 }
 
 /** The pieces of the card, in reading order: what `dealCards` splits across cards. */
@@ -162,33 +238,57 @@ function blocksOf(recipe: Recipe, scale: number): { node: ReactNode; keepWithNex
 }
 
 /**
- * One recipe's cards. The blocks are first laid out, unseen, on a card of the chosen size to
- * measure them; then they are dealt onto as many cards as they need.
+ * One recipe's sides. The blocks are laid out, unseen, on a card of the chosen size and dealt
+ * onto sides. A recipe that needs more than a card's two sides tries smaller type, down to the
+ * size's smallest readable one, and keeps the largest type that needs the fewest cards.
  */
-function CardsFor({ recipe, scale, size }: { recipe: Recipe; scale: number; size: CardSize }) {
+function CardsFor({
+  recipe,
+  scale,
+  size,
+  onLaid,
+}: {
+  recipe: Recipe;
+  scale: number;
+  size: CardSize;
+  onLaid: (sides: Side[]) => void;
+}) {
   const blocks = useMemo(() => blocksOf(recipe, scale), [recipe, scale]);
+  const levels = useMemo(() => fits(size), [size]);
   const measure = useRef<HTMLDivElement>(null);
-  const [cards, setCards] = useState<number[][] | null>(null);
+  const [fontsReady, setFontsReady] = useState(!document.fonts);
+  const [level, setLevel] = useState(0);
+  const tries = useRef<{ fit: number; dealt: number[][] }[]>([]);
+  const report = useRef(onLaid);
+  report.current = onLaid;
 
   useLayoutEffect(() => {
+    // The card's hand-written title font may still be on its way; measure once it lands.
     let live = true;
-    const deal = () => {
-      const root = measure.current;
-      if (!live || !root) return;
-      const [firstBody, restBody, flow] = root.querySelectorAll<HTMLElement>('[data-measure]');
-      const heights: Block[] = [...flow.children].map((el, i) => ({
-        height: (el as HTMLElement).getBoundingClientRect().height,
-        keepWithNext: blocks[i].keepWithNext,
-      }));
-      setCards(dealCards(heights, firstBody.clientHeight, restBody.clientHeight));
-    };
-    deal();
-    // The card's hand-written title font may still be on its way; measure again once it lands.
-    document.fonts?.ready.then(deal);
+    document.fonts?.ready.then(() => live && setFontsReady(true));
     return () => {
       live = false;
     };
-  }, [blocks, size]);
+  }, []);
+
+  useLayoutEffect(() => {
+    const root = measure.current;
+    if (!fontsReady || !root) return;
+    const [firstBody, restBody, flow] = root.querySelectorAll<HTMLElement>('[data-measure]');
+    const heights: Block[] = [...flow.children].map((el, i) => ({
+      height: el.getBoundingClientRect().height,
+      keepWithNext: blocks[i].keepWithNext,
+    }));
+    const dealt = dealCards(heights, firstBody.clientHeight, restBody.clientHeight);
+    tries.current.push({ fit: levels[level], dealt });
+    if (cardsFor(dealt.length) > 1 && level < levels.length - 1) {
+      setLevel(level + 1);
+      return;
+    }
+    const fewest = Math.min(...tries.current.map((t) => cardsFor(t.dealt.length)));
+    const best = tries.current.find((t) => cardsFor(t.dealt.length) === fewest)!;
+    report.current(best.dealt.map((indexes, n) => ({ key: `${recipe.slug}/${n}`, node: side(indexes, n, best.dealt.length, best.fit) })));
+  }, [fontsReady, level, blocks, levels]);
 
   const head = (first: boolean) => (
     <header className="pcard__head">
@@ -206,46 +306,50 @@ function CardsFor({ recipe, scale, size }: { recipe: Recipe; scale: number; size
     </header>
   );
 
-  const dealt = cards ?? [blocks.map((_, i) => i)];
-  return (
-    <>
-      {/* Kept out of the preview, which a phone shrinks, so it measures at true size. */}
-      {createPortal(
-        <div ref={measure} className={`print-measure print-sheet--${size}`} aria-hidden>
-          <section className="pcard">
-            {head(true)}
-            <div className="pcard__body" data-measure />
-          </section>
-          <section className="pcard">
-            {head(false)}
-            <div className="pcard__body" data-measure />
-          </section>
-          <section className="pcard">
-            <div className="pcard__flow" data-measure>
-              {blocks.map((b, i) => (
-                <div key={i}>{b.node}</div>
-              ))}
-            </div>
-          </section>
-        </div>,
-        document.body,
-      )}
-      {dealt.map((indexes, n) => (
-        <section key={n} className="pcard" aria-label={`${recipe.title}, card ${n + 1} of ${dealt.length}`}>
-          {head(n === 0)}
-          <div className="pcard__body">
-            {indexes.map((i) => (
-              <div key={i}>{blocks[i].node}</div>
-            ))}
-          </div>
-          {dealt.length > 1 && (
-            <footer className="pcard__foot">
-              {n + 1} of {dealt.length}
-              {n + 1 < dealt.length && ' · continued on next card'}
-            </footer>
-          )}
-        </section>
-      ))}
-    </>
+  const fitStyle = (fit: number) => ({ '--fit': fit }) as CSSProperties;
+
+  function side(indexes: number[], n: number, total: number, fit: number) {
+    const back = n % 2 === 1;
+    const more = n + 1 < total;
+    const foot = more ? (back ? 'continued on the next card' : 'continued on the back') : '';
+    const cardNote = total > 2 ? `card ${Math.floor(n / 2) + 1} of ${cardsFor(total)}` : '';
+    const words = [cardNote, foot].filter(Boolean).join(' · ');
+    return (
+      <section
+        className={`pcard ${back ? 'pcard--back' : ''}`}
+        style={fitStyle(fit)}
+        aria-label={`${recipe.title}, ${back ? 'back' : 'front'}${total > 2 ? ` of card ${Math.floor(n / 2) + 1}` : ''}`}
+      >
+        {head(n === 0)}
+        <div className="pcard__body">
+          {indexes.map((i) => (
+            <div key={i}>{blocks[i].node}</div>
+          ))}
+        </div>
+        {words && <footer className="pcard__foot">{words}</footer>}
+      </section>
+    );
+  }
+
+  return createPortal(
+    <div ref={measure} className={`print-measure print-sheet--${size}`} style={fitStyle(levels[level])} aria-hidden>
+      <section className="pcard">
+        {head(true)}
+        <div className="pcard__body" data-measure />
+      </section>
+      <section className="pcard">
+        {head(false)}
+        <div className="pcard__body" data-measure />
+      </section>
+      <section className="pcard">
+        <div className="pcard__flow" data-measure>
+          {blocks.map((b, i) => (
+            <div key={i}>{b.node}</div>
+          ))}
+        </div>
+      </section>
+    </div>,
+    // Kept out of the preview, which a phone shrinks, so it measures at true size.
+    document.body,
   );
 }

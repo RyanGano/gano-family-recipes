@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { dealCards, pairs } from './printCards';
+import { dealCards, fits, pairs, sheets, toCards } from './printCards';
 import { href, parseRoute } from './route';
 
 describe('dealCards', () => {
@@ -45,5 +45,53 @@ describe('print route', () => {
 
   it('sends a bare /print to the recipe box', () => {
     expect(parseRoute('/print')).toEqual({ kind: 'box' });
+  });
+});
+
+describe('front and back pages', () => {
+  /** Each recipe as one card: its front side and its back side. */
+  const recipes = (n: number) => Array.from({ length: n }, (_, i) => toCards([`front ${i + 1}`, `back ${i + 1}`])[0]);
+  const pages = (n: number, perPage: number) =>
+    sheets(recipes(n), perPage).flatMap((page) => [page.map((c) => c.front), page.map((c) => c.back)]);
+
+  it('prints one recipe as a page of its front and a page of its back', () => {
+    expect(pages(1, 3)).toEqual([['front 1'], ['back 1']]);
+  });
+
+  it('puts three recipes on one page of fronts and one of backs', () => {
+    expect(pages(3, 3)).toEqual([
+      ['front 1', 'front 2', 'front 3'],
+      ['back 1', 'back 2', 'back 3'],
+    ]);
+  });
+
+  it('prints seven recipes as six pages, fronts then backs, three to a page', () => {
+    expect(pages(7, 3)).toEqual([
+      ['front 1', 'front 2', 'front 3'],
+      ['back 1', 'back 2', 'back 3'],
+      ['front 4', 'front 5', 'front 6'],
+      ['back 4', 'back 5', 'back 6'],
+      ['front 7'],
+      ['back 7'],
+    ]);
+  });
+
+  it('leaves the back blank for a recipe that fits on the front', () => {
+    expect(toCards(['front'])).toEqual([{ front: 'front', back: undefined }]);
+  });
+
+  it('gives a recipe too long for one card a second card', () => {
+    expect(toCards(['a', 'b', 'c'])).toEqual([
+      { front: 'a', back: 'b' },
+      { front: 'c', back: undefined },
+    ]);
+  });
+});
+
+describe('fits', () => {
+  it('shrinks the type no smaller than the card size allows', () => {
+    expect(fits('4x6')[0]).toBe(1);
+    expect(Math.min(...fits('4x6'))).toBeGreaterThanOrEqual(0.85);
+    expect(Math.min(...fits('3x5'))).toBeGreaterThanOrEqual(0.88);
   });
 });
