@@ -31,6 +31,10 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
 
   for (const i of recipe.ingredients) {
     if (!sections.has(i.section)) say(`Ingredient "${i.id}" is in section "${i.section}", which isn't in the section list.`);
+    // A counted ingredient ("2 large eggs") shows `name` for every amount but exactly 1.
+    if (!i.unit && i.quantity != null && i.singular != null && i.singular.trim().toLowerCase() === i.name.trim().toLowerCase()) {
+      say(`Ingredient "${i.id}" has the same name and singular ("${i.name}"). The name is the plural, shown for every amount but 1: "2 ${i.name}" reads wrong.`);
+    }
   }
   const quick = recipe.quickSteps ?? [];
   if (!quick.length) say('The recipe has no quick steps (quickSteps) for an experienced cook.');

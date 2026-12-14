@@ -26,6 +26,7 @@ import { breakfastPuffs } from './recipes/breakfast-puffs';
 import { orangeTwists } from './recipes/orange-twists';
 import { creamCheeseMints } from './recipes/cream-cheese-mints';
 import { chocolateChipCookies } from './recipes/chocolate-chip-cookies';
+import { gingersnapCookies } from './recipes/gingersnap-cookies';
 import { validateRecipe } from '../lib/validate';
 import type { Recipe } from './types';
 
@@ -111,6 +112,13 @@ describe('validateRecipe', () => {
     ]);
   });
 
+  it('reports a counted ingredient whose name is not the plural', () => {
+    const r = broken((x) => (x.ingredients.find((i) => i.id === 'eggs')!.name = 'egg'));
+    expect(validateRecipe(r, box)).toEqual([
+      'Ingredient "eggs" has the same name and singular ("egg"). The name is the plural, shown for every amount but 1: "2 egg" reads wrong.',
+    ]);
+  });
+
   it('reports a slug that another recipe already uses', () => {
     const r = broken((x) => (x.slug = 'sugar-cookies'));
     expect(validateRecipe(r, box)).toContain('Another recipe in the box already uses the slug "sugar-cookies".');
@@ -134,6 +142,12 @@ describe('amount formatting', () => {
     expect(scaleIngredient(salt, { scale: 2 }).amount).toBe('1 teaspoon');
     const eggs = breakfastPuffs.ingredients.find((i) => i.id === 'eggs')!;
     expect(scaleIngredient(eggs, { scale: 0.5 })).toEqual({ amount: '1', name: 'egg', note: undefined });
+  });
+
+  it('says "large eggs" when Gingersnap Cookies is doubled', () => {
+    const egg = gingersnapCookies.ingredients.find((i) => i.id === 'egg')!;
+    expect(scaleIngredient(egg, { scale: 1 })).toEqual({ amount: '1', name: 'large egg', note: undefined });
+    expect(scaleIngredient(egg, { scale: 2 })).toEqual({ amount: '2', name: 'large eggs', note: undefined });
   });
 
   it('shows a third of the milk for alternating additions', () => {

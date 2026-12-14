@@ -25,7 +25,7 @@ export const gingersnapCookies: Recipe = {
   ingredients: [
     { id: 'shortening', section: 'Dough', quantity: 0.75, unit: 'cup', name: 'shortening' },
     { id: 'sugar', section: 'Dough', quantity: 1, unit: 'cup', name: 'sugar' },
-    { id: 'egg', section: 'Dough', quantity: 1, name: 'large egg', singular: 'large egg' },
+    { id: 'egg', section: 'Dough', quantity: 1, name: 'large eggs', singular: 'large egg' },
     { id: 'molasses', section: 'Dough', quantity: 0.25, unit: 'cup', name: 'molasses', buy: true },
     { id: 'flour', section: 'Dough', quantity: 2, unit: 'cup', name: 'all-purpose flour' },
     { id: 'ginger', section: 'Dough', quantity: 1, unit: 'tablespoon', name: 'ground ginger' },
@@ -109,16 +109,17 @@ export const gingersnapCookies: Recipe = {
       id: 'bake',
       section: 'Baking',
       title: 'Bake',
-      text: 'Bake at 350°F for 15 minutes.',
+      text: 'Bake at 350°F for 12–15 minutes.',
       temperature: { degrees: 350, unit: 'F' },
       timers: [
         {
           label: 'Bake gingersnaps',
-          seconds: 900,
+          seconds: 720,
+          maxSeconds: 900,
           doneWhen: 'crackly tops, still a little soft in the middle',
         },
       ],
-      tip: 'Bake one sheet at a time on the middle rack. They should come out with crackly tops and still a little soft in the middle; they firm up as they cool. Ovens vary, so peek at them a minute or two early the first time.',
+      tip: 'Bake one sheet at a time on the middle rack. They should come out with crackly tops and still a little soft in the middle; they firm up as they cool.',
     },
     {
       id: 'cool',
@@ -157,13 +158,14 @@ export const gingersnapCookies: Recipe = {
       id: 'quick-bake',
       section: 'Baking',
       title: 'Shape and bake',
-      text: 'Roll the dough into 1½-inch balls, coat them in sugar, and set them 2 inches apart on an ungreased sheet. Bake 15 minutes.',
+      text: 'Roll the dough into 1½-inch balls, coat them in sugar, and set them 2 inches apart on an ungreased sheet. Bake 12–15 minutes.',
       uses: [{ ref: 'rolling-sugar' }],
       temperature: { degrees: 350, unit: 'F' },
       timers: [
         {
           label: 'Bake gingersnaps',
-          seconds: 900,
+          seconds: 720,
+          maxSeconds: 900,
           doneWhen: 'crackly tops, still a little soft in the middle',
         },
       ],
