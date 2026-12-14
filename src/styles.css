@@ -3090,7 +3090,45 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 24px;
+}
+
+/* One letter page. On screen, a sheet of paper; printed, the page's own margins frame it. */
+.print-paper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 0.25in;
+  width: 8.5in;
+  min-height: 11in;
+  padding: 0.5in;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.print-paper__label {
+  margin: -0.4in 0 0;
+  height: 0.15in;
+  align-self: flex-start;
+  font-family: var(--type);
+  font-size: 9pt;
+  color: var(--ink-soft);
+}
+
+/* The back of a card is cut out by its front's lines, so it gets none of its own. */
+.print-sheet .pcard--back {
+  border-color: var(--paper-shade);
+}
+
+.print-controls__note,
+.print-controls__count {
+  color: var(--ink-soft);
+}
+
+.print-controls__count {
+  margin: 12px 0 0;
+  font-family: var(--type);
+  font-size: 0.9rem;
 }
 
 /* Laid out unseen at full size so the cards can be measured. */
@@ -3115,15 +3153,13 @@ button {
   border: 1px dashed var(--ink-soft);
   color: var(--ink);
   font-family: var(--serif);
-  font-size: var(--card-font);
+  font-size: calc(var(--card-font) * var(--fit, 1));
   line-height: 1.3;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
-.print-sheet .pcard {
-  box-shadow: var(--shadow);
-}
+
 
 .pcard__head {
   flex: none;
@@ -3137,7 +3173,7 @@ button {
 .pcard__title {
   margin: 0;
   font-family: var(--hand);
-  font-size: var(--card-title);
+  font-size: calc(var(--card-title) * var(--fit, 1));
   font-weight: 700;
   line-height: 1.05;
 }
@@ -3216,9 +3252,9 @@ button {
 }
 
 /* A phone shows the cards shrunk to fit; they still print full size. */
-@media screen and (max-width: 620px) {
+@media screen and (max-width: 900px) {
   .print-sheet {
-    zoom: 0.55;
+    zoom: 0.42;
   }
 }
 
@@ -3251,7 +3287,27 @@ button {
     padding: 0;
   }
 
-  .print-sheet .pcard {
+  .print-sheet {
+    display: block;
+  }
+
+  .print-paper {
+    width: auto;
+    min-height: 0;
+    padding: 0;
     box-shadow: none;
+    break-after: page;
+  }
+
+  .print-paper:last-child {
+    break-after: auto;
+  }
+
+  .print-paper__label {
+    display: none;
+  }
+
+  .print-sheet .pcard--back {
+    border-color: transparent;
   }
 }
