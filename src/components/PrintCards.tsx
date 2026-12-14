@@ -4,7 +4,7 @@ import type { Recipe } from '../api/types';
 import { scaleIngredient, yieldLine } from '../lib/format';
 import { useScale } from '../lib/prefs';
 import { applyPicks, usePicks } from '../lib/choices';
-import { go, href } from '../lib/route';
+import { go, href, MAX_COPIES, type PrintItem } from '../lib/route';
 import { useRecipe, useRecipeList } from '../lib/useRecipes';
 import { useStored } from '../lib/storage';
 import {
@@ -35,7 +35,11 @@ interface Side {
  * fronts then their backs in the same places, for a printer set to print both sides. On
  * screen it is a preview with the controls; printed, only the pages come out.
  */
-export function PrintCards({ slugs }: { slugs: string[] }) {
+export function PrintCards({ recipes }: { recipes: PrintItem[] }) {
+  const slugs = recipes.map((r) => r.slug);
+  const update = (next: PrintItem[]) => go({ kind: 'print', recipes: next }, { replace: true });
+  const setCopies = (slug: string, copies: number) =>
+    update(recipes.map((r) => (r.slug === slug ? { ...r, copies: Math.min(MAX_COPIES, Math.max(1, copies)) } : r)));
   const [size, setSize] = useStored<CardSize>('printCardSize', parseCardSize, '4x6');
   const [steps, setSteps] = useStored<CardSteps>('printCardSteps', parseCardSteps, 'short');
   const list = useRecipeList();
@@ -46,7 +50,10 @@ export function PrintCards({ slugs }: { slugs: string[] }) {
   // Each recipe lays itself out, unseen, and hands back its sides; the pages are dealt from those.
   const [laid, setLaid] = useState<Record<string, Side[]>>({});
   const onLaid = useCallback((slug: string, sides: Side[]) => setLaid((l) => ({ ...l, [slug]: sides })), []);
-  const cards = slugs.flatMap((slug) => toCards(laid[slug] ?? []));
+  // Copies of a recipe sit next to each other, a long recipe's cards kept in order within each copy.
+  const cards = recipes.flatMap(({ slug, copies }) =>
+    Array.from({ length: copies }, (_, c) => toCards((laid[slug] ?? []).map((side) => ({ ...side, key: `${side.key}#${c}` })))).flat(),
+  );
   const pages = sheets(cards, CARD_SIZES[size].perPage);
   const perPage = CARD_SIZES[size].perPage;
 
@@ -87,7 +94,7 @@ export function PrintCards({ slugs }: { slugs: string[] }) {
             ))}
           </div>
           <ul className="print-controls__list" aria-label="Recipes to print">
-            {slugs.map((slug) => {
+            {recipes.map(({ slug, copies }) => {
               const many = cardsFor(laid[slug]?.length ?? 0) > 1;
               return (
                 <li key={slug}>
@@ -96,12 +103,35 @@ export function PrintCards({ slugs }: { slugs: string[] }) {
                     {many && <span className="print-controls__note"> · takes {cardsFor(laid[slug].length)} cards</span>}
                     {laid[slug]?.length === 0 && <span className="print-controls__note"> · not in the recipe box</span>}
                   </span>
+                  <span className="print-copies" role="group" aria-label={`Copies of ${titleOf(slug)}`}>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`One fewer copy of ${titleOf(slug)}`}
+                      disabled={copies <= 1}
+                      onClick={() => setCopies(slug, copies - 1)}
+                    >
+                      −
+                    </button>
+                    <span className="print-copies__n" aria-live="polite">
+                      {copies} {copies === 1 ? 'copy' : 'copies'}
+                    </span>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`One more copy of ${titleOf(slug)}`}
+                      disabled={copies >= MAX_COPIES}
+                      onClick={() => setCopies(slug, copies + 1)}
+                    >
+                      +
+                    </button>
+                  </span>
                   {slugs.length > 1 && (
                     <button
                       type="button"
                       className="icon-btn"
                       aria-label={`Take ${titleOf(slug)} off the page`}
-                      onClick={() => go({ kind: 'print', slugs: slugs.filter((s) => s !== slug) }, { replace: true })}
+                      onClick={() => update(recipes.filter((r) => r.slug !== slug))}
                     >
                       ✕
                     </button>
@@ -115,7 +145,7 @@ export function PrintCards({ slugs }: { slugs: string[] }) {
               <span>Add another recipe</span>
               <select
                 value=""
-                onChange={(e) => e.target.value && go({ kind: 'print', slugs: [...slugs, e.target.value] }, { replace: true })}
+                onChange={(e) => e.target.value && update([...recipes, { slug: e.target.value, copies: 1 }])}
               >
                 <option value="">Add a recipe…</option>
                 {others.map((r) => (
