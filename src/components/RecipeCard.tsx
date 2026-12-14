@@ -23,6 +23,7 @@ import { applyPicks, noteText, usePicks } from '../lib/choices';
 import { liveHost, type RecipeHost } from '../lib/recipeHost';
 import { useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
 import { CookPhotoShare } from './CookPhotoShare';
+import { QrDialog } from './QrCode';
 
 /** The classic recipe card: ingredients and directions on lined paper. */
 export function RecipeCard({ slug }: { slug: string }) {
@@ -70,6 +71,8 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
   const hero = recipe.photos?.[0];
   const photoCount = recipe.photos?.length ?? 0;
   const [viewing, setViewing] = useState(false);
+  const [showingQr, setShowingQr] = useState(false);
+  const recipeUrl = linkTo(href({ kind: 'recipe', slug: recipe.slug }));
 
   return (
     <div className="card-page">
@@ -83,7 +86,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
               link={() => ({
                 title: recipe.title,
                 text: `${recipe.title} from the Gano Family Recipe Box`,
-                url: linkTo(href({ kind: 'recipe', slug: recipe.slug })),
+                url: recipeUrl,
               })}
             />
           )}
@@ -143,6 +146,17 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
             </a>
           )}
         </div>
+
+        {!host.draft && (
+          <div className="card-tools">
+            <a className="btn btn--ghost" href={href({ kind: 'print', slugs: [recipe.slug] })}>
+              🖨 Print a recipe card
+            </a>
+            <button type="button" className="btn btn--ghost" onClick={() => setShowingQr(true)}>
+              ▦ Show QR code
+            </button>
+          </div>
+        )}
 
         <ScalePicker recipe={recipe} scale={scale} onChange={setScale} />
         <ChoicePicker recipe={recipe} picks={picks} onChange={setPicks} />
@@ -245,6 +259,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
 
         {viewing && recipe.photos && <PhotoViewer title={recipe.title} photos={recipe.photos} onClose={() => setViewing(false)} />}
       </article>
+      {showingQr && <QrDialog title={recipe.title} url={recipeUrl} onClose={() => setShowingQr(false)} />}
     </div>
   );
 }

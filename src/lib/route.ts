@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
  *   /                          recipe box
  *   /recipe/<slug>             recipe card
  *   /recipe/<slug>/cook/<n>    cook mode, step n (0 = "gather" screen)
+ *   /print/<slug>[/<slug>...]  printable recipe cards for one or more recipes
  *   /share                     "Share a recipe": start
  *   /share/<id>                a recipe sent in: whatever step it is at
  *   /share/<id>/cook/<n>       its draft in cook mode
@@ -18,6 +19,7 @@ export type Route =
   | { kind: 'box' }
   | { kind: 'recipe'; slug: string }
   | { kind: 'cook'; slug: string; step: number }
+  | { kind: 'print'; slugs: string[] }
   | { kind: 'share-start' }
   | { kind: 'share'; id: string }
   | { kind: 'share-cook'; id: string; step: number }
@@ -40,6 +42,7 @@ export function parseRoute(path: string): Route {
     }
     return { kind: 'recipe', slug: parts[1] };
   }
+  if (parts[0] === 'print' && parts[1]) return { kind: 'print', slugs: [...new Set(parts.slice(1))] };
   if (parts[0] === 'share') {
     if (!parts[1]) return { kind: 'share-start' };
     if (parts[2] === 'cook') return { kind: 'share-cook', id: parts[1], step: stepOf(parts[3]) };
@@ -62,6 +65,8 @@ export function href(route: Route): string {
       return `/recipe/${encodeURIComponent(route.slug)}`;
     case 'cook':
       return `/recipe/${encodeURIComponent(route.slug)}/cook/${route.step}`;
+    case 'print':
+      return `/print/${route.slugs.map(encodeURIComponent).join('/')}`;
     case 'share-start':
       return '/share';
     case 'share':

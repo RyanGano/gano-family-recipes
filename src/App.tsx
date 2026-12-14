@@ -1,6 +1,7 @@
 import { CookMode } from './components/CookMode';
 import { RecipeBox } from './components/RecipeBox';
 import { RecipeCard } from './components/RecipeCard';
+import { PrintCards } from './components/PrintCards';
 import { RingingAlert, TimerTray } from './components/TimerTray';
 import { useRoute } from './lib/route';
 import { TimersProvider } from './lib/timers';
@@ -42,6 +43,7 @@ export function App() {
       <TimersProvider>
         {route.kind === 'box' && <RecipeBox />}
         {route.kind === 'recipe' && <RecipeCard slug={route.slug} />}
+        {route.kind === 'print' && <PrintCards slugs={route.slugs} />}
         {route.kind === 'cook' && <CookMode slug={route.slug} step={route.step} />}
         {route.kind === 'share-start' && <ShareStart />}
         {route.kind === 'share' && <ShareFlow id={route.id} />}
@@ -50,7 +52,7 @@ export function App() {
         {route.kind === 'admin' && <AdminInbox />}
         {route.kind === 'admin-item' && <AdminReview id={route.id} />}
         {route.kind === 'admin-cook' && <AdminCook id={route.id} step={route.step} />}
-        {route.kind !== 'cook' && route.kind !== 'share-cook' && route.kind !== 'admin-cook' && <TimerTray placement="floating" />}
+        {route.kind !== 'cook' && route.kind !== 'share-cook' && route.kind !== 'admin-cook' && route.kind !== 'print' && <TimerTray placement="floating" />}
         <RingingAlert />
         <UpdateNotice />
       </TimersProvider>

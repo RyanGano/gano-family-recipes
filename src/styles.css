@@ -2941,3 +2941,317 @@ button {
 .share-track--wizard .is-now i {
   color: var(--ink);
 }
+
+/* ---------- recipe card tools: print and QR ---------- */
+.card-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.card-tools .btn {
+  min-height: 44px;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.qr-card {
+  position: relative;
+  width: min(360px, 100%);
+  padding: 18px 22px 20px;
+  text-align: center;
+}
+
+.qr-card__title {
+  font-size: 2rem;
+  margin: 0 28px 10px;
+}
+
+.qr-card__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: var(--ink);
+}
+
+.qr-code {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.qr-card__hint {
+  margin: 12px 0 4px;
+  color: var(--ink);
+}
+
+.qr-card__url {
+  margin: 0;
+  font-family: var(--type);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- printed recipe cards (/print/...) ---------- */
+.print-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(10px + var(--safe-top)) 12px calc(60px + var(--safe-bottom));
+}
+
+.print-controls__go {
+  min-height: 44px;
+  flex-direction: row;
+}
+
+.print-controls__card {
+  padding: 14px 18px 18px;
+  margin-bottom: 20px;
+}
+
+.print-controls__card .hand-title {
+  font-size: 2.2rem;
+}
+
+.print-controls__hint {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+}
+
+.print-controls__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.print-controls__row .chip {
+  padding: 0 14px;
+  font-size: 0.9rem;
+}
+
+.print-controls__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+
+.print-controls__list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--rule-blue);
+  color: var(--ink);
+}
+
+.print-controls__add {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.print-controls__add select {
+  font: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 2px solid var(--ink-soft);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+}
+
+.print-missing {
+  color: var(--on-wood);
+}
+
+/* A card is its real size: 1in is 96 CSS pixels on screen and an inch on paper. */
+.print-sheet,
+.print-measure {
+  --card-w: 6in;
+  --card-h: 4in;
+  --card-font: 9.5pt;
+  --card-title: 20pt;
+}
+
+.print-sheet--3x5 {
+  --card-w: 5in;
+  --card-h: 3in;
+  --card-font: 8pt;
+  --card-title: 16pt;
+}
+
+.print-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25in;
+}
+
+/* Laid out unseen at full size so the cards can be measured. */
+.print-measure {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--card-w);
+  height: var(--card-h);
+  padding: 0.18in 0.25in 0.22in;
+  overflow: hidden;
+  background: #fff;
+  border: 1px dashed var(--ink-soft);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--card-font);
+  line-height: 1.3;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.print-sheet .pcard {
+  box-shadow: var(--shadow);
+}
+
+.pcard__head {
+  flex: none;
+  border-bottom: 1.5px solid var(--rule-red);
+  margin-bottom: 0.06in;
+  padding-bottom: 0.03in;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.pcard__title {
+  margin: 0;
+  font-family: var(--hand);
+  font-size: var(--card-title);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.pcard__cont {
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.pcard__meta {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--ink-soft);
+}
+
+.pcard__body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pcard__flow {
+  flex: none;
+}
+
+.pcard__section {
+  margin: 0;
+  padding-top: 0.05in;
+  font-family: var(--type);
+  font-size: 0.95em;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pcard__sub {
+  margin: 0;
+  padding-top: 0.03in;
+  font-size: 1em;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.pcard__ings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 0.2in;
+  padding: 0.01in 0;
+}
+
+.pcard__ings .amt {
+  font-weight: 700;
+}
+
+.pcard__ings .ing-note {
+  color: var(--ink-soft);
+}
+
+.pcard__step {
+  margin: 0;
+  padding: 0.02in 0;
+}
+
+.pcard__num {
+  font-weight: 700;
+}
+
+.pcard__foot {
+  position: absolute;
+  right: 0.25in;
+  bottom: 0.05in;
+  font-family: var(--type);
+  font-size: 0.75em;
+  color: var(--ink-soft);
+}
+
+/* A phone shows the cards shrunk to fit; they still print full size. */
+@media screen and (max-width: 620px) {
+  .print-sheet {
+    zoom: 0.55;
+  }
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.5in;
+  }
+
+  body:has(.print-sheet) {
+    background: #fff;
+  }
+
+  body:has(.print-sheet) * {
+    visibility: hidden;
+  }
+
+  body:has(.print-sheet) .print-sheet,
+  body:has(.print-sheet) .print-sheet * {
+    visibility: visible;
+  }
+
+  .print-controls,
+  .print-measure {
+    display: none;
+  }
+
+  .print-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .print-sheet .pcard {
+    box-shadow: none;
+  }
+}
