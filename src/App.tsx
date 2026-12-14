@@ -43,7 +43,7 @@ export function App() {
       <TimersProvider>
         {route.kind === 'box' && <RecipeBox />}
         {route.kind === 'recipe' && <RecipeCard slug={route.slug} />}
-        {route.kind === 'print' && <PrintCards slugs={route.slugs} />}
+        {route.kind === 'print' && <PrintCards recipes={route.recipes} />}
         {route.kind === 'cook' && <CookMode slug={route.slug} step={route.step} />}
         {route.kind === 'share-start' && <ShareStart />}
         {route.kind === 'share' && <ShareFlow id={route.id} />}

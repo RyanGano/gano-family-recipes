@@ -149,7 +149,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
 
         {!host.draft && (
           <div className="card-tools">
-            <a className="btn btn--ghost" href={href({ kind: 'print', slugs: [recipe.slug] })}>
+            <a className="btn btn--ghost" href={href({ kind: 'print', recipes: [{ slug: recipe.slug, copies: 1 }] })}>
               🖨 Print a recipe card
             </a>
             <button type="button" className="btn btn--ghost" onClick={() => setShowingQr(true)}>

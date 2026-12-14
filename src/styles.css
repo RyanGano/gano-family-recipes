@@ -3120,6 +3120,33 @@ button {
   border-color: var(--paper-shade);
 }
 
+.print-controls__list li > span:first-child {
+  flex: 1;
+}
+
+.print-copies {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.print-copies .icon-btn {
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.print-copies .icon-btn:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
+
+.print-copies__n {
+  min-width: 4.5em;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
 .print-controls__note,
 .print-controls__count {
   color: var(--ink-soft);

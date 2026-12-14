@@ -36,11 +36,45 @@ describe('pairs', () => {
 
 describe('print route', () => {
   it('reads one or more recipes from the path, each once', () => {
-    expect(parseRoute('/print/sugar-cookies/fudge/sugar-cookies')).toEqual({ kind: 'print', slugs: ['sugar-cookies', 'fudge'] });
+    expect(parseRoute('/print/sugar-cookies/fudge/sugar-cookies')).toEqual({
+      kind: 'print',
+      recipes: [
+        { slug: 'sugar-cookies', copies: 1 },
+        { slug: 'fudge', copies: 1 },
+      ],
+    });
+  });
+
+  it('reads how many copies of each recipe', () => {
+    expect(parseRoute('/print/sugar-cookies~3/fudge')).toEqual({
+      kind: 'print',
+      recipes: [
+        { slug: 'sugar-cookies', copies: 3 },
+        { slug: 'fudge', copies: 1 },
+      ],
+    });
+  });
+
+  it('keeps a hand-typed copy count between 1 and 30', () => {
+    expect(parseRoute('/print/fudge~0/mints~500')).toEqual({
+      kind: 'print',
+      recipes: [
+        { slug: 'fudge', copies: 1 },
+        { slug: 'mints', copies: 30 },
+      ],
+    });
   });
 
   it('writes the path back', () => {
-    expect(href({ kind: 'print', slugs: ['sugar-cookies', 'fudge'] })).toBe('/print/sugar-cookies/fudge');
+    expect(
+      href({
+        kind: 'print',
+        recipes: [
+          { slug: 'sugar-cookies', copies: 3 },
+          { slug: 'fudge', copies: 1 },
+        ],
+      }),
+    ).toBe('/print/sugar-cookies~3/fudge');
   });
 
   it('sends a bare /print to the recipe box', () => {

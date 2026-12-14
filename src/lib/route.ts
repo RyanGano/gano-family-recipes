@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
  *   /                          recipe box
  *   /recipe/<slug>             recipe card
  *   /recipe/<slug>/cook/<n>    cook mode, step n (0 = "gather" screen)
- *   /print/<slug>[/<slug>...]  printable recipe cards for one or more recipes
+ *   /print/<slug>[~<n>]/...    printable recipe cards for one or more recipes, n copies each
  *   /share                     "Share a recipe": start
  *   /share/<id>                a recipe sent in: whatever step it is at
  *   /share/<id>/cook/<n>       its draft in cook mode
@@ -19,7 +19,7 @@ export type Route =
   | { kind: 'box' }
   | { kind: 'recipe'; slug: string }
   | { kind: 'cook'; slug: string; step: number }
-  | { kind: 'print'; slugs: string[] }
+  | { kind: 'print'; recipes: PrintItem[] }
   | { kind: 'share-start' }
   | { kind: 'share'; id: string }
   | { kind: 'share-cook'; id: string; step: number }
@@ -27,6 +27,25 @@ export type Route =
   | { kind: 'admin' }
   | { kind: 'admin-item'; id: string }
   | { kind: 'admin-cook'; id: string; step: number };
+
+/** A recipe on the print page and how many copies of its card to print. */
+export interface PrintItem {
+  slug: string;
+  copies: number;
+}
+
+export const MAX_COPIES = 30;
+
+/** "sugar-cookies~3" → 3 copies of sugar cookies; a bare slug is one copy. A recipe listed twice keeps its first entry. */
+function printItems(parts: string[]): PrintItem[] {
+  const items: PrintItem[] = [];
+  for (const part of parts) {
+    const [, slug, n] = /^(.+?)(?:~(\d+))?$/.exec(part)!;
+    const copies = Math.min(MAX_COPIES, Math.max(1, Number.parseInt(n ?? '1', 10) || 1));
+    if (!items.some((i) => i.slug === slug)) items.push({ slug, copies });
+  }
+  return items;
+}
 
 const stepOf = (part: string | undefined) => {
   const step = Number.parseInt(part ?? '0', 10);
@@ -42,7 +61,7 @@ export function parseRoute(path: string): Route {
     }
     return { kind: 'recipe', slug: parts[1] };
   }
-  if (parts[0] === 'print' && parts[1]) return { kind: 'print', slugs: [...new Set(parts.slice(1))] };
+  if (parts[0] === 'print' && parts[1]) return { kind: 'print', recipes: printItems(parts.slice(1)) };
   if (parts[0] === 'share') {
     if (!parts[1]) return { kind: 'share-start' };
     if (parts[2] === 'cook') return { kind: 'share-cook', id: parts[1], step: stepOf(parts[3]) };
@@ -66,7 +85,7 @@ export function href(route: Route): string {
     case 'cook':
       return `/recipe/${encodeURIComponent(route.slug)}/cook/${route.step}`;
     case 'print':
-      return `/print/${route.slugs.map(encodeURIComponent).join('/')}`;
+      return `/print/${route.recipes.map((r) => encodeURIComponent(r.slug) + (r.copies > 1 ? `~${r.copies}` : '')).join('/')}`;
     case 'share-start':
       return '/share';
     case 'share':
