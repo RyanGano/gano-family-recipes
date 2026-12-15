@@ -159,6 +159,15 @@ export function formatTimerLength(timer: { seconds: number; maxSeconds?: number 
   return unitA === unitB && !a.includes('hr') ? `${a.split(' ')[0]}–${b}` : `${a} – ${b}`;
 }
 
+/** When a range timer chimes and rings: "Chimes at 6 min, then every minute, to check. Rings at 10 min." */
+export function timerChimes(timer: { seconds: number; maxSeconds?: number; checkEverySeconds?: number }): string | undefined {
+  if (!timer.maxSeconds) return undefined;
+  const first = formatDuration(timer.seconds);
+  const every = timer.checkEverySeconds === 60 ? 'every minute' : timer.checkEverySeconds ? `every ${formatDuration(timer.checkEverySeconds)}` : '';
+  const chimes = every ? `Chimes at ${first}, then ${every}, to check.` : `Chimes at ${first} to check.`;
+  return `${chimes} Rings at ${formatDuration(timer.maxSeconds)}.`;
+}
+
 /** The up-front warning for recipes with night-before steps, or undefined. */
 export function nightBeforeNotice(recipe: Recipe): string | undefined {
   const ahead = recipe.steps.filter((s) => s.nightBefore);

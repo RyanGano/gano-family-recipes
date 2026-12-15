@@ -8,6 +8,7 @@ import {
   formatMinutes,
   formatTimerLength,
   nightBeforeNotice,
+  timerChimes,
   recipeStamps,
   scaleIngredient,
   scaleUse,
@@ -80,6 +81,15 @@ describe('validateRecipe', () => {
       t.maxSeconds = t.seconds - 1;
     });
     expect(validateRecipe(r, box).join()).toMatch(/ends before it starts/);
+  });
+
+  it('reports a repeating check on a timer with no range to repeat in', () => {
+    const r = broken((x) => {
+      const t = x.steps.find((s) => s.timers?.length)!.timers![0];
+      delete t.maxSeconds;
+      t.checkEverySeconds = 60;
+    });
+    expect(validateRecipe(r, box).join()).toMatch(/chimes every 60 sec, which needs a range longer than that/);
   });
 
   it('reports a recipe with no quick steps', () => {
@@ -173,6 +183,13 @@ describe('amount formatting', () => {
     expect(formatTimerLength({ seconds: 1200, maxSeconds: 1500 })).toBe('20–25 min');
     expect(formatTimerLength({ seconds: 30 })).toBe('30 sec');
     expect(formatTimerLength({ seconds: 80 })).toBe('1 min 20 sec');
+  });
+
+  it('says when a range timer chimes and rings', () => {
+    expect(timerChimes({ seconds: 30 })).toBeUndefined();
+    expect(timerChimes({ seconds: 1200, maxSeconds: 1500 })).toBe('Chimes at 20 min to check. Rings at 25 min.');
+    expect(timerChimes({ seconds: 360, maxSeconds: 600, checkEverySeconds: 60 })).toBe('Chimes at 6 min, then every minute, to check. Rings at 10 min.');
+    expect(timerChimes({ seconds: 600, maxSeconds: 1200, checkEverySeconds: 120 })).toBe('Chimes at 10 min, then every 2 min, to check. Rings at 20 min.');
   });
 });
 

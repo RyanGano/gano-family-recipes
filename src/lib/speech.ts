@@ -1,6 +1,6 @@
 import type { Recipe } from '../api/types';
 import type { CookStep } from './cookSteps';
-import { formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse, type ScaledLine } from './format';
+import { formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse, timerChimes, type ScaledLine } from './format';
 
 const GLYPHS: Record<string, string> = {
   '⅛': '1/8',
@@ -55,7 +55,10 @@ export function screenSpeech(recipe: Recipe, screens: CookStep[], index: number,
         .join(', then ')}.`,
     );
   }
-  for (const t of step.timers ?? []) parts.push(`Say start timer for a ${formatTimerLength(t)} timer.`);
+  for (const t of step.timers ?? []) {
+    parts.push(`Say start timer for a ${formatTimerLength(t)} timer.`);
+    if (t.checkEverySeconds) parts.push(timerChimes(t) ?? '');
+  }
   if (step.tip) parts.push(`Tip: ${step.tip}`);
   return forSpeech(parts.join(' '));
 }

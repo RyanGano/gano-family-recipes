@@ -71,6 +71,7 @@ Walk the instructions one sentence at a time and decide the cook-mode screens. F
 |---|---|---|
 | A duration: "mix 30 seconds", "simmer 10 min", "chill 1 hour" | Tap-to-start timer that keeps running across steps | `timers` |
 | A range: "20–25 minutes" | Range timer: chimes "check now" at the low end, rings at the high end | `timers[].maxSeconds` |
+| Testing again and again inside a range: "start testing at 6 minutes, then every minute" (candy stages) | Range timer that chimes at the low end and again every interval until it rings | `timers[].checkEverySeconds` with `maxSeconds` |
 | A doneness cue: "until golden", "until a toothpick comes out clean" | Shown with the timer and in the "time's up" alert | `timers[].doneWhen` |
 | Oven or stove heat | Temperature badge | `temperature` |
 | Additions in a set order, or alternating ("flour, some milk, …") | Numbered tap-off checklist with per-item amounts | `checklist` (with `use.fraction` and `use.label`) |

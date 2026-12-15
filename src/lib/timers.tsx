@@ -24,7 +24,10 @@ export interface ActiveTimer {
   totalMs: number;
   /** For ranges: ms *remaining* when the "check now" chime should fire. */
   checkAtRemainingMs?: number;
-  checked: boolean;
+  /** For ranges that chime more than once: ms between "check now" chimes. */
+  checkEveryMs?: number;
+  /** How many "check now" chimes have fired. */
+  checks: number;
   phase: TimerPhase;
 }
 
@@ -93,7 +96,8 @@ function parseTimer(raw: unknown): ActiveTimer | undefined {
     step: r.step,
     totalMs: r.totalMs,
     checkAtRemainingMs: typeof r.checkAtRemainingMs === 'number' ? r.checkAtRemainingMs : undefined,
-    checked: r.checked === true,
+    checkEveryMs: typeof r.checkEveryMs === 'number' && r.checkEveryMs > 0 ? r.checkEveryMs : undefined,
+    checks: typeof r.checks === 'number' ? r.checks : r.checked === true ? 1 : 0,
     phase,
   };
 }
@@ -101,6 +105,22 @@ function parseTimer(raw: unknown): ActiveTimer | undefined {
 function parseTimers(raw: unknown): ActiveTimer[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   return raw.map(parseTimer).filter((t): t is ActiveTimer => t !== undefined);
+}
+
+/**
+ * Moves a timer on to `now`: a running timer that has reached zero starts ringing, and one
+ * that has reached its next "check now" point counts the check and asks for a chime.
+ * Chimes missed while the page was closed count as one chime, not a burst.
+ */
+export function tick(timer: ActiveTimer, now: number): { timer: ActiveTimer; chime: boolean } {
+  if (timer.phase.kind !== 'running') return { timer, chime: false };
+  const left = timer.phase.endsAt - now;
+  if (left <= 0) return { timer: { ...timer, phase: { kind: 'ringing' } }, chime: false };
+  const first = timer.checkAtRemainingMs;
+  if (first === undefined || left > first) return { timer, chime: false };
+  const due = timer.checkEveryMs ? Math.floor((first - left) / timer.checkEveryMs) + 1 : 1;
+  if (due <= timer.checks) return { timer, chime: false };
+  return { timer: { ...timer, checks: due }, chime: true };
 }
 
 const TimersContext = createContext<TimersApi | null>(null);
@@ -121,20 +141,14 @@ export function TimersProvider({ children }: { children: ReactNode }) {
       const t = Date.now();
       setNow(t);
       let changed = false;
+      let chime = false;
       const next = timersRef.current.map((timer) => {
-        if (timer.phase.kind !== 'running') return timer;
-        const left = timer.phase.endsAt - t;
-        if (left <= 0) {
-          changed = true;
-          return { ...timer, phase: { kind: 'ringing' as const } };
-        }
-        if (!timer.checked && timer.checkAtRemainingMs !== undefined && left <= timer.checkAtRemainingMs) {
-          changed = true;
-          playChime();
-          return { ...timer, checked: true };
-        }
-        return timer;
+        const moved = tick(timer, t);
+        if (moved.timer !== timer) changed = true;
+        if (moved.chime) chime = true;
+        return moved.timer;
       });
+      if (chime) playChime();
       if (changed) setTimers(next);
     }, 250);
     return () => window.clearInterval(id);
@@ -175,7 +189,8 @@ export function TimersProvider({ children }: { children: ReactNode }) {
           step,
           totalMs,
           checkAtRemainingMs: timer.maxSeconds ? (timer.maxSeconds - timer.seconds) * 1000 : undefined,
-          checked: false,
+          checkEveryMs: timer.maxSeconds && timer.checkEverySeconds ? timer.checkEverySeconds * 1000 : undefined,
+          checks: 0,
           phase: { kind: 'running', endsAt: Date.now() + totalMs },
         };
         setTimers((all) => [...all.filter((t) => t.id !== id), fresh]);
