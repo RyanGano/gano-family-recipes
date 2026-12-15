@@ -11,8 +11,8 @@
 
 /** Index card sizes, by their inches. Both are printed landscape, stacked down a letter page. */
 export const CARD_SIZES = {
-  '4x6': { label: '4 × 6 card', perPage: 2, minFit: 0.85 },
-  '3x5': { label: '3 × 5 card', perPage: 3, minFit: 0.88 },
+  '4x6': { label: '4 × 6 card', perPage: 2, minFit: 0.85, width: 6, height: 4 },
+  '3x5': { label: '3 × 5 card', perPage: 3, minFit: 0.88, width: 5, height: 3 },
 } as const;
 
 export type CardSize = keyof typeof CARD_SIZES;
@@ -102,27 +102,42 @@ export function toCards<T>(sides: T[], folded = false): PrintCard<T>[] {
   return cards;
 }
 
-/** How many card places down a page a card takes: a folded card is two cards tall. */
-export const placesOf = (card: PrintCard<unknown>) => (card.kind === 'folded' ? 2 : 1);
+/** The letter page, in inches: its margins (kept small so two sideways folded 3 × 5s fit) and the gap left between cards. */
+export const PAGE = { width: 8.5, height: 11, margin: 0.35, gap: 0.25 };
 
 /**
- * Deals cards onto pairs of pages: a page of fronts with room for `perPage` cards, then a page
- * of the same cards' backs in the same places, so printing both sides (flipped on the long
- * edge) puts each back behind its front. Each card goes on the first page with room for it,
- * so a single card can fill the gap a folded one left on an earlier page.
+ * Whether a folded card of this size prints sideways: turned a quarter turn, it is as tall as
+ * the card is wide, so two fit down a page. A folded 3 × 5 (5 × 6) fits sideways; a folded
+ * 4 × 6 (6 × 8) would be 8 inches wide, too wide for the page, so it prints upright.
  */
-export function sheets<T>(cards: PrintCard<T>[], perPage: number): PrintCard<T>[][] {
+export const foldsSideways = (size: CardSize) => CARD_SIZES[size].height * 2 <= PAGE.width - PAGE.margin * 2;
+
+/** How tall a card stands on the page, in inches. */
+export function heightOf(card: PrintCard<unknown>, size: CardSize): number {
+  const { width, height } = CARD_SIZES[size];
+  if (card.kind === 'single') return height;
+  return foldsSideways(size) ? width : height * 2;
+}
+
+/**
+ * Deals cards onto pairs of pages: a page of fronts stacked down the page, then a page of the
+ * same cards' backs in the same places, so printing both sides (flipped on the long edge) puts
+ * each back behind its front. Each card goes on the first page with room for it, so a single
+ * card can fill a gap a folded one left on an earlier page.
+ */
+export function sheets<T>(cards: PrintCard<T>[], size: CardSize): PrintCard<T>[][] {
+  const room = PAGE.height - PAGE.margin * 2;
   const pages: PrintCard<T>[][] = [];
   const used: number[] = [];
   for (const card of cards) {
-    const places = Math.min(placesOf(card), perPage);
-    const at = used.findIndex((n) => n + places <= perPage);
+    const tall = heightOf(card, size);
+    const at = used.findIndex((n) => n + PAGE.gap + tall <= room + 1e-9);
     if (at === -1) {
       pages.push([card]);
-      used.push(places);
+      used.push(tall);
     } else {
       pages[at].push(card);
-      used[at] += places;
+      used[at] += PAGE.gap + tall;
     }
   }
   return pages;

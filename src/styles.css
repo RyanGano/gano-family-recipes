@@ -3101,13 +3101,13 @@ button {
   gap: 0.25in;
   width: 8.5in;
   min-height: 11in;
-  padding: 0.5in;
+  padding: 0.35in;
   background: #fff;
   box-shadow: var(--shadow);
 }
 
 .print-paper__label {
-  margin: -0.4in 0 0;
+  margin: -0.3in 0 -0.1in;
   height: 0.15in;
   align-self: flex-start;
   font-family: var(--type);
@@ -3158,6 +3158,32 @@ button {
 .pfold--inside::before,
 .pfold--inside::after {
   content: none;
+}
+
+/* A folded card turned a quarter turn: the box it stands in is as wide as the card is tall
+   unfolded, and as tall as the card is wide. */
+.pfold-turn {
+  position: relative;
+  flex: none;
+  width: calc(var(--card-h) * 2);
+  height: var(--card-w);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.pfold-turn > .pfold {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+.pfold-turn--out > .pfold {
+  rotate: 90deg;
+}
+
+.pfold-turn--in > .pfold {
+  rotate: -90deg;
 }
 
 .pfold__cover > .pcard {
@@ -3346,7 +3372,7 @@ button {
 @media print {
   @page {
     size: letter portrait;
-    margin: 0.5in;
+    margin: 0.35in;
   }
 
   body:has(.print-sheet) {

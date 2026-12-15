@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { dealCards, fits, pairs, sheets, toCards, type PrintCard } from './printCards';
+import { dealCards, fits, foldsSideways, pairs, sheets, toCards, type CardSize, type PrintCard } from './printCards';
 import { href, parseRoute } from './route';
 
 describe('dealCards', () => {
@@ -87,22 +87,23 @@ describe('front and back pages', () => {
   const recipes = (n: number) => Array.from({ length: n }, (_, i) => toCards([`front ${i + 1}`, `back ${i + 1}`])[0]);
   const front = (c: PrintCard<string>) => (c.kind === 'single' ? c.front : `${c.cover} (folded)`);
   const back = (c: PrintCard<string>) => (c.kind === 'single' ? c.back : `${c.inside} / ${c.below} (folded)`);
-  const pages = (cards: PrintCard<string>[], perPage: number) =>
-    sheets(cards, perPage).flatMap((page) => [page.map(front), page.map(back)]);
+  const pages = (cards: PrintCard<string>[], size: CardSize) =>
+    sheets(cards, size).flatMap((page) => [page.map(front), page.map(back)]);
+  const folded = (name: string) => toCards([`${name}1`, `${name}2`, `${name}3`], true)[0];
 
   it('prints one recipe as a page of its front and a page of its back', () => {
-    expect(pages(recipes(1), 3)).toEqual([['front 1'], ['back 1']]);
+    expect(pages(recipes(1), '3x5')).toEqual([['front 1'], ['back 1']]);
   });
 
   it('puts three recipes on one page of fronts and one of backs', () => {
-    expect(pages(recipes(3), 3)).toEqual([
+    expect(pages(recipes(3), '3x5')).toEqual([
       ['front 1', 'front 2', 'front 3'],
       ['back 1', 'back 2', 'back 3'],
     ]);
   });
 
   it('prints seven recipes as six pages, fronts then backs, three to a page', () => {
-    expect(pages(recipes(7), 3)).toEqual([
+    expect(pages(recipes(7), '3x5')).toEqual([
       ['front 1', 'front 2', 'front 3'],
       ['back 1', 'back 2', 'back 3'],
       ['front 4', 'front 5', 'front 6'],
@@ -120,31 +121,40 @@ describe('front and back pages', () => {
     expect(toCards(['cover', 'top', 'bottom'], true)).toEqual([{ kind: 'folded', cover: 'cover', inside: 'top', below: 'bottom' }]);
   });
 
-  it('gives a folded card two places on the page, front and back alike', () => {
-    const cards = [...recipes(1), toCards(['A', 'B', 'C'], true)[0]];
-    expect(pages(cards, 3)).toEqual([
-      ['front 1', 'A (folded)'],
-      ['back 1', 'B / C (folded)'],
+  it('fits two recipes on a 4 × 6 page', () => {
+    expect(pages(recipes(3), '4x6')).toEqual([['front 1', 'front 2'], ['back 1', 'back 2'], ['front 3'], ['back 3']]);
+  });
+
+  it('turns a folded 3 × 5 sideways, so two share a page', () => {
+    expect(foldsSideways('3x5')).toBe(true);
+    expect(pages([folded('A'), folded('B'), folded('C')], '3x5')).toEqual([
+      ['A1 (folded)', 'B1 (folded)'],
+      ['A2 / A3 (folded)', 'B2 / B3 (folded)'],
+      ['C1 (folded)'],
+      ['C2 / C3 (folded)'],
     ]);
   });
 
-  it('puts a folded card on a fresh page when the page has no room left for it', () => {
-    const cards = [...recipes(2), toCards(['A', 'B', 'C'], true)[0]];
-    expect(pages(cards, 3)).toEqual([
-      ['front 1', 'front 2'],
-      ['back 1', 'back 2'],
-      ['A (folded)'],
-      ['B / C (folded)'],
+  it('fits a single 3 × 5 under a sideways folded one', () => {
+    expect(pages([folded('A'), ...recipes(2)], '3x5')).toEqual([
+      ['A1 (folded)', 'front 1'],
+      ['A2 / A3 (folded)', 'back 1'],
+      ['front 2'],
+      ['back 2'],
     ]);
+  });
+
+  it('keeps a folded 4 × 6 upright, too wide to turn, on a page of its own', () => {
+    expect(foldsSideways('4x6')).toBe(false);
+    expect(pages([folded('A'), ...recipes(1)], '4x6')).toEqual([['A1 (folded)'], ['A2 / A3 (folded)'], ['front 1'], ['back 1']]);
   });
 
   it('fills a gap a folded card left with a later single card', () => {
-    const cards = [toCards(['A', 'B', 'C'], true)[0], toCards(['D', 'E', 'F'], true)[0], ...recipes(1)];
-    expect(pages(cards, 3)).toEqual([
-      ['A (folded)', 'front 1'],
-      ['B / C (folded)', 'back 1'],
-      ['D (folded)'],
-      ['E / F (folded)'],
+    expect(pages([...recipes(2), folded('A'), ...recipes(1).map((c) => ({ ...c, front: 'front 3', back: 'back 3' }))], '3x5')).toEqual([
+      ['front 1', 'front 2', 'front 3'],
+      ['back 1', 'back 2', 'back 3'],
+      ['A1 (folded)'],
+      ['A2 / A3 (folded)'],
     ]);
   });
 });
