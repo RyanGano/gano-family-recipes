@@ -4,14 +4,15 @@ import { handPlaced } from '../lib/handPlaced';
 import { photoUrl } from '../lib/recipeHost';
 import { BuyLink } from './BuyList';
 import { Stamps } from './Stamps';
+import { CardHeart } from './Favorites';
 
-/** One index card in the recipe box. `to` is where tapping it goes; the admin's preview passes none. */
+/** One index card in the recipe box. `to` is where tapping it goes; the admin's preview passes none, and gets no heart. */
 export function BoxCard({ recipe: r, to }: { recipe: Recipe; to?: string }) {
   const stamps = recipeStamps(r);
   const time = timeLine(r);
   const buys = r.ingredients.some((i) => i.buy);
   const hero = r.photos?.[0];
-  const className = `index-card ${to ? 'index-card--link' : ''} ${stamps.length ? 'has-stamps' : ''} ${buys ? 'has-buy' : ''} ${hero ? 'has-photo' : ''}`;
+  const className = `index-card ${to ? 'index-card--link' : ''} ${stamps.length ? 'has-stamps' : ''} ${buys ? 'has-buy' : ''} ${hero ? 'has-photo' : ''} ${to ? 'has-heart' : ''}`;
   const inside = (
     <>
       {hero && <img className="card-thumb" style={handPlaced(r.slug, { tilt: [1, 5], shift: 5 })} src={photoUrl(hero.src)} alt="" />}
@@ -35,6 +36,7 @@ export function BoxCard({ recipe: r, to }: { recipe: Recipe; to?: string }) {
         <div className={className}>{inside}</div>
       )}
       <BuyLink recipe={r} className="buy-link--on-card" />
+      {to && <CardHeart slug={r.slug} title={r.title} />}
     </li>
   );
 }

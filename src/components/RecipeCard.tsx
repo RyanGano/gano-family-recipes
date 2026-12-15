@@ -24,6 +24,7 @@ import { liveHost, type RecipeHost } from '../lib/recipeHost';
 import { useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
 import { CookPhotoShare } from './CookPhotoShare';
 import { QrDialog } from './QrCode';
+import { FavoritePill } from './Favorites';
 
 /** The classic recipe card: ingredients and directions on lined paper. */
 export function RecipeCard({ slug }: { slug: string }) {
@@ -81,6 +82,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
           {host.back.label}
         </a>
         <div className="topbar__end">
+          {!host.draft && <FavoritePill slug={recipe.slug} title={recipe.title} />}
           {!host.draft && (
             <ShareButton
               link={() => ({
