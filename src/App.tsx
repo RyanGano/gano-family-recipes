@@ -14,6 +14,7 @@ import { AdminInbox } from './components/share/admin/AdminInbox';
 import { AdminReview } from './components/share/admin/AdminReview';
 import { AdminCook } from './components/share/admin/AdminCook';
 import { UpdateNotice } from './components/UpdateNotice';
+import { FavoriteNoticeBar } from './components/Favorites';
 import { useEffect } from 'react';
 import { getRecipe } from './api';
 import { SITE_NAME, recipePageTitle } from './lib/linkPreview';
@@ -55,6 +56,7 @@ export function App() {
         {route.kind !== 'cook' && route.kind !== 'share-cook' && route.kind !== 'admin-cook' && route.kind !== 'print' && <TimerTray placement="floating" />}
         <RingingAlert />
         <UpdateNotice />
+        <FavoriteNoticeBar />
       </TimersProvider>
     </WakeLockProvider>
   );

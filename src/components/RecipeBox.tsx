@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import type { Recipe } from '../api/types';
 import { href } from '../lib/route';
 import { inCategory } from '../lib/category';
@@ -9,14 +9,15 @@ import { linkTo } from '../lib/shareLink';
 import { AddCard, MinePill, NotInBox } from './share/BoxEntry';
 import { BoxCard } from './BoxCard';
 import { useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
-
-const ALL = 'All';
+import { ALL_TAB as ALL, FAVORITES_TAB, setBoxTab, useBoxTab, useFavorites } from '../lib/favorites';
+import { Heart } from './Favorites';
 
 /** The home page: a wooden recipe box with divider tabs and index cards. */
 export function RecipeBox() {
   const list = useRecipeList();
   const familyPhotos = useApprovedCookPhotos();
-  const [tab, setTab] = useState<string>(ALL);
+  const tab = useBoxTab();
+  const favorites = useFavorites();
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -25,7 +26,14 @@ export function RecipeBox() {
 
   const recipes = list.kind === 'ready' ? list.value : [];
   const categories = useMemo(() => [ALL, ...new Set(recipes.flatMap((r) => [r.category, ...(r.alsoIn ?? [])]))], [recipes]);
-  const shown = recipes.filter((r) => (tab === ALL || inCategory(r, tab)) && matches(r, query));
+  const onFavorites = tab === FAVORITES_TAB;
+  // Favorites keep the order they were saved in; a slug whose recipe has left the box is skipped.
+  const inTab = onFavorites
+    ? favorites.flatMap((slug) => recipes.filter((r) => r.slug === slug))
+    : recipes.filter((r) => tab === ALL || inCategory(r, tab));
+  const shown = inTab.filter((r) => matches(r, query));
+  // The tab appears with the first favorite, and stays while it's open so emptying it doesn't jump away.
+  const showFavoritesTab = favorites.length > 0 || onFavorites;
 
   return (
     <div className="box-page">
@@ -56,20 +64,33 @@ export function RecipeBox() {
 
       <nav className="dividers" aria-label="Categories">
         {categories.map((c) => (
-          <button
-            key={c}
-            className={`divider-tab ${tab === c ? 'is-active' : ''}`}
-            onClick={() => setTab(c)}
-            aria-pressed={tab === c}
-          >
-            {c}
-          </button>
+          <Fragment key={c}>
+            <button className={`divider-tab ${tab === c ? 'is-active' : ''}`} onClick={() => setBoxTab(c)} aria-pressed={tab === c}>
+              {c}
+            </button>
+            {c === ALL && showFavoritesTab && (
+              <button
+                className={`divider-tab divider-tab--favorites ${onFavorites ? 'is-active' : ''}`}
+                onClick={() => setBoxTab(FAVORITES_TAB)}
+                aria-pressed={onFavorites}
+              >
+                <Heart filled size={16} />
+                Favorites · {favorites.length}
+              </button>
+            )}
+          </Fragment>
         ))}
       </nav>
 
       <main className="box-inside">
         {list.kind === 'loading' && <p className="box-empty">Opening the box…</p>}
-        {list.kind === 'ready' && shown.length === 0 && (
+        {list.kind === 'ready' && onFavorites && inTab.length === 0 && (
+          <div className="box-empty-favorites">
+            <p className="box-empty">No favorites yet</p>
+            <p>Tap the heart on any card and it'll wait for you here.</p>
+          </div>
+        )}
+        {list.kind === 'ready' && shown.length === 0 && inTab.length > 0 && (
           <>
             <p className="box-empty">No cards match that search.</p>
             {query.trim() && <NotInBox />}
