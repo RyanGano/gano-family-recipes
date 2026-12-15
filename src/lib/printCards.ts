@@ -2,6 +2,11 @@
  * Printed recipe cards: a recipe's ingredients and directions laid out on real-size index
  * cards, front and back, so a few fit on a letter page and can be cut out. Pages come in
  * pairs, a page of fronts then a page of their backs, for a printer set to print both sides.
+ *
+ * A recipe too long for one card's two sides prints as a folded card: a double-height piece
+ * folded in half across the middle. Its cover is printed upside down on the top half of the
+ * front, so it reads right way up once folded; inside, the whole double height is the
+ * recipe's, read top to bottom when the cover is lifted.
  */
 
 /** Index card sizes, by their inches. Both are printed landscape, stacked down a letter page. */
@@ -30,16 +35,17 @@ export interface Block {
 
 /**
  * Deals blocks out onto cards in order. `first` is the room on the first card (it carries the
- * recipe's title), `rest` the room on each card after it. Returns the block indexes on each
- * card. A heading that would sit alone at the bottom of a card moves to the next one; a block
- * taller than a whole card still gets a card of its own rather than vanishing.
+ * recipe's title), `rest` the room on each card after it, or a function of the card's number
+ * (1 for the second card) where the room differs. Returns the block indexes on each card. A
+ * heading that would sit alone at the bottom of a card moves to the next one; a block taller
+ * than a whole card still gets a card of its own rather than vanishing.
  */
-export function dealCards(blocks: Block[], first: number, rest: number): number[][] {
+export function dealCards(blocks: Block[], first: number, rest: number | ((card: number) => number)): number[][] {
   const cards: number[][] = [[]];
   let room = first;
   const fresh = () => {
     cards.push([]);
-    room = rest;
+    room = typeof rest === 'number' ? rest : rest(cards.length - 1);
   };
   blocks.forEach((block, i) => {
     const card = cards[cards.length - 1];
@@ -70,29 +76,54 @@ export function fits(size: CardSize): number[] {
   return out;
 }
 
-/** The number of index cards a recipe's sides take: two sides to a card. */
-export const cardsFor = (sides: number) => Math.ceil(sides / 2);
+/**
+ * One printed card. A single card has a front and a back, blank for a recipe that fits on the
+ * front. A folded card has a cover, the inside's top half and the inside's bottom half.
+ */
+export type PrintCard<T> = { kind: 'single'; front: T; back?: T } | { kind: 'folded'; cover: T; inside?: T; below?: T };
 
-/** One printed card: its front, and its back, which is blank for a recipe that fits on the front. */
-export interface PrintCard<T> {
-  front: T;
-  back?: T;
-}
+/** The panels of a folded card, in reading order: cover, inside top, inside bottom. */
+export const FOLDED_PANELS = 3;
 
-/** Folds a recipe's sides into cards: sides 1 and 2 are the first card's front and back, and so on. */
-export function toCards<T>(sides: T[]): PrintCard<T>[] {
+/** Whether a panel of a folded recipe is an inside bottom half, which needs no title over it. */
+export const isBelowFold = (panel: number) => panel % FOLDED_PANELS === 2;
+
+/**
+ * Turns a recipe's sides into cards. Single cards take the sides two at a time, front and back;
+ * folded cards three at a time, cover, inside top and inside bottom.
+ */
+export function toCards<T>(sides: T[], folded = false): PrintCard<T>[] {
   const cards: PrintCard<T>[] = [];
-  for (let i = 0; i < sides.length; i += 2) cards.push({ front: sides[i], back: sides[i + 1] });
+  if (folded) {
+    for (let i = 0; i < sides.length; i += FOLDED_PANELS) cards.push({ kind: 'folded', cover: sides[i], inside: sides[i + 1], below: sides[i + 2] });
+  } else {
+    for (let i = 0; i < sides.length; i += 2) cards.push({ kind: 'single', front: sides[i], back: sides[i + 1] });
+  }
   return cards;
 }
 
+/** How many card places down a page a card takes: a folded card is two cards tall. */
+export const placesOf = (card: PrintCard<unknown>) => (card.kind === 'folded' ? 2 : 1);
+
 /**
- * Deals cards onto pairs of pages: a page of up to `perPage` fronts, then a page of the same
- * cards' backs in the same places, so printing both sides (flipped on the long edge) puts
- * each back behind its front.
+ * Deals cards onto pairs of pages: a page of fronts with room for `perPage` cards, then a page
+ * of the same cards' backs in the same places, so printing both sides (flipped on the long
+ * edge) puts each back behind its front. Each card goes on the first page with room for it,
+ * so a single card can fill the gap a folded one left on an earlier page.
  */
 export function sheets<T>(cards: PrintCard<T>[], perPage: number): PrintCard<T>[][] {
-  const out: PrintCard<T>[][] = [];
-  for (let i = 0; i < cards.length; i += perPage) out.push(cards.slice(i, i + perPage));
-  return out;
+  const pages: PrintCard<T>[][] = [];
+  const used: number[] = [];
+  for (const card of cards) {
+    const places = Math.min(placesOf(card), perPage);
+    const at = used.findIndex((n) => n + places <= perPage);
+    if (at === -1) {
+      pages.push([card]);
+      used.push(places);
+    } else {
+      pages[at].push(card);
+      used[at] += places;
+    }
+  }
+  return pages;
 }
