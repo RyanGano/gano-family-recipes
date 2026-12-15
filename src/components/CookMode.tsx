@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import type { Recipe, Step } from '../api/types';
 import type { CookStep } from '../lib/cookSteps';
-import { findIngredient, formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse } from '../lib/format';
+import { findIngredient, formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse, timerChimes } from '../lib/format';
 import { toggle, useChecked, useCookLevel, useLastStep, useScale, useTextSize, type CookLevel } from '../lib/prefs';
 import { go, href } from '../lib/route';
 import { playBlip } from '../lib/sound';
@@ -629,7 +629,7 @@ function StepScreen({
             ) : (
               <button className="btn btn--timer btn--big" onClick={onStartTimer}>
                 <span>⏱ Start {formatTimerLength(t)} timer</span>
-                {t.maxSeconds ? <small>Chimes at {formatTimerLength({ seconds: t.seconds })} to check, rings at {formatTimerLength({ seconds: t.maxSeconds })}</small> : null}
+                {t.maxSeconds ? <small>{timerChimes(t)}</small> : null}
               </button>
             )}
             {t.doneWhen && <p className="step-timer__done">Done when: {t.doneWhen}</p>}

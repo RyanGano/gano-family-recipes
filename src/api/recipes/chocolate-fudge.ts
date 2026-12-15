@@ -12,7 +12,7 @@ export const chocolateFudge: Recipe = {
   tags: ['fudge', 'chocolate', 'candy', 'syrup', 'ice cream', 'stovetop'],
   yield: { amount: 1, unit: 'batch' },
   prepMinutes: 5,
-  cookMinutes: 25,
+  cookMinutes: 20,
   sections: ['Fudge or Syrup'],
   choices: [
     {
@@ -93,16 +93,17 @@ export const chocolateFudge: Recipe = {
       id: 'soft-ball',
       section: 'Fudge or Syrup',
       title: 'Cook to a soft/firm ball',
-      text: 'Keep it boiling on medium until it reaches the soft/firm ball stage. Test by dripping a little into a glass of cold water: it\'s ready when it forms a ball that holds its shape but squishes when you press it.',
+      text: 'Keep it boiling on medium until it reaches the soft/firm ball stage, usually 6 to 10 minutes. Start testing at 6 minutes, then test again every minute. To test, drip a little from the spoon into a glass of cold water and gather it with your fingers: it\'s ready when it forms a ball that holds its shape but squishes when you press it.',
       timers: [
         {
           label: 'Boil to soft/firm ball',
-          seconds: 600,
-          maxSeconds: 1200,
+          seconds: 6 * 60,
+          maxSeconds: 10 * 60,
+          checkEverySeconds: 60,
           doneWhen: 'a drop in cold water forms a ball that holds its shape but squishes',
         },
       ],
-      tip: 'Start testing after about 10 minutes, then every minute or two, with fresh cold water each time. If the drop spreads out in the water, keep boiling. With a candy thermometer, aim for about 238–242°F. Boiling sugar burns badly: keep fingers out of the pan.',
+      tip: 'Start the timer once the whole pan is boiling. It chimes at 6 minutes and every minute after: test each time it chimes, with fresh cold water. Take it off the heat as soon as it passes; fudge boiled 6 to 7 minutes has come out better than fudge boiled longer. If the drop spreads out in the water, keep boiling. With a candy thermometer, aim for about 238–242°F. Boiling sugar burns badly: keep fingers out of the pan.',
       when: FUDGE,
     },
     {
@@ -193,8 +194,8 @@ export const chocolateFudge: Recipe = {
       id: 'quick-soft-ball',
       section: 'Fudge or Syrup',
       title: 'Cook to a soft/firm ball',
-      text: 'Keep it boiling on medium to the soft/firm ball stage.',
-      timers: [{ label: 'Boil to soft/firm ball', seconds: 10 * 60, maxSeconds: 20 * 60, doneWhen: 'a drop in cold water forms a ball that holds its shape but squishes' }],
+      text: 'Keep it boiling on medium to the soft/firm ball stage. Start testing in cold water at 6 minutes, then every minute.',
+      timers: [{ label: 'Boil to soft/firm ball', seconds: 6 * 60, maxSeconds: 10 * 60, checkEverySeconds: 60, doneWhen: 'a drop in cold water forms a ball that holds its shape but squishes' }],
       when: FUDGE,
     },
     {

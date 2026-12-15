@@ -209,6 +209,11 @@ export interface Timer {
   seconds: number;
   /** Longest time for a range. When set, a "check now" chime fires at `seconds`. */
   maxSeconds?: number;
+  /**
+   * With `maxSeconds`: chime again this often after the first "check now" chime, until
+   * the timer rings. `60` on a 6–10 minute boil chimes at 6, 7, 8 and 9 minutes.
+   */
+  checkEverySeconds?: number;
   /** What to look for when the timer goes off, e.g. "golden brown". */
   doneWhen?: string;
 }

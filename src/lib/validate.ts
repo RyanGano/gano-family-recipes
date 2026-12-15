@@ -71,6 +71,9 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
       for (const t of s.timers ?? []) {
         if (!(t.seconds > 0)) say(`${kind} "${s.id}" has a timer "${t.label}" that isn't longer than zero.`);
         if (t.maxSeconds !== undefined && !(t.maxSeconds > t.seconds)) say(`${kind} "${s.id}" timer "${t.label}" ends before it starts.`);
+        if (t.checkEverySeconds !== undefined && !(t.maxSeconds !== undefined && t.checkEverySeconds > 0 && t.checkEverySeconds < t.maxSeconds - t.seconds)) {
+          say(`${kind} "${s.id}" timer "${t.label}" chimes every ${t.checkEverySeconds} sec, which needs a range longer than that.`);
+        }
       }
     }
   };
