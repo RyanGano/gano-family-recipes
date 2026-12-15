@@ -106,9 +106,10 @@ export function toCards<T>(sides: T[], folded = false): PrintCard<T>[] {
  * The letter page, in inches: its margins (the print styles' @page margin) and the gap left
  * between cards, room to cut between them. The cards on a page never stand taller than what
  * the margins leave (10.4 inches); a page that did would be split across two sheets, and the
- * backs would no longer line up behind the fronts.
+ * backs would no longer line up behind the fronts. The fullest page, two sideways folded
+ * 3 × 5s, stands 10.2 inches, leaving a little to spare for the browser's rounding.
  */
-export const PAGE = { width: 8.5, height: 11, margin: 0.3, gap: 0.25 };
+export const PAGE = { width: 8.5, height: 11, margin: 0.3, gap: 0.2 };
 
 /** How tall the cards on a page may stand, in inches. */
 export const PAGE_ROOM = PAGE.height - PAGE.margin * 2;

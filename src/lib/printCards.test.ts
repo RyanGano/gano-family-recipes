@@ -165,8 +165,12 @@ describe('page room', () => {
   const stands = (page: PrintCard<string>[], size: CardSize) =>
     page.reduce((sum, c) => sum + heightOf(c, size), 0) + PAGE.gap * (page.length - 1);
 
+  it('leaves room to spare on the fullest page, two sideways folded 3 × 5s', () => {
+    expect(PAGE_ROOM - stands([folded, folded], '3x5')).toBeGreaterThanOrEqual(0.2 - 1e-9);
+  });
+
   it('never stands cards taller than the page margins leave, with a gap to cut between each', () => {
-    expect(PAGE.gap).toBeGreaterThanOrEqual(0.25);
+    expect(PAGE.gap).toBeGreaterThanOrEqual(0.2);
     for (const size of ['3x5', '4x6'] as CardSize[]) {
       for (const page of sheets([folded, single, folded, single, single, folded, single, single, single], size)) {
         expect(stands(page, size)).toBeLessThanOrEqual(PAGE_ROOM);
