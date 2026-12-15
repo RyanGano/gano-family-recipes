@@ -11,6 +11,7 @@ import {
   CARD_SIZES,
   dealCards,
   fits,
+  foldsSideways,
   FOLDED_PANELS,
   isBelowFold,
   pairs,
@@ -67,7 +68,8 @@ export function PrintCards({ recipes }: { recipes: PrintItem[] }) {
       ),
     ).flat(),
   );
-  const pages = sheets(cards, CARD_SIZES[size].perPage);
+  const pages = sheets(cards, size);
+  const sideways = foldsSideways(size);
   const perPage = CARD_SIZES[size].perPage;
 
   return (
@@ -87,6 +89,7 @@ export function PrintCards({ recipes }: { recipes: PrintItem[] }) {
             Each recipe gets a card, front and back: {perPage} fronts to a page, then a page of their backs. Print on both sides,
             flipping on the long edge, then cut along the dashed lines. A recipe too long for one card prints as a folded card,
             twice as tall: fold it in half along the dotted line, title outside, and lift the cover to read the rest.
+            {sideways && ' Folded cards print sideways, two to a page.'}
           </p>
           <div className="print-controls__row" role="group" aria-label="Card size">
             {(Object.keys(CARD_SIZES) as CardSize[]).map((s) => (
@@ -188,13 +191,13 @@ export function PrintCards({ recipes }: { recipes: PrintItem[] }) {
             <div className="print-paper" aria-label={`Page ${n * 2 + 1}: card fronts`}>
               <p className="print-paper__label">Page {n * 2 + 1} · fronts</p>
               {page.map((card) => (
-                <Fragment key={keyOf(card)}>{frontOf(card)}</Fragment>
+                <Fragment key={keyOf(card)}>{frontOf(card, sideways)}</Fragment>
               ))}
             </div>
             <div className="print-paper" aria-label={`Page ${n * 2 + 2}: card backs`}>
               <p className="print-paper__label">Page {n * 2 + 2} · backs</p>
               {page.map((card) => (
-                <Fragment key={keyOf(card)}>{backOf(card)}</Fragment>
+                <Fragment key={keyOf(card)}>{backOf(card, sideways)}</Fragment>
               ))}
             </div>
           </Fragment>
@@ -208,25 +211,38 @@ const keyOf = (card: PrintCard<Side>) => (card.kind === 'single' ? card.front.ke
 
 const blank = (label: string) => <section className="pcard pcard--back" aria-label={label} />;
 
+/**
+ * A folded card turned sideways on the page: a quarter turn one way on the fronts, the other
+ * way on the backs. Turning the sheet over on its long edge mirrors it, which turns the inside
+ * back round to sit behind the cover.
+ */
+function turned(piece: ReactNode, side: 'out' | 'in', sideways: boolean): ReactNode {
+  return sideways ? <div className={`pfold-turn pfold-turn--${side}`}>{piece}</div> : piece;
+}
+
 /** What goes on the page of fronts: a card's front, or a folded card's outside with its cover upside down on top. */
-function frontOf(card: PrintCard<Side>): ReactNode {
+function frontOf(card: PrintCard<Side>, sideways: boolean): ReactNode {
   if (card.kind === 'single') return card.front.node;
-  return (
+  return turned(
     <div className="pfold" aria-label="Folded card, outside">
       <div className="pfold__cover">{card.cover.node}</div>
       <div className="pfold__half" />
-    </div>
+    </div>,
+    'out',
+    sideways,
   );
 }
 
 /** What goes behind it on the page of backs, in the same place: a card's back, or a folded card's inside. */
-function backOf(card: PrintCard<Side>): ReactNode {
+function backOf(card: PrintCard<Side>, sideways: boolean): ReactNode {
   if (card.kind === 'single') return card.back?.node ?? blank('Blank back');
-  return (
+  return turned(
     <div className="pfold pfold--inside" aria-label="Folded card, inside">
       {card.inside?.node ?? blank('Blank inside')}
       {card.below?.node ?? blank('Blank inside')}
-    </div>
+    </div>,
+    'in',
+    sideways,
   );
 }
 
