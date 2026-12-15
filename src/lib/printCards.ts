@@ -102,8 +102,12 @@ export function toCards<T>(sides: T[], folded = false): PrintCard<T>[] {
   return cards;
 }
 
-/** The letter page, in inches: its margins (kept small so two sideways folded 3 × 5s fit) and the gap left between cards. */
-export const PAGE = { width: 8.5, height: 11, margin: 0.35, gap: 0.25 };
+/**
+ * The letter page, in inches: the height of the printed page box (a hair under 11, see the
+ * print styles), its margins, kept small so two sideways folded 3 × 5s fit, and the gap left
+ * between cards. The print styles use the same numbers.
+ */
+export const PAGE = { width: 8.5, height: 10.95, margin: 0.35, gap: 0.2 };
 
 /**
  * Whether a folded card of this size prints sideways: turned a quarter turn, it is as tall as
