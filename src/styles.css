@@ -3115,6 +3115,64 @@ button {
   color: var(--ink-soft);
 }
 
+/* A folded card: a piece two cards tall, cut out along its dashed outline and folded across
+   the middle. Its cover is printed upside down on the top half so it reads right way up once
+   folded; the bottom half of the outside is the closed card's plain back. */
+.pfold {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: var(--card-w);
+  height: calc(var(--card-h) * 2);
+  background: #fff;
+  outline: 1px dashed var(--ink-soft);
+  outline-offset: -1px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.pfold::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px dotted var(--ink-soft);
+}
+
+.pfold::before {
+  content: 'fold';
+  position: absolute;
+  right: 0.08in;
+  top: calc(50% - 1.3em);
+  font-family: var(--type);
+  font-size: 7pt;
+  color: var(--ink-soft);
+}
+
+.pfold--inside {
+  outline-color: var(--paper-shade);
+}
+
+.pfold--inside::before,
+.pfold--inside::after {
+  content: none;
+}
+
+.pfold__cover > .pcard {
+  transform: rotate(180deg);
+}
+
+.pfold__half {
+  height: var(--card-h);
+}
+
+.print-sheet .pfold .pcard {
+  border-color: transparent;
+  background: transparent;
+}
+
 /* The back of a card is cut out by its front's lines, so it gets none of its own. */
 .print-sheet .pcard--back {
   border-color: var(--paper-shade);
@@ -3336,5 +3394,9 @@ button {
 
   .print-sheet .pcard--back {
     border-color: transparent;
+  }
+
+  .pfold--inside {
+    outline-color: transparent;
   }
 }

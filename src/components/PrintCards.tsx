@@ -9,9 +9,10 @@ import { useRecipe, useRecipeList } from '../lib/useRecipes';
 import { useStored } from '../lib/storage';
 import {
   CARD_SIZES,
-  cardsFor,
   dealCards,
   fits,
+  FOLDED_PANELS,
+  isBelowFold,
   pairs,
   parseCardSize,
   parseCardSteps,
@@ -20,13 +21,20 @@ import {
   type Block,
   type CardSize,
   type CardSteps,
+  type PrintCard,
 } from '../lib/printCards';
 import { Amount } from './Amount';
 
-/** One printed side of a card, ready to place on a page. */
+/** One printed side of a card (or panel of a folded card), ready to place on a page. */
 interface Side {
   key: string;
   node: ReactNode;
+}
+
+/** A recipe laid out: its sides, and whether they make a folded card. */
+interface Laid {
+  sides: Side[];
+  folded: boolean;
 }
 
 /**
@@ -48,11 +56,16 @@ export function PrintCards({ recipes }: { recipes: PrintItem[] }) {
   const back = slugs.length === 1 ? { label: '← Back to the recipe', to: href({ kind: 'recipe', slug: slugs[0] }) } : { label: '← Recipe box', to: href({ kind: 'box' }) };
 
   // Each recipe lays itself out, unseen, and hands back its sides; the pages are dealt from those.
-  const [laid, setLaid] = useState<Record<string, Side[]>>({});
-  const onLaid = useCallback((slug: string, sides: Side[]) => setLaid((l) => ({ ...l, [slug]: sides })), []);
+  const [laid, setLaid] = useState<Record<string, Laid>>({});
+  const onLaid = useCallback((slug: string, layout: Laid) => setLaid((l) => ({ ...l, [slug]: layout })), []);
   // Copies of a recipe sit next to each other, a long recipe's cards kept in order within each copy.
   const cards = recipes.flatMap(({ slug, copies }) =>
-    Array.from({ length: copies }, (_, c) => toCards((laid[slug] ?? []).map((side) => ({ ...side, key: `${side.key}#${c}` })))).flat(),
+    Array.from({ length: copies }, (_, c) =>
+      toCards(
+        (laid[slug]?.sides ?? []).map((side) => ({ ...side, key: `${side.key}#${c}` })),
+        laid[slug]?.folded,
+      ),
+    ).flat(),
   );
   const pages = sheets(cards, CARD_SIZES[size].perPage);
   const perPage = CARD_SIZES[size].perPage;
@@ -72,7 +85,8 @@ export function PrintCards({ recipes }: { recipes: PrintItem[] }) {
           <h1 className="hand-title">Print recipe cards</h1>
           <p className="print-controls__hint">
             Each recipe gets a card, front and back: {perPage} fronts to a page, then a page of their backs. Print on both sides,
-            flipping on the long edge, then cut along the dashed lines.
+            flipping on the long edge, then cut along the dashed lines. A recipe too long for one card prints as a folded card,
+            twice as tall: fold it in half along the dotted line, title outside, and lift the cover to read the rest.
           </p>
           <div className="print-controls__row" role="group" aria-label="Card size">
             {(Object.keys(CARD_SIZES) as CardSize[]).map((s) => (
@@ -95,13 +109,15 @@ export function PrintCards({ recipes }: { recipes: PrintItem[] }) {
           </div>
           <ul className="print-controls__list" aria-label="Recipes to print">
             {recipes.map(({ slug, copies }) => {
-              const many = cardsFor(laid[slug]?.length ?? 0) > 1;
+              const layout = laid[slug];
+              const folds = layout?.folded ? Math.ceil(layout.sides.length / FOLDED_PANELS) : 0;
               return (
                 <li key={slug}>
                   <span>
                     {titleOf(slug)}
-                    {many && <span className="print-controls__note"> · takes {cardsFor(laid[slug].length)} cards</span>}
-                    {laid[slug]?.length === 0 && <span className="print-controls__note"> · not in the recipe box</span>}
+                    {folds === 1 && <span className="print-controls__note"> · folded card</span>}
+                    {folds > 1 && <span className="print-controls__note"> · {folds} folded cards</span>}
+                    {layout?.sides.length === 0 && <span className="print-controls__note"> · not in the recipe box</span>}
                   </span>
                   <span className="print-copies" role="group" aria-label={`Copies of ${titleOf(slug)}`}>
                     <button
@@ -172,22 +188,44 @@ export function PrintCards({ recipes }: { recipes: PrintItem[] }) {
             <div className="print-paper" aria-label={`Page ${n * 2 + 1}: card fronts`}>
               <p className="print-paper__label">Page {n * 2 + 1} · fronts</p>
               {page.map((card) => (
-                <Fragment key={card.front.key}>{card.front.node}</Fragment>
+                <Fragment key={keyOf(card)}>{frontOf(card)}</Fragment>
               ))}
             </div>
             <div className="print-paper" aria-label={`Page ${n * 2 + 2}: card backs`}>
               <p className="print-paper__label">Page {n * 2 + 2} · backs</p>
-              {page.map((card) =>
-                card.back ? (
-                  <Fragment key={card.back.key}>{card.back.node}</Fragment>
-                ) : (
-                  <section key={`${card.front.key}/back`} className="pcard pcard--back" aria-label="Blank back" />
-                ),
-              )}
+              {page.map((card) => (
+                <Fragment key={keyOf(card)}>{backOf(card)}</Fragment>
+              ))}
             </div>
           </Fragment>
         ))}
       </div>
+    </div>
+  );
+}
+
+const keyOf = (card: PrintCard<Side>) => (card.kind === 'single' ? card.front.key : card.cover.key);
+
+const blank = (label: string) => <section className="pcard pcard--back" aria-label={label} />;
+
+/** What goes on the page of fronts: a card's front, or a folded card's outside with its cover upside down on top. */
+function frontOf(card: PrintCard<Side>): ReactNode {
+  if (card.kind === 'single') return card.front.node;
+  return (
+    <div className="pfold" aria-label="Folded card, outside">
+      <div className="pfold__cover">{card.cover.node}</div>
+      <div className="pfold__half" />
+    </div>
+  );
+}
+
+/** What goes behind it on the page of backs, in the same place: a card's back, or a folded card's inside. */
+function backOf(card: PrintCard<Side>): ReactNode {
+  if (card.kind === 'single') return card.back?.node ?? blank('Blank back');
+  return (
+    <div className="pfold pfold--inside" aria-label="Folded card, inside">
+      {card.inside?.node ?? blank('Blank inside')}
+      {card.below?.node ?? blank('Blank inside')}
     </div>
   );
 }
@@ -201,14 +239,14 @@ function RecipeCards({
   slug: string;
   size: CardSize;
   steps: CardSteps;
-  onLaid: (slug: string, sides: Side[]) => void;
+  onLaid: (slug: string, layout: Laid) => void;
 }) {
   const loaded = useRecipe(slug);
   const [picks] = usePicks(slug);
   const [scale] = useScale(slug);
   const missing = loaded.kind === 'missing';
   useLayoutEffect(() => {
-    if (missing) onLaid(slug, []);
+    if (missing) onLaid(slug, { sides: [], folded: false });
   }, [missing, slug, onLaid]);
   // Short steps are the recipe's quick steps, picked through the cook's choices like the full ones.
   const recipe = useMemo(() => {
@@ -216,7 +254,7 @@ function RecipeCards({
     const r = loaded.value;
     return applyPicks(steps === 'short' && r.quickSteps?.length ? { ...r, steps: r.quickSteps } : r, picks);
   }, [loaded, steps, picks]);
-  const laidOut = useCallback((sides: Side[]) => onLaid(slug, sides), [onLaid, slug]);
+  const laidOut = useCallback((layout: Laid) => onLaid(slug, layout), [onLaid, slug]);
   if (!recipe) return null;
   // A new key starts the fitting over whenever what goes on the card changes.
   return <CardsFor key={`${size}|${steps}|${scale}|${JSON.stringify(picks)}`} recipe={recipe} scale={scale} size={size} onLaid={laidOut} />;
@@ -269,8 +307,9 @@ function blocksOf(recipe: Recipe, scale: number): { node: ReactNode; keepWithNex
 
 /**
  * One recipe's sides. The blocks are laid out, unseen, on a card of the chosen size and dealt
- * onto sides. A recipe that needs more than a card's two sides tries smaller type, down to the
- * size's smallest readable one, and keeps the largest type that needs the fewest cards.
+ * onto sides. A recipe that needs more than a card's two sides first tries smaller type, down
+ * to the size's smallest readable one. If it still needs more, it becomes a folded card, whose
+ * cover and double-height inside hold more, at the largest type that needs the fewest cards.
  */
 function CardsFor({
   recipe,
@@ -281,14 +320,14 @@ function CardsFor({
   recipe: Recipe;
   scale: number;
   size: CardSize;
-  onLaid: (sides: Side[]) => void;
+  onLaid: (layout: Laid) => void;
 }) {
   const blocks = useMemo(() => blocksOf(recipe, scale), [recipe, scale]);
   const levels = useMemo(() => fits(size), [size]);
   const measure = useRef<HTMLDivElement>(null);
   const [fontsReady, setFontsReady] = useState(!document.fonts);
-  const [level, setLevel] = useState(0);
-  const tries = useRef<{ fit: number; dealt: number[][] }[]>([]);
+  const [attempt, setAttempt] = useState<{ folded: boolean; level: number }>({ folded: false, level: 0 });
+  const folds = useRef<{ fit: number; dealt: number[][] }[]>([]);
   const report = useRef(onLaid);
   report.current = onLaid;
 
@@ -304,21 +343,38 @@ function CardsFor({
   useLayoutEffect(() => {
     const root = measure.current;
     if (!fontsReady || !root) return;
-    const [firstBody, restBody, flow] = root.querySelectorAll<HTMLElement>('[data-measure]');
+    const { folded, level } = attempt;
+    const [firstBody, restBody, fullBody, flow] = root.querySelectorAll<HTMLElement>('[data-measure]');
     const heights: Block[] = [...flow.children].map((el, i) => ({
       height: el.getBoundingClientRect().height,
       keepWithNext: blocks[i].keepWithNext,
     }));
-    const dealt = dealCards(heights, firstBody.clientHeight, restBody.clientHeight);
-    tries.current.push({ fit: levels[level], dealt });
-    if (cardsFor(dealt.length) > 1 && level < levels.length - 1) {
-      setLevel(level + 1);
+    const fit = levels[level];
+    const laidOut = (dealt: number[][], asFolded: boolean, at: number) =>
+      report.current({
+        folded: asFolded,
+        sides: dealt.map((indexes, n) => ({ key: `${recipe.slug}/${n}`, node: side(indexes, n, dealt.length, at, asFolded) })),
+      });
+
+    if (!folded) {
+      const dealt = dealCards(heights, firstBody.clientHeight, restBody.clientHeight);
+      if (dealt.length <= 2) laidOut(dealt, false, fit);
+      else if (level < levels.length - 1) setAttempt({ folded: false, level: level + 1 });
+      else setAttempt({ folded: true, level: 0 });
       return;
     }
-    const fewest = Math.min(...tries.current.map((t) => cardsFor(t.dealt.length)));
-    const best = tries.current.find((t) => cardsFor(t.dealt.length) === fewest)!;
-    report.current(best.dealt.map((indexes, n) => ({ key: `${recipe.slug}/${n}`, node: side(indexes, n, best.dealt.length, best.fit) })));
-  }, [fontsReady, level, blocks, levels]);
+    // Inside a folded card, the bottom half has no title over it, so it holds more.
+    const dealt = dealCards(heights, firstBody.clientHeight, (n) => (isBelowFold(n) ? fullBody.clientHeight : restBody.clientHeight));
+    folds.current.push({ fit, dealt });
+    if (dealt.length > FOLDED_PANELS && level < levels.length - 1) {
+      setAttempt({ folded: true, level: level + 1 });
+      return;
+    }
+    const cardsOf = (t: { dealt: number[][] }) => Math.ceil(t.dealt.length / FOLDED_PANELS);
+    const fewest = Math.min(...folds.current.map(cardsOf));
+    const best = folds.current.find((t) => cardsOf(t) === fewest)!;
+    laidOut(best.dealt, true, best.fit);
+  }, [fontsReady, attempt, blocks, levels]);
 
   const head = (first: boolean) => (
     <header className="pcard__head">
@@ -338,19 +394,23 @@ function CardsFor({
 
   const fitStyle = (fit: number) => ({ '--fit': fit }) as CSSProperties;
 
-  function side(indexes: number[], n: number, total: number, fit: number) {
-    const back = n % 2 === 1;
+  function side(indexes: number[], n: number, total: number, fit: number, folded: boolean) {
+    const per = folded ? FOLDED_PANELS : 2;
+    const card = Math.floor(n / per) + 1;
+    const cards = Math.ceil(total / per);
+    const at = n % per;
     const more = n + 1 < total;
-    const foot = more ? (back ? 'continued on the next card' : 'continued on the back') : '';
-    const cardNote = total > 2 ? `card ${Math.floor(n / 2) + 1} of ${cardsFor(total)}` : '';
-    const words = [cardNote, foot].filter(Boolean).join(' · ');
+    const below = folded && isBelowFold(n);
+    const foot = !more ? '' : at === per - 1 ? 'continued on the next card' : folded ? (at === 0 ? 'continued inside' : '') : 'continued on the back';
+    const words = [cards > 1 ? `card ${card} of ${cards}` : '', foot].filter(Boolean).join(' · ');
+    const part = folded ? ['cover', 'inside, top', 'inside, bottom'][at] : at === 0 ? 'front' : 'back';
     return (
       <section
-        className={`pcard ${back ? 'pcard--back' : ''}`}
+        className={`pcard ${at > 0 ? 'pcard--back' : ''} ${folded ? 'pcard--panel' : ''}`}
         style={fitStyle(fit)}
-        aria-label={`${recipe.title}, ${back ? 'back' : 'front'}${total > 2 ? ` of card ${Math.floor(n / 2) + 1}` : ''}`}
+        aria-label={`${recipe.title}, ${part}${cards > 1 ? ` of card ${card}` : ''}`}
       >
-        {head(n === 0)}
+        {!below && head(n === 0)}
         <div className="pcard__body">
           {indexes.map((i) => (
             <div key={i}>{blocks[i].node}</div>
@@ -362,13 +422,16 @@ function CardsFor({
   }
 
   return createPortal(
-    <div ref={measure} className={`print-measure print-sheet--${size}`} style={fitStyle(levels[level])} aria-hidden>
+    <div ref={measure} className={`print-measure print-sheet--${size}`} style={fitStyle(levels[attempt.level])} aria-hidden>
       <section className="pcard">
         {head(true)}
         <div className="pcard__body" data-measure />
       </section>
       <section className="pcard">
         {head(false)}
+        <div className="pcard__body" data-measure />
+      </section>
+      <section className="pcard">
         <div className="pcard__body" data-measure />
       </section>
       <section className="pcard">
