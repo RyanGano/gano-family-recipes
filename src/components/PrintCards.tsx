@@ -13,6 +13,7 @@ import {
   fits,
   foldsSideways,
   FOLDED_PANELS,
+  pageGap,
   isBelowFold,
   pairs,
   parseCardSize,
@@ -188,13 +189,13 @@ export function PrintCards({ recipes }: { recipes: PrintItem[] }) {
       <div className={`print-sheet print-sheet--${size}`}>
         {pages.map((page, n) => (
           <Fragment key={n}>
-            <div className="print-paper" aria-label={`Page ${n * 2 + 1}: card fronts`}>
+            <div className="print-paper" style={{ gap: `${pageGap(page, size)}in` }} aria-label={`Page ${n * 2 + 1}: card fronts`}>
               <p className="print-paper__label">Page {n * 2 + 1} · fronts</p>
               {page.map((card) => (
                 <Fragment key={keyOf(card)}>{frontOf(card, sideways)}</Fragment>
               ))}
             </div>
-            <div className="print-paper" aria-label={`Page ${n * 2 + 2}: card backs`}>
+            <div className="print-paper" style={{ gap: `${pageGap(page, size)}in` }} aria-label={`Page ${n * 2 + 2}: card backs`}>
               <p className="print-paper__label">Page {n * 2 + 2} · backs</p>
               {page.map((card) => (
                 <Fragment key={keyOf(card)}>{backOf(card, sideways)}</Fragment>
