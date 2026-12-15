@@ -3098,16 +3098,17 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* The gap between cards is set on each page (pageGap in lib/printCards.ts). */
+  /* PAGE in lib/printCards.ts, which counts what fits on a page. */
+  gap: 0.25in;
   width: 8.5in;
   min-height: 11in;
-  padding: 0.5in;
+  padding: 0.3in;
   background: #fff;
   box-shadow: var(--shadow);
 }
 
 .print-paper__label {
-  margin: -0.35in 0 0.2in;
+  margin: -0.25in 0 -0.1in;
   height: 0.15in;
   align-self: flex-start;
   font-family: var(--type);
@@ -3117,14 +3118,17 @@ button {
 
 /* A folded card: a piece two cards tall, cut out along its dashed outline and folded across
    the middle. Its cover is printed upside down on the top half so it reads right way up once
-   folded; the bottom half of the outside is the closed card's plain back. */
+   folded; the bottom half of the outside is the closed card's plain back.
+
+   Sizes and edges here and on .pcard are logical (inline = along the lines of text, block =
+   down the page of text), so the same rules lay a card out sideways in vertical writing. */
 .pfold {
   position: relative;
   flex: none;
   display: flex;
   flex-direction: column;
-  width: var(--card-w);
-  height: calc(var(--card-h) * 2);
+  inline-size: var(--card-w);
+  block-size: calc(var(--card-h) * 2);
   background: #fff;
   outline: 1px dashed var(--ink-soft);
   outline-offset: -1px;
@@ -3135,17 +3139,16 @@ button {
 .pfold::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  border-top: 1px dotted var(--ink-soft);
+  inset-inline: 0;
+  inset-block-start: 50%;
+  border-block-start: 1px dotted var(--ink-soft);
 }
 
 .pfold::before {
   content: 'fold';
   position: absolute;
-  right: 0.08in;
-  top: calc(50% - 1.3em);
+  inset-inline-end: 0.08in;
+  inset-block-start: calc(50% - 1.3em);
   font-family: var(--type);
   font-size: 7pt;
   color: var(--ink-soft);
@@ -3160,30 +3163,18 @@ button {
   content: none;
 }
 
-/* A folded card turned a quarter turn: the box it stands in is as wide as the card is tall
-   unfolded, and as tall as the card is wide. */
-.pfold-turn {
-  position: relative;
-  flex: none;
-  width: calc(var(--card-h) * 2);
-  height: var(--card-w);
-  break-inside: avoid;
-  page-break-inside: avoid;
+/* A folded card turned a quarter turn so two fit down a page. It is laid out sideways in
+   vertical writing, every letter turned, rather than turned afterwards: a turned box still
+   stands on the page at its unturned size, and the browser splits printed pages by that
+   size, so a turned card spilled past the bottom of the page. The inside is turned a half
+   turn more, which keeps its size, so that the long-edge flip puts it behind the cover. */
+.pfold--sideways {
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
 }
 
-.pfold-turn > .pfold {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-}
-
-.pfold-turn--out > .pfold {
-  rotate: 90deg;
-}
-
-.pfold-turn--in > .pfold {
-  rotate: -90deg;
+.pfold--sideways.pfold--inside {
+  transform: rotate(180deg);
 }
 
 .pfold__cover > .pcard {
@@ -3191,7 +3182,7 @@ button {
 }
 
 .pfold__half {
-  height: var(--card-h);
+  block-size: var(--card-h);
 }
 
 .print-sheet .pfold .pcard {
@@ -3256,9 +3247,10 @@ button {
   display: flex;
   flex-direction: column;
   flex: none;
-  width: var(--card-w);
-  height: var(--card-h);
-  padding: 0.18in 0.25in 0.22in;
+  inline-size: var(--card-w);
+  block-size: var(--card-h);
+  padding-block: 0.18in 0.22in;
+  padding-inline: 0.25in;
   overflow: hidden;
   background: #fff;
   border: 1px dashed var(--ink-soft);
@@ -3274,9 +3266,9 @@ button {
 
 .pcard__head {
   flex: none;
-  border-bottom: 1.5px solid var(--rule-red);
-  margin-bottom: 0.06in;
-  padding-bottom: 0.03in;
+  border-block-end: 1.5px solid var(--rule-red);
+  margin-block-end: 0.06in;
+  padding-block-end: 0.03in;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
@@ -3303,7 +3295,7 @@ button {
 
 .pcard__body {
   flex: 1;
-  min-height: 0;
+  min-block-size: 0;
   overflow: hidden;
 }
 
@@ -3313,7 +3305,7 @@ button {
 
 .pcard__section {
   margin: 0;
-  padding-top: 0.05in;
+  padding-block-start: 0.05in;
   font-family: var(--type);
   font-size: 0.95em;
   font-weight: 400;
@@ -3323,7 +3315,7 @@ button {
 
 .pcard__sub {
   margin: 0;
-  padding-top: 0.03in;
+  padding-block-start: 0.03in;
   font-size: 1em;
   font-style: italic;
   font-weight: 600;
@@ -3333,7 +3325,7 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 0.2in;
-  padding: 0.01in 0;
+  padding-block: 0.01in;
 }
 
 .pcard__ings .amt {
@@ -3346,7 +3338,7 @@ button {
 
 .pcard__step {
   margin: 0;
-  padding: 0.02in 0;
+  padding-block: 0.02in;
 }
 
 .pcard__num {
@@ -3355,8 +3347,8 @@ button {
 
 .pcard__foot {
   position: absolute;
-  right: 0.25in;
-  bottom: 0.05in;
+  inset-inline-end: 0.25in;
+  inset-block-end: 0.05in;
   font-family: var(--type);
   font-size: 0.75em;
   color: var(--ink-soft);
@@ -3370,13 +3362,12 @@ button {
 }
 
 @media print {
-  /* Each .print-paper is one page. Its cards never stand taller than 10 inches (PAGE_ROOM in
-     lib/printCards.ts), so the page fits inside whatever margins the print dialog uses, up to
-     half an inch, and the browser never splits it. A split page draws a turned folded card in
-     pieces and pushes the backs onto the wrong sheet. */
+  /* Each .print-paper is one page. Its cards never stand taller than these margins leave
+     (PAGE_ROOM in lib/printCards.ts), so the browser never splits a page, which would push
+     the backs onto the wrong sheet. */
   @page {
     size: letter portrait;
-    margin: 0.4in;
+    margin: 0.3in;
   }
 
   html,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { dealCards, fits, foldsSideways, heightOf, pageGap, PAGE_ROOM, pairs, sheets, toCards, type CardSize, type PrintCard } from './printCards';
+import { dealCards, fits, foldsSideways, heightOf, PAGE, PAGE_ROOM, pairs, sheets, toCards, type CardSize, type PrintCard } from './printCards';
 import { href, parseRoute } from './route';
 
 describe('dealCards', () => {
@@ -163,24 +163,15 @@ describe('page room', () => {
   const single = toCards(['f', 'b'])[0];
   const folded = toCards(['c', 'i', 'b'], true)[0];
   const stands = (page: PrintCard<string>[], size: CardSize) =>
-    page.reduce((sum, c) => sum + heightOf(c, size), 0) + pageGap(page, size) * (page.length - 1);
+    page.reduce((sum, c) => sum + heightOf(c, size), 0) + PAGE.gap * (page.length - 1);
 
-  it('never stands cards taller than fits inside half-inch print margins', () => {
-    expect(PAGE_ROOM).toBe(10);
+  it('never stands cards taller than the page margins leave, with a gap to cut between each', () => {
+    expect(PAGE.gap).toBeGreaterThanOrEqual(0.25);
     for (const size of ['3x5', '4x6'] as CardSize[]) {
       for (const page of sheets([folded, single, folded, single, single, folded, single, single, single], size)) {
-        expect(stands(page, size)).toBeLessThanOrEqual(10);
+        expect(stands(page, size)).toBeLessThanOrEqual(PAGE_ROOM);
       }
     }
-  });
-
-  it('leaves a gap between cards where there is room', () => {
-    expect(pageGap([single, single, single], '3x5')).toBe(0.2);
-    expect(pageGap([folded, single], '3x5')).toBe(0.2);
-  });
-
-  it('sets two sideways folded 3 × 5s edge to edge, sharing a cut line', () => {
-    expect(pageGap([folded, folded], '3x5')).toBe(0);
   });
 });
 

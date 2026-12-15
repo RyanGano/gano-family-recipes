@@ -103,13 +103,12 @@ export function toCards<T>(sides: T[], folded = false): PrintCard<T>[] {
 }
 
 /**
- * The letter page, in inches, and the gap left between cards. `margin` is the most the print
- * dialog may take off each edge: the cards on a page never stand taller than what is left
- * (10 inches), whatever margins the dialog is set to, up to half an inch. A page that goes
- * over the margins the browser prints with is split across two sheets, and the backs no
- * longer line up behind the fronts.
+ * The letter page, in inches: its margins (the print styles' @page margin) and the gap left
+ * between cards, room to cut between them. The cards on a page never stand taller than what
+ * the margins leave (10.4 inches); a page that did would be split across two sheets, and the
+ * backs would no longer line up behind the fronts.
  */
-export const PAGE = { width: 8.5, height: 11, margin: 0.5, gap: 0.2 };
+export const PAGE = { width: 8.5, height: 11, margin: 0.3, gap: 0.25 };
 
 /** How tall the cards on a page may stand, in inches. */
 export const PAGE_ROOM = PAGE.height - PAGE.margin * 2;
@@ -139,24 +138,14 @@ export function sheets<T>(cards: PrintCard<T>[], size: CardSize): PrintCard<T>[]
   const used: number[] = [];
   for (const card of cards) {
     const tall = heightOf(card, size);
-    // Cards may stand edge to edge, sharing a cut line, when there is no room for gaps.
-    const at = used.findIndex((n) => n + tall <= PAGE_ROOM + 1e-9);
+    const at = used.findIndex((n) => n + PAGE.gap + tall <= PAGE_ROOM + 1e-9);
     if (at === -1) {
       pages.push([card]);
       used.push(tall);
     } else {
       pages[at].push(card);
-      used[at] += tall;
+      used[at] += PAGE.gap + tall;
     }
   }
   return pages;
-}
-
-/**
- * The gap between the cards on a page, in inches: `PAGE.gap` where there is room for it, else
- * none, the cards sharing their cut lines (two sideways folded 3 × 5s fill the 10 inches).
- */
-export function pageGap(page: PrintCard<unknown>[], size: CardSize): number {
-  const tall = page.reduce((sum, card) => sum + heightOf(card, size), 0);
-  return tall + PAGE.gap * (page.length - 1) <= PAGE_ROOM + 1e-9 ? PAGE.gap : 0;
 }
