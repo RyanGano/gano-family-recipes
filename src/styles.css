@@ -3405,13 +3405,16 @@ button {
   }
 
   /* Each page starts a new sheet; nothing asks for a sheet after the last one, which would
-     come out blank. */
+     come out blank. Nothing drawn may reach past its page either: a page of two sideways
+     folded cards spilled past its box in print (though nothing shows there), and the browser
+     gave the spill a blank sheet of its own. */
   .print-paper {
     width: auto;
     min-height: 0;
     padding: 0;
     box-shadow: none;
     break-inside: avoid;
+    overflow: clip;
   }
 
   .print-paper + .print-paper {
