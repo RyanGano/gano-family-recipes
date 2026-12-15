@@ -3098,7 +3098,8 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25in;
+  /* PAGE.gap in lib/printCards.ts, which counts what fits on a page. */
+  gap: 0.2in;
   width: 8.5in;
   min-height: 11in;
   padding: 0.35in;
@@ -3370,9 +3371,20 @@ button {
 }
 
 @media print {
+  /* The page has no margins of its own: each .print-paper is a whole letter page with its
+     margins inside it, a fixed box that ends exactly where the page does. Nothing is left to
+     the browser's page breaks, which split a card that comes close to the bottom (and draw a
+     turned folded card in pieces when they do). No margins also leaves no room for the
+     browser's date and address lines. */
   @page {
     size: letter portrait;
-    margin: 0.35in;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
   }
 
   body:has(.print-sheet) {
@@ -3403,10 +3415,13 @@ button {
   }
 
   .print-paper {
-    width: auto;
+    width: 8.5in;
+    /* A hair under 11in, so rounding never pushes a sliver of it onto a blank extra page. */
+    height: 10.95in;
     min-height: 0;
-    padding: 0;
+    overflow: hidden;
     box-shadow: none;
+    break-inside: avoid;
     break-after: page;
   }
 
