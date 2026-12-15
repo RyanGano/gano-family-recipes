@@ -3099,7 +3099,7 @@ button {
   flex-direction: column;
   align-items: center;
   /* PAGE in lib/printCards.ts, which counts what fits on a page. */
-  gap: 0.25in;
+  gap: 0.2in;
   width: 8.5in;
   min-height: 11in;
   padding: 0.3in;
@@ -3374,6 +3374,7 @@ button {
   body {
     margin: 0;
     padding: 0;
+    min-height: 0;
   }
 
   body:has(.print-sheet) {
@@ -3403,17 +3404,18 @@ button {
     display: block;
   }
 
+  /* Each page starts a new sheet; nothing asks for a sheet after the last one, which would
+     come out blank. */
   .print-paper {
     width: auto;
     min-height: 0;
     padding: 0;
     box-shadow: none;
     break-inside: avoid;
-    break-after: page;
   }
 
-  .print-paper:last-child {
-    break-after: auto;
+  .print-paper + .print-paper {
+    break-before: page;
   }
 
   .print-paper__label {
