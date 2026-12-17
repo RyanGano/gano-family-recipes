@@ -33,7 +33,24 @@ export async function pushState(): Promise<PushState> {
   if (Notification.permission === 'denied') return 'blocked';
   if (Notification.permission !== 'granted') return 'off';
   const registration = await navigator.serviceWorker.getRegistration('/');
-  return (await registration?.pushManager.getSubscription()) ? 'on' : 'off';
+  const subscription = await registration?.pushManager.getSubscription();
+  if (!subscription) return 'off';
+  // A subscription made under an older server key is dead: Apple refuses every push to it.
+  // Read as off, so the button shows again and a tap replaces it.
+  if (!subscription.options?.applicationServerKey) return 'on';
+  const key = await pushApi
+    .key()
+    .then((k) => keyBytes(k.publicKey))
+    .catch(() => null);
+  return key && !madeWith(subscription, key) ? 'off' : 'on';
+}
+
+/** Whether the subscription was made with this server key. A browser that doesn't say gets the benefit of the doubt. */
+function madeWith(subscription: PushSubscription, key: Uint8Array): boolean {
+  const used = subscription.options?.applicationServerKey;
+  if (!used) return true;
+  const bytes = new Uint8Array(used);
+  return bytes.length === key.length && bytes.every((b, i) => b === key[i]);
 }
 
 function keyBytes(base64Url: string): Uint8Array<ArrayBuffer> {
@@ -52,9 +69,13 @@ export async function turnOnPush(save: (body: PushSubscriptionBody) => Promise<v
 
   const registration = await navigator.serviceWorker.register('/sw.js');
   await navigator.serviceWorker.ready;
-  const subscription =
-    (await registration.pushManager.getSubscription()) ??
-    (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) }));
+  const key = keyBytes(publicKey);
+  let subscription = await registration.pushManager.getSubscription();
+  if (subscription && !madeWith(subscription, key)) {
+    await subscription.unsubscribe();
+    subscription = null;
+  }
+  subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
 
   const json = subscription.toJSON();
   if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return 'off';
