@@ -32,6 +32,9 @@ export function RecipeBox() {
     ? favorites.flatMap((slug) => recipes.filter((r) => r.slug === slug))
     : recipes.filter((r) => tab === ALL || inCategory(r, tab));
   const shown = inTab.filter((r) => matches(r, query));
+  // A search inside one tab can miss a card filed under another (frosting lives in Desserts, not
+  // Cookies), so count the matches the other tabs hold and offer to look there too.
+  const elsewhere = tab !== ALL && query.trim() ? recipes.filter((r) => matches(r, query) && !shown.includes(r)).length : 0;
   // The tab appears with the first favorite, and stays while it's open so emptying it doesn't jump away.
   const showFavoritesTab = favorites.length > 0 || onFavorites;
 
@@ -93,13 +96,24 @@ export function RecipeBox() {
         {list.kind === 'ready' && shown.length === 0 && inTab.length > 0 && (
           <>
             <p className="box-empty">No cards match that search.</p>
-            {query.trim() && <NotInBox />}
+            {query.trim() && elsewhere === 0 && <NotInBox />}
           </>
         )}
         <ul className="card-stack">
           {shown.map((r) => (
             <BoxCard key={r.slug} recipe={withCookPhotos(r, familyPhotos)} to={href({ kind: 'recipe', slug: r.slug })} />
           ))}
+          {elsewhere > 0 && (
+            <li className="card-stack__item">
+              <button className="index-card index-card--link search-all-card" onClick={() => setBoxTab(ALL)}>
+                <span className="index-card__category">Not finding it?</span>
+                <span className="index-card__title">Search all recipes</span>
+                <span className="index-card__meta search-all-card__sub">
+                  {elsewhere} more {elsewhere === 1 ? 'card matches' : 'cards match'} “{query.trim()}” in other tabs ›
+                </span>
+              </button>
+            </li>
+          )}
           {list.kind === 'ready' && tab === ALL && !query && <AddCard />}
         </ul>
       </main>
