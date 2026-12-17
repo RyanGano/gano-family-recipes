@@ -15,6 +15,8 @@ Family recipes, made easy to cook from a phone.
   - **Read aloud (🔊)**: reads each step out as you reach it.
   - **Timers**: start one from a step. Timers keep running as you move between steps and survive a page reload. A range like "20–25 min" chimes at 20 to check and rings at 25. The "time's up" alert lets you add 1 or 5 more minutes.
   - **Checklists**: you can tap off things that must be added in order, such as the milk added in thirds.
+  - **Notices for long waits**: a running timer of an hour or more (a bulk rise, an overnight proof) offers "Also send a notice to this phone". The sharing API sends a push when it's time to check and when time's up, so the page can be closed. Cancel or pause the timer and the notice goes with it.
+  - **Recipes over days**: the Sourdough Starter counts its days, logs each feeding ("how much did it rise?"), sends a daily reminder at the cook's time (or adds one to their calendar), and from day 7 asks whether it's ready, then points to the First Sourdough Loaf. The log lives on the phone. Reminders ride on the browser's push subscription through `/api/reminders` on the sharing API, so no name is needed. On iPhone, pushes need the site on the Home Screen; the calendar file works anywhere.
   - **"While you wait"**: steps marked this way, like making the coating, are done while something bakes.
   - **Pick up where you left off**: the site remembers which step you were on.
   - **Text size (Aa)**: switches between three sizes.

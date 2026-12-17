@@ -121,6 +121,18 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
     else if (!other.goesWith?.some((x) => x.slug === recipe.slug)) say(`It "goes with" "${g.slug}", which doesn't link back.`);
   }
 
+  if (recipe.routine) {
+    const r = recipe.routine;
+    const choice = recipe.choices?.find((c) => c.id === r.choice);
+    if (!choice) say(`The routine's choice "${r.choice}" isn't one of the recipe's choices.`);
+    else {
+      for (const o of [r.first, r.repeat]) if (!choice.options.some((x) => x.id === o)) say(`The routine's option "${o}" isn't an option of "${r.choice}".`);
+    }
+    if (!r.progress.options.some((o) => o.id === r.progress.good)) say(`The routine's good progress "${r.progress.good}" isn't one of its options.`);
+    if (!(r.readyFrom >= 2 && r.usualDays >= r.readyFrom)) say('The routine needs readyFrom of 2 or more, and usualDays no earlier.');
+    if (r.then && !slugs.has(r.then)) say(`The routine leads to "${r.then}", which isn't in the box.`);
+  }
+
   if (!(recipe.yield.amount > 0)) say('The yield amount must be more than zero.');
   if (recipe.yield.maxAmount !== undefined && !(recipe.yield.maxAmount > recipe.yield.amount)) say('The top of the yield range must be more than the bottom.');
 

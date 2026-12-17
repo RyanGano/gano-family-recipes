@@ -21,6 +21,8 @@ import { ScalePicker } from './ScalePicker';
 import { ChoicePicker } from './ChoicePicker';
 import { applyPicks, noteText, usePicks, type Picks } from '../lib/choices';
 import { TimerTray } from './TimerTray';
+import { RoutinePanel } from './RoutinePanel';
+import { TimerNotice } from './TimerNotice';
 import { WakeToggle } from './WakeToggle';
 
 /**
@@ -327,6 +329,9 @@ function CookView({
             <FinishScreen
               recipe={recipe}
               draft={host.draft}
+              picks={picks}
+              setPicks={setPicks}
+              onDayDone={() => setChecked([])}
               onRestart={() => {
                 setChecked([]);
                 goTo(0);
@@ -413,10 +418,12 @@ interface Levels {
   counts: Record<CookLevel, number>;
 }
 
+const steps = (n: number) => `${n} step${n === 1 ? '' : 's'}`;
+
 function LevelPicker({ levels }: { levels: Levels }) {
   const options: { id: CookLevel; label: string; detail: string }[] = [
-    { id: 'guided', label: 'Walk me through it', detail: `${levels.counts.guided} steps, with tips` },
-    { id: 'experienced', label: 'I know my way around', detail: `${levels.counts.experienced} steps, no tips` },
+    { id: 'guided', label: 'Walk me through it', detail: `${steps(levels.counts.guided)}, with tips` },
+    { id: 'experienced', label: 'I know my way around', detail: `${steps(levels.counts.experienced)}, no tips` },
   ];
   return (
     <fieldset className="level-picker">
@@ -467,6 +474,7 @@ function GatherScreen({
           <span aria-hidden>🌙</span> {aheadNotice}
         </p>
       )}
+      {recipe.routine && <RoutinePanel recipe={recipe} picks={picks} setPicks={setPicks} compact />}
       {levels && <LevelPicker levels={levels} />}
       <ScalePicker recipe={recipe} scale={scale} onChange={setScale} />
       <ChoicePicker recipe={recipe} picks={picks} onChange={setPicks} />
@@ -633,6 +641,7 @@ function StepScreen({
               </button>
             )}
             {t.doneWhen && <p className="step-timer__done">Done when: {t.doneWhen}</p>}
+            {active && <TimerNotice timer={active} />}
           </div>
         );
       })}
@@ -646,7 +655,38 @@ function StepScreen({
   );
 }
 
-function FinishScreen({ recipe, draft, onRestart }: { recipe: Recipe; draft: boolean; onRestart: () => void }) {
+function FinishScreen({
+  recipe,
+  draft,
+  onRestart,
+  picks,
+  setPicks,
+  onDayDone,
+}: {
+  recipe: Recipe;
+  draft: boolean;
+  onRestart: () => void;
+  picks: Picks;
+  setPicks: (p: Picks) => void;
+  onDayDone: () => void;
+}) {
+  if (recipe.routine && !draft) {
+    return (
+      <div className="finish">
+        <RoutinePanel recipe={recipe} picks={picks} setPicks={setPicks} onDone={onDayDone} />
+        {recipe.notes?.length ? (
+          <>
+            <h2 className="cook-sub">Good to know</h2>
+            <ul className="plain-list">
+              {recipe.notes.map(noteText).map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className="finish">
       <p className="cook-section">All done</p>

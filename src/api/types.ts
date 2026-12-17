@@ -84,6 +84,40 @@ export interface Recipe {
    * steps tagged `when` only appear for their option. The first option is the default.
    */
   choices?: Choice[];
+  /**
+   * A recipe done over days, with the same task every day: a sourdough starter fed daily
+   * until it's ready. Cook mode counts the days, keeps a short log, sets daily reminders
+   * and asks "is it ready?". See `Routine`.
+   */
+  routine?: Routine;
+}
+
+/**
+ * A recipe that runs over days (`Recipe.routine`). Its first day and every day after are the
+ * two options of one choice, so the ingredients and steps of each are tagged `when` as usual;
+ * the day count switches the pick once day 1 is done.
+ */
+export interface Routine {
+  /** Id of the choice whose options are the first day and every later day. */
+  choice: string;
+  /** Option id for day 1. */
+  first: string;
+  /** Option id for every day after. */
+  repeat: string;
+  /** The daily task as a button and log line, e.g. "feeding". */
+  task: string;
+  /** The daily reminder. "{day}" in the title becomes the day number. */
+  reminder: { title: string; body: string };
+  /** From this day on, cook mode asks whether it's ready. */
+  readyFrom: number;
+  /** By this day most are ready; past it, cook mode says to keep going. */
+  usualDays: number;
+  /** What ready looks like, shown with the "is it ready?" check. */
+  readySigns: string[];
+  /** The question asked at each daily task about how it did since the last one. */
+  progress: { question: string; options: { id: string; label: string; emoji?: string }[]; good: string };
+  /** Slug of the recipe to make once it's ready. */
+  then?: string;
 }
 
 /** A note on the recipe, or one shown only when a choice is set to an option. */

@@ -25,6 +25,7 @@ import { useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
 import { CookPhotoShare } from './CookPhotoShare';
 import { QrDialog } from './QrCode';
 import { FavoritePill } from './Favorites';
+import { RoutinePanel } from './RoutinePanel';
 
 /** The classic recipe card: ingredients and directions on lined paper. */
 export function RecipeCard({ slug }: { slug: string }) {
@@ -137,6 +138,8 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
             <span aria-hidden>🌙</span> {aheadNotice}
           </p>
         )}
+
+        {recipe.routine && !host.draft && <RoutinePanel recipe={recipe} picks={picks} setPicks={setPicks} compact />}
 
         <div className="cook-cta">
           <a className="btn btn--primary btn--big" href={href(host.cook(0))}>
