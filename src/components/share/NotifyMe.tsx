@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { pushState, turnOnPush, type PushState } from '../../lib/share/push';
+import { pushState, turnOffPush, turnOnPush, type PushState } from '../../lib/share/push';
 
 /**
  * "Tell me when it needs me": an opt-in for push notices about this browser's recipes. It only
@@ -7,7 +7,7 @@ import { pushState, turnOnPush, type PushState } from '../../lib/share/push';
  */
 export function NotifyMe({ what = 'it' }: { what?: 'it' | 'a recipe' }) {
   const [state, setState] = useState<PushState | 'busy' | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -19,16 +19,18 @@ export function NotifyMe({ what = 'it' }: { what?: 'it' | 'a recipe' }) {
     };
   }, []);
 
-  const turnOn = () => {
+  const run = (change: () => Promise<PushState>, before: PushState, failed: string) => {
     setState('busy');
-    setError(false);
-    turnOnPush()
+    setError(null);
+    change()
       .then(setState)
       .catch(() => {
-        setError(true);
-        setState('off');
+        setError(failed);
+        setState(before);
       });
   };
+  const turnOn = () => run(turnOnPush, 'off', "We couldn't turn on notices. Try again in a minute.");
+  const turnOff = () => run(turnOffPush, 'on', "We couldn't turn notices off. Try again in a minute.");
 
   switch (state) {
     case null:
@@ -39,14 +41,22 @@ export function NotifyMe({ what = 'it' }: { what?: 'it' | 'a recipe' }) {
     case 'blocked':
       return <p className="share-muted share-notify">Notices are turned off for this site in your browser settings.</p>;
     case 'on':
-      return <p className="share-muted share-notify">🔔 We'll let you know on this device when {what} needs you.</p>;
+      return (
+        <div className="share-notify">
+          <p className="share-muted">🔔 We'll let you know on this device when {what} needs you.</p>
+          <button className="btn btn--ghost" onClick={turnOff}>
+            Turn off notices
+          </button>
+          {error && <p className="share-error">{error}</p>}
+        </div>
+      );
     default:
       return (
         <div className="share-notify">
           <button className="btn" onClick={turnOn} disabled={state === 'busy'}>
             🔔 Tell me when {what} needs me
           </button>
-          {error && <p className="share-error">We couldn't turn on notices. Try again in a minute.</p>}
+          {error && <p className="share-error">{error}</p>}
         </div>
       );
   }

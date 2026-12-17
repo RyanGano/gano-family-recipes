@@ -15,7 +15,14 @@ export interface PushSubscriptionBody {
 export const pushApi = {
   key: () => call<{ publicKey: string }>('GET', '/api/push/key', undefined, {}),
   subscribe: (body: PushSubscriptionBody) => call<void>('PUT', '/api/push/subscription', body),
+  unsubscribe: (endpoint: string) => call<void>('DELETE', '/api/push/subscription', { endpoint }),
 };
+
+/**
+ * The endpoint the sender turned notices off for. The browser stays subscribed, since the admin
+ * may get notices on the same subscription, so having one doesn't mean the sender gets notices.
+ */
+const SENDER_OFF_KEY = 'share.senderPushOff';
 
 function isIos(): boolean {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -27,8 +34,16 @@ function isInstalled(): boolean {
 
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
-/** Whether this browser gets notices now, could, or can't. Never asks for permission. */
+/** Whether the sender gets notices on this browser now, could, or can't. Never asks for permission. */
 export async function pushState(): Promise<PushState> {
+  const state = await browserPushState();
+  if (state !== 'on') return state;
+  const off = localStorage.getItem(SENDER_OFF_KEY);
+  return off && off === (await currentEndpoint()) ? 'off' : 'on';
+}
+
+/** Whether this browser has a working subscription, could have one, or can't. Never asks for permission. */
+async function browserPushState(): Promise<PushState> {
   if (!supported()) return isIos() && !isInstalled() ? 'needs-install' : 'unsupported';
   if (Notification.permission === 'denied') return 'blocked';
   if (Notification.permission !== 'granted') return 'off';
@@ -61,8 +76,25 @@ function keyBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-/** Asks permission (call it from a tap), subscribes this browser and hands it to `save`: the sender's by default. */
-export async function turnOnPush(save: (body: PushSubscriptionBody) => Promise<void> = pushApi.subscribe): Promise<PushState> {
+/** Asks permission (call it from a tap), subscribes this browser and saves it under the sender. */
+export async function turnOnPush(): Promise<PushState> {
+  const state = await subscribeBrowser(pushApi.subscribe);
+  if (state === 'on') localStorage.removeItem(SENDER_OFF_KEY);
+  return state;
+}
+
+/** Stops the sender's notices here. The browser stays subscribed, for the admin's notices. */
+export async function turnOffPush(): Promise<PushState> {
+  const endpoint = await currentEndpoint();
+  if (endpoint) {
+    await pushApi.unsubscribe(endpoint);
+    localStorage.setItem(SENDER_OFF_KEY, endpoint);
+  }
+  return 'off';
+}
+
+/** Asks permission (call it from a tap), subscribes this browser and hands it to `save`. */
+async function subscribeBrowser(save: (body: PushSubscriptionBody) => Promise<void>): Promise<PushState> {
   const { publicKey } = await pushApi.key();
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return permission === 'denied' ? 'blocked' : 'off';
@@ -102,7 +134,7 @@ async function currentEndpoint(): Promise<string | undefined> {
 
 /** Whether this browser gets the admin's notices. Never asks for permission. */
 export async function adminPushState(): Promise<PushState> {
-  const state = await pushState();
+  const state = await browserPushState();
   if (state !== 'on') return state;
   const saved = localStorage.getItem(ADMIN_KEY);
   return saved && saved === (await currentEndpoint()) ? 'on' : 'off';
@@ -110,7 +142,7 @@ export async function adminPushState(): Promise<PushState> {
 
 export async function turnOnAdminPush(api: AdminPush): Promise<PushState> {
   let endpoint = '';
-  const state = await turnOnPush(async (body) => {
+  const state = await subscribeBrowser(async (body) => {
     endpoint = body.endpoint;
     await api.subscribePush(body);
   });
