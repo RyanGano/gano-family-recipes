@@ -55,6 +55,28 @@ describe('turnOnPush', () => {
     expect(JSON.parse(init.body as string)).toEqual({ endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'p-key', auth: 'a-key' } });
   });
 
+  it('replaces a subscription made under an older server key', async () => {
+    const { registration } = stubBrowser('default', 'granted');
+    const stale = { ...subscription, options: { applicationServerKey: new Uint8Array([9, 9, 9]).buffer }, unsubscribe: vi.fn(async () => true) };
+    registration.pushManager.getSubscription.mockResolvedValue(stale as never);
+
+    expect(await turnOnPush()).toBe('on');
+
+    expect(stale.unsubscribe).toHaveBeenCalled();
+    expect(registration.pushManager.subscribe).toHaveBeenCalledWith({ userVisibleOnly: true, applicationServerKey: new Uint8Array([4, 0, 0]) });
+  });
+
+  it('keeps a subscription made under the current key', async () => {
+    const { registration } = stubBrowser('default', 'granted');
+    const current = { ...subscription, options: { applicationServerKey: new Uint8Array([4, 0, 0]).buffer }, unsubscribe: vi.fn() };
+    registration.pushManager.getSubscription.mockResolvedValue(current as never);
+
+    expect(await turnOnPush()).toBe('on');
+
+    expect(current.unsubscribe).not.toHaveBeenCalled();
+    expect(registration.pushManager.subscribe).not.toHaveBeenCalled();
+  });
+
   it('saves nothing when permission is refused', async () => {
     stubBrowser('default', 'denied');
 
@@ -78,6 +100,22 @@ describe('pushState', () => {
   it('is on when permission is granted and a subscription exists', async () => {
     const { registration } = stubBrowser('granted');
     registration.pushManager.getSubscription.mockResolvedValue(subscription as never);
+
+    expect(await pushState()).toBe('on');
+  });
+
+  it('is off when the subscription was made under an older server key', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ publicKey: 'BAAA' }))));
+    const { registration } = stubBrowser('granted');
+    registration.pushManager.getSubscription.mockResolvedValue({ ...subscription, options: { applicationServerKey: new Uint8Array([9, 9, 9]).buffer } } as never);
+
+    expect(await pushState()).toBe('off');
+  });
+
+  it('is on when the subscription was made under the current key', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ publicKey: 'BAAA' }))));
+    const { registration } = stubBrowser('granted');
+    registration.pushManager.getSubscription.mockResolvedValue({ ...subscription, options: { applicationServerKey: new Uint8Array([4, 0, 0]).buffer } } as never);
 
     expect(await pushState()).toBe('on');
   });
