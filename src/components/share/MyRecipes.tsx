@@ -3,6 +3,7 @@ import { href } from '../../lib/route';
 import { sharingEnabled, type Stage, type SubmissionSummary } from '../../lib/share/api';
 import { useMine } from '../../lib/share/useShare';
 import { ADMIN_NAME } from './names';
+import { NotifyMe } from './NotifyMe';
 import { ShareTop, SharingOff } from './ShareStart';
 
 export const STAGE_BADGE: Record<Stage, { label: string; tone: 'need' | 'wait' | 'live' | 'grey' }> = {
@@ -35,6 +36,7 @@ export function MyRecipes() {
         {mine.kind === 'error' && <p className="share-error">{mine.error.message}</p>}
         {mine.kind === 'ready' && mine.value.length === 0 && <p className="share-muted">You haven't sent in a recipe from this phone yet.</p>}
         {mine.kind === 'ready' && <MineList list={mine.value} />}
+        {mine.kind === 'ready' && mine.value.length > 0 && <NotifyMe what="a recipe" />}
       </article>
       <div className="share-actions">
         <a className="btn btn--primary btn--big" href={href({ kind: 'share-start' })}>
