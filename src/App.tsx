@@ -5,6 +5,7 @@ import { PrintCards } from './components/PrintCards';
 import { RingingAlert, TimerTray } from './components/TimerTray';
 import { useRoute } from './lib/route';
 import { TimersProvider } from './lib/timers';
+import { TimerNoticeSync } from './lib/timerNotices';
 import { WakeLockProvider } from './lib/wakeLock';
 import { ShareStart } from './components/share/ShareStart';
 import { ShareFlow } from './components/share/ShareFlow';
@@ -42,6 +43,7 @@ export function App() {
   return (
     <WakeLockProvider>
       <TimersProvider>
+        <TimerNoticeSync />
         {route.kind === 'box' && <RecipeBox />}
         {route.kind === 'recipe' && <RecipeCard slug={route.slug} />}
         {route.kind === 'print' && <PrintCards recipes={route.recipes} />}

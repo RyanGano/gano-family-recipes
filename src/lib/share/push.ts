@@ -116,6 +116,32 @@ async function subscribeBrowser(save: (body: PushSubscriptionBody) => Promise<vo
 }
 
 /**
+ * Whether this browser can get reminders the cook sets for themselves (a daily starter feeding).
+ * They ride on the browser's subscription, not the sender's notices, so the sender's off switch
+ * doesn't touch them. Never asks for permission.
+ */
+export const devicePushState = (): Promise<PushState> => browserPushState();
+
+/** Asks permission (call it from a tap) and hands back this browser's subscription, for reminders. */
+export async function deviceSubscription(): Promise<PushSubscriptionBody | Exclude<PushState, 'on'>> {
+  let body: PushSubscriptionBody | undefined;
+  const state = await subscribeBrowser(async (b) => {
+    body = b;
+  });
+  if (state !== 'on') return state;
+  return body ?? 'off';
+}
+
+/** This browser's subscription when it already has one, without asking for anything. */
+export async function existingSubscription(): Promise<PushSubscriptionBody | undefined> {
+  if (!supported() || Notification.permission !== 'granted') return undefined;
+  const registration = await navigator.serviceWorker.getRegistration('/');
+  const json = (await registration?.pushManager.getSubscription())?.toJSON();
+  if (!json?.endpoint || !json.keys?.p256dh || !json.keys.auth) return undefined;
+  return { endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } };
+}
+
+/**
  * The admin's notices: new recipes and photos to look at. The browser's one subscription is saved
  * under the admin as well as (maybe) a sender, so which it is saved under is kept here: having a
  * subscription doesn't mean the admin gets notices on it.

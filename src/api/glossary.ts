@@ -127,4 +127,63 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'A test for boiling sugar. Drip a little from a spoon into a glass of cold water and gather it with your fingers. Soft ball: it makes a ball that flattens when you take it out. Firm ball: the ball holds its shape but still squishes when pressed. If it just spreads out in the water, keep boiling. On a candy thermometer, soft ball is about 235–240°F and firm ball about 245°F.',
   },
+  {
+    term: 'Sourdough starter',
+    forms: ['starter', 'sourdough starter', 'active starter'],
+    definition:
+      'A jar of flour and water that wild yeast and bacteria have moved into. Fed fresh flour and water every day, it gets bubbly and rises, and it raises sourdough bread in place of store-bought yeast.',
+  },
+  {
+    term: 'Tare',
+    forms: ['tare', 'tared', 'zero the scale'],
+    definition:
+      'Set the kitchen scale back to 0 with the bowl or jar already on it, so it weighs only what you add. Most scales have a button marked TARE or ZERO.',
+  },
+  {
+    term: 'Discard',
+    forms: ['discard', 'discarding'],
+    definition:
+      'The starter you take out of the jar before each feeding, so it doesn\'t grow forever. In the first two weeks it goes in the trash or compost.',
+  },
+  {
+    term: 'Hooch',
+    forms: ['hooch'],
+    definition:
+      'Gray or brownish liquid on top of a starter. It means the starter is hungry. Pour it off or stir it in, then feed it. It is not mold.',
+  },
+  {
+    term: 'Stretch and fold',
+    forms: ['stretch and fold', 'stretch and folds', 'stretch-and-fold'],
+    definition:
+      'With a wet hand, grab one edge of the dough, pull it up gently until it resists, and fold it over the middle. Turn the bowl a quarter turn and repeat until all four sides are done. It makes the dough strong without kneading.',
+  },
+  {
+    term: 'Bulk rise',
+    forms: ['bulk rise', 'bulk fermentation'],
+    definition:
+      'The dough\'s first, long rise in the bowl after mixing, before it is shaped. For sourdough it takes several hours, and you go by how the dough looks more than by the clock.',
+  },
+  {
+    term: 'Surface tension',
+    forms: ['surface tension'],
+    definition:
+      'A tight, smooth skin on the outside of a shaped loaf. It helps the loaf hold its round shape and rise up in the oven instead of spreading out.',
+  },
+  {
+    term: 'Cold proof',
+    forms: ['cold proof', 'cold-proof', 'proofing basket', 'banneton'],
+    definition:
+      'The last rise of a shaped loaf, done in the fridge overnight. Cold slows the rise, adds flavor, and makes the dough firm enough to cut cleanly. A proofing basket (banneton) is a round basket that holds the loaf\'s shape while it rises; a bowl lined with a well-floured towel works too.',
+  },
+  {
+    term: 'Score',
+    forms: ['score', 'scoring', 'slash', 'lame'],
+    definition:
+      'Cut a slit across the top of the loaf just before baking, about ¼ to ½ inch deep, with a razor blade, a bread lame (a razor on a handle) or a very sharp knife. It lets the loaf open where you choose instead of bursting at the side.',
+  },
+  {
+    term: 'Oven spring',
+    forms: ['oven spring'],
+    definition: 'The quick rise a loaf takes in its first minutes in a hot oven, before the crust sets.',
+  },
 ];
