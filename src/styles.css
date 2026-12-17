@@ -2444,6 +2444,22 @@ button {
   color: var(--tomato-dark);
   font-style: italic;
 }
+.search-all-card {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background-color: var(--field);
+}
+.search-all-card::after {
+  display: none;
+}
+.search-all-card__sub {
+  color: var(--tomato-dark);
+  font-style: italic;
+}
 .share-not-in-box {
   text-align: center;
   font-family: var(--hand);
