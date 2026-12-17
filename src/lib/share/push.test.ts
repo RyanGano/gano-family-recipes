@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiBase } from './api';
-import { adminPushState, pushState, turnOffAdminPush, turnOnAdminPush, turnOnPush } from './push';
+import { adminPushState, pushState, turnOffAdminPush, turnOffPush, turnOnAdminPush, turnOnPush } from './push';
 
 const user = { id: 'u1', name: 'Ruth', token: 'secret-token' };
 const subscription = {
@@ -167,5 +167,56 @@ describe('admin notices', () => {
 
     expect(api.unsubscribePush).toHaveBeenCalledWith(endpoint);
     expect(await adminPushState()).toBe('off');
+  });
+});
+
+describe('turnOffPush', () => {
+  const endpoint = 'https://fcm.googleapis.com/fcm/send/abc';
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    localStorage.setItem('share.user', JSON.stringify(user));
+    fetchMock = vi.fn(async (url: string) =>
+      url.endsWith('/api/push/key') ? new Response(JSON.stringify({ publicKey: 'BAAA' })) : new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it("removes this browser from the sender's notices, and then reads as off", async () => {
+    const { registration } = stubBrowser('granted');
+    registration.pushManager.getSubscription.mockResolvedValue({ ...subscription, endpoint } as never);
+
+    expect(await turnOffPush()).toBe('off');
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${apiBase}/api/push/subscription`);
+    expect(init.method).toBe('DELETE');
+    expect(init.headers).toEqual({ 'Content-Type': 'application/json', 'X-User': 'secret-token' });
+    expect(JSON.parse(init.body as string)).toEqual({ endpoint });
+    expect(await pushState()).toBe('off');
+  });
+
+  it("leaves the admin's notices on this browser alone", async () => {
+    const { registration } = stubBrowser('granted');
+    registration.pushManager.getSubscription.mockResolvedValue({ ...subscription, endpoint } as never);
+    localStorage.setItem('share.adminPush', endpoint);
+
+    await turnOffPush();
+
+    expect(await adminPushState()).toBe('on');
+  });
+
+  it('reads as on again once the sender turns notices back on', async () => {
+    const { registration } = stubBrowser('granted', 'granted');
+    registration.pushManager.getSubscription.mockResolvedValue({ ...subscription, endpoint } as never);
+
+    await turnOffPush();
+    expect(await turnOnPush()).toBe('on');
+
+    expect(await pushState()).toBe('on');
   });
 });
