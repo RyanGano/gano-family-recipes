@@ -232,6 +232,15 @@ describe('review', () => {
     await waitFor(() => expect(review).toHaveBeenCalledWith('abc123', { send: false, notes: [{ step: '', note: 'Use butter instead.' }], filled: [] }));
   });
 
+  it('puts a pre-approved sender\'s recipe or change in the box, with no stop at the admin', () => {
+    render(<ReviewStep submission={{ ...change, ownerPreapproved: true }} reload={reload} />);
+    expect(screen.getByRole('button', { name: 'Make the change ›' })).toBeTruthy();
+    cleanup();
+    render(<ReviewStep submission={{ ...change, ownerPreapproved: true, isChange: false, liveSlug: null }} reload={reload} />);
+    expect(screen.getByRole('button', { name: 'Put it in the box ›' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Send to/ })).toBeNull();
+  });
+
   it('holds back the send while a screen has a note', () => {
     render(<ReviewStep submission={change} reload={reload} />);
     fireEvent.click(screen.getByRole('button', { name: 'Note on step 1' }));

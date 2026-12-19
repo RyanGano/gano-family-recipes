@@ -178,7 +178,7 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
           <textarea className="field__input" rows={2} maxLength={1000} value={noteFor('')} onChange={(e) => setNote('', e.target.value)} placeholder="A note about the whole recipe (optional)" />
           <small className="share-muted">Goes with either button: as a change to make, or as a note for {ADMIN_NAME}.</small>
         </label>
-        {hasChanges && <p className="share-muted">Your notes on screens go back as changes. Clear them to send it to {ADMIN_NAME}.</p>}
+        {hasChanges && <p className="share-muted">Your notes on screens go back as changes. Clear them to {s.ownerPreapproved ? 'finish' : `send it to ${ADMIN_NAME}`}.</p>}
         {action.error && <p className="share-error">{action.error}</p>}
       </article>
       <nav className="share-bottom share-bottom--two">
@@ -186,7 +186,7 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
           Ask for changes
         </button>
         <button className="btn btn--primary btn--big" disabled={hasChanges || action.busy} onClick={() => submit(true)}>
-          Send to {ADMIN_NAME} ›
+          {!s.ownerPreapproved ? `Send to ${ADMIN_NAME}` : s.isChange ? 'Make the change' : 'Put it in the box'} ›
         </button>
       </nav>
     </>
