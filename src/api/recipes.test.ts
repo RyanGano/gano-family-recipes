@@ -237,8 +237,7 @@ describe('recipe box card extras', () => {
       '1 package yeast',
       '½ cup orange juice',
       'Fresh oranges (for the grated rind)',
-      'Almond flavoring',
-      'Orange flavoring',
+      'Almond and orange flavoring (for the almond frosting)',
     ]);
     expect(buyList(applyPicks(orangeTwists, {}), 2)[1]).toBe('1 cup orange juice');
     expect(buyList(applyPicks(breakfastPuffs, {}), 1)).toEqual([]);
@@ -399,6 +398,21 @@ describe('recipe choices', () => {
   it('starts sugar cookies with white buttercream frosting', () => {
     const cookies = applyPicks(fillRecipeChoices(sugarCookies, allRecipes), {});
     expect(cookies.ingredients.find((i) => i.id === 'frosting')).toMatchObject({ recipe: 'white-buttercream-frosting' });
+  });
+});
+
+describe('orange twists with almond frosting', () => {
+  it('folds in the almond frosting between cooling and frosting', () => {
+    for (const quick of [false, true]) {
+      const twists = quick ? { ...orangeTwists, steps: orangeTwists.quickSteps! } : orangeTwists;
+      const screens = cookSteps(applyPicks(twists, {}), allRecipes, quick);
+      const folded = screens.filter((s) => s.part);
+      expect(folded.length).toBeGreaterThan(1);
+      expect(new Set(folded.map((s) => s.part!.recipe.title))).toEqual(new Set(['Almond Frosting']));
+      // Frosting the twists is the twists' own last step, and the only one.
+      expect(screens.at(-1)!.part).toBeUndefined();
+      expect(screens.filter((s) => /^Frost\b/.test(s.step.title) || /then frost$/.test(s.step.title))).toHaveLength(1);
+    }
   });
 });
 
