@@ -204,4 +204,16 @@ export const glossary: GlossaryTerm[] = [
     definition:
       'Push the dry ingredients up the sides of the bowl with a spoon to leave a hollow in the middle. The wet ingredients get poured into it, so they mix in with less stirring.',
   },
+  {
+    term: 'Tender-crisp',
+    forms: ['tender-crisp'],
+    definition:
+      'Cooked just enough that a fork goes in easily, but the vegetable still has a little crunch when you bite it. Floppy means it cooked too long.',
+  },
+  {
+    term: 'Pat dry',
+    forms: ['pat dry', 'pat them dry', 'pat the fish dry', 'pat the chicken dry', 'pat the steak dry', 'pat the shrimp dry'],
+    definition:
+      'Press paper towels onto the surface to soak up the water, without rubbing. Throw the towels away after touching raw meat or fish. A dry surface browns; a wet one steams.',
+  },
 ];
