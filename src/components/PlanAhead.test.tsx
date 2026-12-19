@@ -7,17 +7,20 @@ import { BoxCard } from './BoxCard';
 
 afterEach(cleanup);
 
-const photos: Recipe['photos'] = [{ src: 'photos/x.jpg', caption: 'Twists' }];
 const planAhead = () => screen.queryByRole('button', { name: 'Plan ahead for Orange Twists' });
-const buyLink = () => screen.queryByRole('button', { name: /What you might need to buy/ });
-
-it('swaps the stamps and buy link for one Plan ahead stamp when the card has a photo', () => {
-  render(<BoxCard recipe={{ ...orangeTwists, photos }} to="/recipe/orange-twists" />);
-  expect(screen.queryByText('Start the night before')).toBeNull();
-  expect(buyLink()).toBeNull();
-
+const noStamps: Recipe = { ...orangeTwists, stamps: undefined, steps: orangeTwists.steps.map((s) => ({ ...s, nightBefore: undefined })) };
+const nothingToBuy = (r: Recipe): Recipe => ({ ...r, ingredients: r.ingredients.map((i) => ({ ...i, buy: undefined })) });
+const open = () => {
   act(() => planAhead()!.click());
-  const sheet = within(screen.getByRole('dialog'));
+  return within(screen.getByRole('dialog'));
+};
+
+it('keeps the stamps and the buy list behind one Plan ahead stamp', () => {
+  render(<BoxCard recipe={orangeTwists} to="/recipe/orange-twists" />);
+  expect(screen.queryByText('Start the night before')).toBeNull();
+  expect(screen.queryByText(/What you might need to buy/)).toBeNull();
+
+  const sheet = open();
   expect(sheet.getByText('Start the night before')).toBeTruthy();
   expect(sheet.getByText('What you might need to buy')).toBeTruthy();
   expect(sheet.getByText('½ cup orange juice')).toBeTruthy();
@@ -26,15 +29,21 @@ it('swaps the stamps and buy link for one Plan ahead stamp when the card has a p
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-it('keeps the stamps and buy link on a card with no photo', () => {
-  render(<BoxCard recipe={{ ...orangeTwists, photos: undefined }} to="/recipe/orange-twists" />);
-  expect(screen.getByText('Start the night before')).toBeTruthy();
-  expect(buyLink()).toBeTruthy();
-  expect(planAhead()).toBeNull();
+it('shows for a recipe with things to buy but no stamps', () => {
+  render(<BoxCard recipe={noStamps} />);
+  const sheet = open();
+  expect(sheet.queryByText('Start the night before')).toBeNull();
+  expect(sheet.getByText('½ cup orange juice')).toBeTruthy();
 });
 
-it('keeps the buy link on a card with a photo but no stamps', () => {
-  render(<BoxCard recipe={{ ...orangeTwists, photos, steps: orangeTwists.steps.map((s) => ({ ...s, nightBefore: undefined })) }} />);
-  expect(buyLink()).toBeTruthy();
+it('shows for a recipe with stamps but nothing to buy', () => {
+  render(<BoxCard recipe={nothingToBuy(orangeTwists)} />);
+  const sheet = open();
+  expect(sheet.getByText('Start the night before')).toBeTruthy();
+  expect(sheet.queryByText('What you might need to buy')).toBeNull();
+});
+
+it('is left off a recipe with neither', () => {
+  render(<BoxCard recipe={nothingToBuy(noStamps)} />);
   expect(planAhead()).toBeNull();
 });

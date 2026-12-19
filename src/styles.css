@@ -1393,66 +1393,56 @@ button {
   text-align: center;
 }
 
-/* ---------- rubber stamps and the buy list ---------- */
+/* ---------- the Plan ahead stamp and its sheet ---------- */
 .card-head {
   position: relative;
 }
 
-/* The corner floats, so a card's words wrap around a tall stack of stamps. */
-.has-stamps,
 .has-plan {
   display: flow-root;
 }
 
+/* Only shown in the Plan ahead sheet, where there's room to stamp each one large, on one line. */
 .stamps {
-  position: relative;
-  float: right;
-  margin: -8px -10px 4px 12px;
-  z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  pointer-events: none;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0 22px;
 }
 
 .stamp {
   display: block;
-  max-width: 7.5em;
-  padding: 2px 6px;
+  padding: 6px 14px 4px;
   border: 2px solid #3a4170;
   border-radius: 4px;
   color: var(--ink-blue);
   font-family: var(--type);
-  font-size: 0.72rem;
+  font-size: 1.05rem;
   line-height: 1.25;
   text-align: center;
   text-transform: uppercase;
   transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 7deg));
 }
 
-.card-head .stamps {
-  margin: 8px 8px 4px 12px;
-}
-
-.has-stamps .index-card__title,
-.has-stamps .hand-title {
-  padding-right: 120px;
-}
-
-/* One stamp under the snapshot that stands in for the rest (PlanAhead.tsx). It laps the
-   snapshot's white edge, so it brings a scrap of paper. */
+/* The one stamp on a card, which opens the rest (PlanAhead.tsx). */
 .plan-ahead {
   position: absolute;
-  top: 88px;
+  top: 6px;
   right: 8px;
   z-index: 3;
   width: 92px;
-  max-width: none;
   padding: 5px 0 3px;
-  background: rgba(250, 246, 235, 0.94);
+  background: none;
+  font-size: 0.72rem;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* It laps the snapshot's white edge, so it brings a scrap of paper. */
+.plan-ahead--under-photo {
+  top: 88px;
+  background: rgba(250, 246, 235, 0.94);
 }
 
 /* Fingers get more than the stamp's own outline. */
@@ -1468,10 +1458,22 @@ button {
 }
 
 .card-head .plan-ahead {
-  top: 118px;
-  right: 14px;
+  top: -8px; /* up into the card's padding, clear of a long title */
+  right: 8px;
   width: 108px;
   font-size: 0.85rem;
+}
+
+.card-head .plan-ahead--under-photo {
+  top: 118px;
+  right: 14px;
+}
+
+/* The sheet opens from inside the card's header, but its title isn't the card's. */
+.card-head .sheet .hand-title {
+  margin: 0;
+  padding: 0;
+  border: none;
 }
 
 /* Room under the snapshot for the stamp, with the card's words wrapping around both. */
@@ -1487,21 +1489,6 @@ button {
   margin: 10px 12px 36px 14px;
 }
 
-/* In the Plan ahead sheet there's room to stamp each one large, on one line. */
-.sheet .stamps {
-  float: none;
-  margin: 0;
-  padding: 18px 0 22px;
-  align-items: center;
-  gap: 14px;
-}
-
-.sheet .stamp {
-  max-width: none;
-  padding: 6px 14px 4px;
-  font-size: 1.05rem;
-}
-
 .plan-ahead__buy {
   margin: 8px 0 0;
   font-size: 1.1rem;
@@ -1509,37 +1496,9 @@ button {
 
 .card-stack__item {
   position: relative;
-  /* Don't stretch to a taller neighbour in the row: the buy link is pinned to
+  /* Don't stretch to a taller neighbour in the row: the heart is pinned to
      this item's bottom, so the item must end where its card ends. */
   align-self: start;
-}
-
-.index-card.has-buy {
-  padding-bottom: 44px;
-}
-
-.buy-link {
-  all: unset;
-  cursor: pointer;
-  display: inline-block;
-  margin: 4px 0;
-  font-family: var(--type);
-  font-size: 0.85rem;
-  color: var(--tomato-dark);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.buy-link:focus-visible {
-  outline: 2px solid var(--tomato);
-  outline-offset: 2px;
-}
-
-.buy-link--on-card {
-  position: absolute;
-  left: 18px;
-  bottom: 14px;
-  z-index: 1;
 }
 
 .buy-list {
@@ -3550,8 +3509,7 @@ button {
   stroke-width: 1;
 }
 
-/* Bottom-right of a box card: the top-right corner belongs to the snapshot and stamps,
-   the bottom-left to the buy link. */
+/* Bottom-right of a box card: the top-right corner belongs to the snapshot and the Plan ahead stamp. */
 .index-card.has-heart {
   padding-bottom: 44px;
 }

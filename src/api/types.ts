@@ -49,10 +49,10 @@ export interface Recipe {
    */
   waitTime?: { minutes: number; label: string };
   /**
-   * Rubber stamps on the recipe box card for anything unusual about the recipe
+   * Rubber stamps for anything unusual about the recipe
    * ("Needs a candy thermometer"). A recipe with `nightBefore` steps gets
-   * "Start the night before" automatically, so don't repeat it here. With a photo, one "Plan ahead" stamp
-   * stands in for them and opens a sheet that shows them all.
+   * "Start the night before" automatically, so don't repeat it here. The card shows one
+   * "Plan ahead" stamp, which opens a sheet with these and the things to buy.
    */
   stamps?: string[];
   /** Ordered list of sections, e.g. ["Puffs", "Sugar Coating"]. */

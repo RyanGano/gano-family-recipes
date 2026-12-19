@@ -3,7 +3,6 @@ import type { Recipe } from '../api/types';
 import { applyPicks, usePicks } from '../lib/choices';
 import { buyList } from '../lib/format';
 import { useScale } from '../lib/prefs';
-import { Sheet } from './Sheet';
 
 /** What to buy for a recipe, at the cook's scale. */
 export function useBuyItems(recipe: Recipe): string[] {
@@ -39,29 +38,6 @@ export function BuyItems({ title, items }: { title: string; items: string[] }) {
           {copied ? 'Copied' : 'Copy list'}
         </button>
       </div>
-    </>
-  );
-}
-
-/**
- * "What you might need to buy": a link that opens a bottom sheet listing the
- * ingredients marked `buy`. Renders nothing when the recipe has none.
- */
-export function BuyLink({ recipe, className = '' }: { recipe: Recipe; className?: string }) {
-  const [open, setOpen] = useState(false);
-  const items = useBuyItems(recipe);
-  if (!items.length) return null;
-
-  return (
-    <>
-      <button className={`buy-link ${className}`} onClick={() => setOpen(true)}>
-        <span aria-hidden>🛒</span> What you might need to buy
-      </button>
-      {open && (
-        <Sheet title="Not always on hand" label={`What you might need to buy for ${recipe.title}`} onClose={() => setOpen(false)}>
-          <BuyItems title={recipe.title} items={items} />
-        </Sheet>
-      )}
     </>
   );
 }
