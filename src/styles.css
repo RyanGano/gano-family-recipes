@@ -1398,10 +1398,16 @@ button {
   position: relative;
 }
 
+/* The corner floats, so a card's words wrap around a tall stack of stamps. */
+.has-stamps,
+.has-plan {
+  display: flow-root;
+}
+
 .stamps {
-  position: absolute;
-  top: 8px;
-  right: 8px;
+  position: relative;
+  float: right;
+  margin: -8px -10px 4px 12px;
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -1425,9 +1431,80 @@ button {
   transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 7deg));
 }
 
+.card-head .stamps {
+  margin: 8px 8px 4px 12px;
+}
+
 .has-stamps .index-card__title,
 .has-stamps .hand-title {
   padding-right: 120px;
+}
+
+/* One stamp under the snapshot that stands in for the rest (PlanAhead.tsx). It laps the
+   snapshot's white edge, so it brings a scrap of paper. */
+.plan-ahead {
+  position: absolute;
+  top: 88px;
+  right: 8px;
+  z-index: 3;
+  width: 92px;
+  max-width: none;
+  padding: 5px 0 3px;
+  background: rgba(250, 246, 235, 0.94);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Fingers get more than the stamp's own outline. */
+.plan-ahead::after {
+  content: '';
+  position: absolute;
+  inset: -4px -8px -14px;
+}
+
+.plan-ahead:focus-visible {
+  outline: 2px solid var(--tomato);
+  outline-offset: 2px;
+}
+
+.card-head .plan-ahead {
+  top: 118px;
+  right: 14px;
+  width: 108px;
+  font-size: 0.85rem;
+}
+
+/* Room under the snapshot for the stamp, with the card's words wrapping around both. */
+.has-plan .card-thumb {
+  position: relative;
+  top: 0;
+  right: 0;
+  float: right;
+  margin: -6px -6px 36px 14px;
+}
+
+.card-head.has-plan .card-thumb {
+  margin: 10px 12px 36px 14px;
+}
+
+/* In the Plan ahead sheet there's room to stamp each one large, on one line. */
+.sheet .stamps {
+  float: none;
+  margin: 0;
+  padding: 18px 0 22px;
+  align-items: center;
+  gap: 14px;
+}
+
+.sheet .stamp {
+  max-width: none;
+  padding: 6px 14px 4px;
+  font-size: 1.05rem;
+}
+
+.plan-ahead__buy {
+  margin: 8px 0 0;
+  font-size: 1.1rem;
 }
 
 .card-stack__item {
@@ -1574,16 +1651,6 @@ button {
 
 .index-card--full.has-photo .hand-title {
   padding-right: 156px;
-}
-
-/* Stamps sit on top of the snapshot rather than beside it, so narrow screens keep the room. */
-.has-photo .stamps {
-  z-index: 3;
-}
-
-/* Over a photo, give the stamp a scrap of paper so it stays readable. */
-.has-photo .stamp {
-  background: rgba(250, 246, 235, 0.9);
 }
 
 /* On the full card the snapshot is a button that opens the slideshow. */
