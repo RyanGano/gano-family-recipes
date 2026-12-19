@@ -81,7 +81,7 @@ Walk the instructions one sentence at a time and decide the cook-mode screens. F
 | A hint, warning or family trick | Tip box | `tip` |
 | Equipment worth setting out first | Shown on the "gather" screen | `equipment` |
 | Hands-off time measured in hours or days (rising, chilling, marinating, drying) | Added to the recipe box time ("60 min + 2½ hrs of rising"; 24 hrs and up shows as days, "2 days of drying") and a badge on the card | `waitTime` |
-| Anything unusual a cook should know before choosing this recipe ("Needs a candy thermometer"). Not the night before, which stamps itself | Rubber stamp on the recipe box card | `stamps` |
+| Anything unusual a cook should know before choosing this recipe ("Needs a candy thermometer"). Not the night before, which stamps itself | Rubber stamp on the recipe box card. When the recipe has a photo, one "Plan ahead" stamp under the photo opens them all, with the buy list | `stamps` |
 | An ingredient most kitchens don't keep on hand (orange juice, almond flavoring, buttermilk) | Listed under "What you might need to buy" on the box card and recipe page. Use a string to name the real purchase ("Fresh oranges (for the grated rind)") | `Ingredient.buy` |
 | A cooking term a new cook may not know (knead, burp, punch down) | In cook mode the word is tappable in step text and tips and shows its definition. Add the term once to `src/api/glossary.ts`; every recipe picks it up | `glossary` |
 | "The day/night before", or prep that must sit overnight | "Night before" badge on the step, plus a warning on the card and gather screen. Use `'recommended'` when the recipe works without it | `nightBefore` |

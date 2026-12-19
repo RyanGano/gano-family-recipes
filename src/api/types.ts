@@ -51,7 +51,8 @@ export interface Recipe {
   /**
    * Rubber stamps on the recipe box card for anything unusual about the recipe
    * ("Needs a candy thermometer"). A recipe with `nightBefore` steps gets
-   * "Start the night before" automatically, so don't repeat it here.
+   * "Start the night before" automatically, so don't repeat it here. With a photo, one "Plan ahead" stamp
+   * stands in for them and opens a sheet that shows them all.
    */
   stamps?: string[];
   /** Ordered list of sections, e.g. ["Puffs", "Sugar Coating"]. */
