@@ -12,6 +12,7 @@ import { ShareTop } from '../ShareStart';
 import { STAGE_BADGE } from '../MyRecipes';
 import { AdminGate } from './AdminGate';
 import { WAITING_ON } from './AdminInbox';
+import { PreapproveToggle } from './Preapprove';
 import { WhatChanged } from './WhatChanged';
 
 export const CATEGORIES: Category[] = ['Breakfast', 'Breads', 'Mains', 'Sides', 'Soups', 'Salads', 'Desserts', 'Cookies', 'Drinks', 'Snacks', 'Holiday'];
@@ -200,9 +201,27 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
           <PrivateNotes s={s} />
           {recipe && s.draft && <CardDetails api={api} s={s} box={box} draft={s.draft} editable={ready} reload={reload} />}
           <Actions api={api} s={s} reload={reload} />
+          {s.ownerId && <Preapprove api={api} ownerId={s.ownerId} s={s} />}
         </section>
       </div>
     </div>
+  );
+}
+
+/** Lets this sender's next recipes, changes and photos in without a review. This one still needs its button. */
+function Preapprove({ api, ownerId, s }: { api: AdminApi; ownerId: string; s: Submission }) {
+  const [on, setOn] = useState(!!s.ownerPreapproved);
+  const action = useAction();
+  const change = (next: boolean) =>
+    action.run(async () => {
+      await api.setPreapproved(ownerId, next);
+      setOn(next);
+    });
+  return (
+    <article className="index-card share-card admin-panel">
+      <PreapproveToggle name={s.ownerName} on={on} onChange={async (next) => void (await change(next))} />
+      {action.error && <p className="share-error">{action.error}</p>}
+    </article>
   );
 }
 

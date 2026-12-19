@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Recipe } from '../../../api/types';
-import type { AdminApi, AdminSummary, CookPhoto, Submission } from '../../../lib/share/api';
+import type { AdminApi, AdminSummary, CookPhoto, PreapprovedSender, Submission } from '../../../lib/share/api';
 import { TimersProvider } from '../../../lib/timers';
 import { WakeLockProvider } from '../../../lib/wakeLock';
 import { Inbox } from './AdminInbox';
@@ -61,6 +61,9 @@ function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] =
     hide: vi.fn(async () => undefined),
     unhide: vi.fn(async () => undefined),
     subscribePush: vi.fn(async () => undefined),
+    photosUp: vi.fn(async () => [] as CookPhoto[]),
+    preapproved: vi.fn(async () => [] as PreapprovedSender[]),
+    setPreapproved: vi.fn(async (_id: string, _on: boolean) => undefined),
     unsubscribePush: vi.fn(async () => undefined),
   } satisfies AdminApi;
 }
@@ -238,6 +241,62 @@ describe('a declined recipe', () => {
     expect(await screen.findByText(/You turned this down/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '↻ Send back to the agent' }));
     await waitFor(() => expect(api.reconsider).toHaveBeenCalledWith('abc123', undefined));
+  });
+});
+
+describe('pre-approving a sender', () => {
+  const lisa: PreapprovedSender = { id: 'u1', name: 'Lisa', since: '2026-12-08T18:00:00Z' };
+  const photo = (id: string): CookPhoto => ({ id, recipe: 'sugar-cookies', url: `/p/${id}`, by: 'Lisa', status: 'waiting', at: '', ownerId: 'u1' });
+
+  it('is a tick on the review desk, saved right away, and leaves this recipe waiting', async () => {
+    const api = fakeApi(submission({ ownerId: 'u9', ownerPreapproved: false }));
+    wrap(<Desk api={api} id="abc123" />);
+    const tick = (await screen.findByRole('checkbox', { name: /Pre-approve Jenny/ })) as HTMLInputElement;
+    expect(tick.checked).toBe(false);
+    fireEvent.click(tick);
+    await waitFor(() => expect(tick.checked).toBe(true));
+    expect(api.setPreapproved).toHaveBeenCalledWith('u9', true);
+    expect(api.approve).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: '✓ Make it live' })).toBeTruthy();
+  });
+
+  it('leaves the tick off and says why when it could not be saved', async () => {
+    const api = fakeApi(submission({ ownerId: 'u9' }));
+    api.setPreapproved.mockRejectedValueOnce(new Error('No connection'));
+    wrap(<Desk api={api} id="abc123" />);
+    const tick = (await screen.findByRole('checkbox', { name: /Pre-approve Jenny/ })) as HTMLInputElement;
+    fireEvent.click(tick);
+    expect(await screen.findByText('No connection')).toBeTruthy();
+    expect(tick.checked).toBe(false);
+  });
+
+  it('is one tick per person in the photo queue, then lists them with a way to stop', async () => {
+    const api = fakeApi(submission(), [], [photo('p1'), photo('p2')]);
+    api.preapproved.mockResolvedValueOnce([]).mockResolvedValueOnce([lisa]).mockResolvedValue([]);
+    wrap(<Inbox api={api} name="Ryan" />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Pre-approve Lisa/ }));
+    expect(await screen.findByRole('heading', { name: 'Pre-approved · 1' })).toBeTruthy();
+    expect(api.setPreapproved).toHaveBeenLastCalledWith('u1', true);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop pre-approving Lisa' }));
+    await waitFor(() => expect(screen.queryByRole('heading', { name: /^Pre-approved/ })).toBeNull());
+    expect(api.setPreapproved).toHaveBeenLastCalledWith('u1', false);
+  });
+
+  it('lets the admin take down a photo that is up, after asking', async () => {
+    const api = fakeApi(submission());
+    api.photosUp.mockResolvedValue([{ ...photo('p1'), status: 'approved' }]);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
+    wrap(<Inbox api={api} name="Ryan" />);
+    const section = (await screen.findByText('Photos on recipes')).closest('details') as HTMLDetailsElement;
+    section.open = true;
+    fireEvent(section, new Event('toggle'));
+    const down = await screen.findByRole('button', { name: /^Take down Lisa's photo/ });
+    fireEvent.click(down);
+    expect(api.declinePhoto).not.toHaveBeenCalled();
+    fireEvent.click(down);
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Take down/ })).toBeNull());
+    expect(api.declinePhoto).toHaveBeenCalledWith('p1');
+    confirm.mockRestore();
   });
 });
 

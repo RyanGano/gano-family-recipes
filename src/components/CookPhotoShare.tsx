@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { cookPhotos, currentUser, ensureUser, photoAddress, sharingEnabled, type CookPhoto } from '../lib/share/api';
+import { showCookPhoto } from '../lib/cookPhotos';
+import { cookPhotos, currentUser, ensureUser, isPreapproved, photoAddress, sharingEnabled, type CookPhoto } from '../lib/share/api';
 import { shrinkPhoto } from '../lib/share/photos';
 import { useAction } from '../lib/share/useShare';
 import { ADMIN_NAME } from './share/names';
 
 /**
  * "Made this? Share a photo": anyone can send a photo of a recipe they made. It goes to the admin
- * first and shows on the recipe once approved. Lists the sender's own photos of this recipe that
+ * first and shows on the recipe once approved, or goes straight up from someone pre-approved. Lists the sender's own photos of this recipe that
  * are still waiting, so they know it went through.
  */
 export function CookPhotoShare({ slug, title, invite }: { slug: string; title: string; invite?: string }) {
   const [name, setName] = useState(() => currentUser()?.name ?? '');
   const [open, setOpen] = useState(false);
   const [mine, setMine] = useState<CookPhoto[]>([]);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<CookPhoto['status'] | null>(null);
+  const [preapproved, setPreapproved] = useState(false);
   const [tried, setTried] = useState(false);
   const action = useAction();
   const camera = useRef<HTMLInputElement>(null);
@@ -30,6 +32,17 @@ export function CookPhotoShare({ slug, title, invite }: { slug: string; title: s
       live = false;
     };
   }, [slug]);
+
+  useEffect(() => {
+    if (!open || !currentUser()) return;
+    let live = true;
+    isPreapproved()
+      .then((yes) => live && setPreapproved(yes))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [open]);
 
   if (!sharingEnabled) return null;
 
@@ -48,12 +61,14 @@ export function CookPhotoShare({ slug, title, invite }: { slug: string; title: s
   const upload = (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
-    setSent(false);
+    setSent(null);
     void action.run(async () => {
       await ensureUser(name);
       const photo = await cookPhotos.add(slug, await shrinkPhoto(file));
       setMine((list) => [photo, ...list]);
-      setSent(true);
+      if (photo.status === 'approved') showCookPhoto(photo);
+      setOpen(true);
+      setSent(photo.status);
     });
   };
 
@@ -61,7 +76,7 @@ export function CookPhotoShare({ slug, title, invite }: { slug: string; title: s
     void action.run(async () => {
       await cookPhotos.remove(id);
       setMine((list) => list.filter((p) => p.id !== id));
-      setSent(false);
+      setSent(null);
     });
 
   return (
@@ -86,13 +101,15 @@ export function CookPhotoShare({ slug, title, invite }: { slug: string; title: s
               ))}
             </ul>
           )}
-          {sent ? (
+          {sent === 'approved' ? (
+            <p className="cook-photo-share__thanks">Thanks! It's on the recipe now.</p>
+          ) : sent ? (
             <p className="cook-photo-share__thanks">
               Thanks! {ADMIN_NAME} will take a look. Once it's approved, it shows on the recipe.
             </p>
           ) : (
             <p className="share-muted">
-              It goes to {ADMIN_NAME} first, and shows on the recipe once it's approved.
+              {preapproved ? 'It shows on the recipe as soon as you send it.' : `It goes to ${ADMIN_NAME} first, and shows on the recipe once it's approved.`}
             </p>
           )}
           {!currentUser() && (

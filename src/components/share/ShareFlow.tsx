@@ -128,7 +128,7 @@ function Track({ submission: s }: { submission: Submission }) {
         return (
           <li key={label} className={done ? 'is-done' : current ? 'is-now' : ''} aria-current={current ? 'step' : undefined}>
             <i aria-hidden>{done ? '✓' : ''}</i>
-            {label}
+            {i === 4 && s.ownerPreapproved && s.stage !== 'approval' ? 'Going in' : label}
           </li>
         );
       })}
@@ -145,7 +145,7 @@ const WAITING: Partial<Record<Stage, { icon: string; title: string; text: (s: Su
     text: (s) => (s.isChange ? "We're working on the change you asked for." : "We're working your notes into the steps. You'll review it again."),
   },
   approval: { icon: '📬', title: `Sent to ${ADMIN_NAME}!`, text: (s) => `${s.title} is waiting for a final look. You'll see it here when it's in the box, or if there's a question.` },
-  publishing: { icon: '📦', title: 'Adding it to the box…', text: () => `${ADMIN_NAME} said yes! It takes a few minutes to go live.` },
+  publishing: { icon: '📦', title: 'Adding it to the box…', text: (s) => `${s.ownerPreapproved ? '' : `${ADMIN_NAME} said yes! `}It takes a few minutes to go live.` },
 };
 
 function Waiting({ submission: s }: { submission: Submission }) {

@@ -88,6 +88,10 @@ export interface Submission {
   cardPhotosOnRecipe: boolean;
   dishPhotoOnRecipe: boolean;
   messages: Message[];
+  /** The admin pre-approved this sender: what they send goes in the box without his review. */
+  ownerPreapproved?: boolean;
+  /** Only the admin sees this. */
+  ownerId?: string | null;
 }
 
 export interface SubmissionSummary {
@@ -98,6 +102,13 @@ export interface SubmissionSummary {
   hasNews: boolean;
   liveSlug?: string | null;
   updatedAt: string;
+}
+
+/** Someone whose recipes, changes and photos go up without waiting for the admin. */
+export interface PreapprovedSender {
+  id: string;
+  name: string;
+  since: string;
 }
 
 /** A photo someone took of a recipe they made. It shows on the recipe once it's approved. */
@@ -111,6 +122,8 @@ export interface CookPhoto {
   at: string;
   /** Why the API turned it away on arrival. Only on rejected photos, which have no image. */
   reason?: string | null;
+  /** Who sent it. Only the admin sees this. */
+  ownerId?: string | null;
 }
 
 export interface AdminSummary {
@@ -185,6 +198,9 @@ export async function ensureUser(name: string): Promise<ShareUser> {
   localStorage.setItem(USER_KEY, JSON.stringify(created));
   return created;
 }
+
+/** Whether this browser's person is pre-approved, so nothing they send waits for the admin. */
+export const isPreapproved = async () => !!(await call<{ recipesPreapproved?: boolean }>('GET', '/api/users/me')).recipesPreapproved;
 
 type Auth = { user?: boolean; admin?: () => Promise<string> };
 
@@ -302,7 +318,14 @@ export const adminApi = (token: () => Promise<string>) => {
     /** Photos turned away automatically (adult, text only, already sent), newest first. Reasons only, no images. */
     turnedAway: () => call<CookPhoto[]>('GET', '/api/admin/cook-photos?status=rejected', undefined, auth),
     approvePhoto: (id: string) => call<void>('POST', `/api/admin/cook-photos/${id}/approve`, undefined, auth),
+    /** Photos showing on recipes now. */
+    photosUp: () => call<CookPhoto[]>('GET', '/api/admin/cook-photos?status=approved', undefined, auth),
+    /** Turns down a waiting photo, or takes one off its recipe. Its image is deleted. */
     declinePhoto: (id: string) => call<void>('POST', `/api/admin/cook-photos/${id}/decline`, undefined, auth),
+    preapproved: () => call<PreapprovedSender[]>('GET', '/api/admin/recipe-senders/preapproved', undefined, auth),
+    /** Covers what they send from now on; anything already waiting still waits. */
+    setPreapproved: (ownerId: string, on: boolean) =>
+      call<void>(on ? 'PUT' : 'DELETE', `/api/admin/recipe-senders/${ownerId}/preapproved`, undefined, auth),
     /** This browser's push subscription, for notices when something needs the admin. */
     subscribePush: (body: { endpoint: string; keys: { p256dh: string; auth: string } }) => call<void>('PUT', '/api/admin/push', body, auth),
     unsubscribePush: (endpoint: string) => call<void>('DELETE', '/api/admin/push', { endpoint }, auth),

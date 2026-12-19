@@ -6,6 +6,7 @@ import type { Remote } from '../../../lib/share/useShare';
 import { ShareTop } from '../ShareStart';
 import { AdminGate } from './AdminGate';
 import { AdminNotify } from './AdminNotify';
+import { PreapprovedPeople, PreapproveToggle, usePreapproved } from './Preapprove';
 
 /** What a recipe in progress is waiting on, for the inbox. */
 export const WAITING_ON: Record<Stage, (owner: string) => string> = {
@@ -59,6 +60,7 @@ export function AdminInbox() {
 export function Inbox({ api, name }: { api: AdminApi; name: string }) {
   const [list, setList] = useState<Remote<AdminSummary[]>>({ kind: 'loading' });
   const [error, setError] = useState('');
+  const preapproved = usePreapproved(api);
   useEffect(() => {
     let live = true;
     api
@@ -89,7 +91,7 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
     <div className="share-page">
       <ShareTop title="Recipe inbox" sub={`Admin · ${name}`} back={{ kind: 'box' }} />
       <AdminNotify api={api} />
-      <PhotoQueue api={api} />
+      <PhotoQueue api={api} preapproved={preapproved} />
       <TurnedAway api={api} />
       <article className="index-card share-card admin-inbox">
         {list.kind === 'loading' && <p className="share-muted">Opening the inbox…</p>}
@@ -137,6 +139,8 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
           </InboxGroup>
         )}
       </article>
+      <PhotosUp api={api} />
+      <PreapprovedPeople {...preapproved} />
     </div>
   );
 }
@@ -208,7 +212,7 @@ function InboxRow({ r, onHide }: { r: AdminSummary; onHide: () => Promise<void> 
 }
 
 /** Photos people sent of recipes they made, waiting to go on the recipe. Hidden when there are none. */
-function PhotoQueue({ api }: { api: AdminApi }) {
+function PhotoQueue({ api, preapproved }: { api: AdminApi; preapproved: ReturnType<typeof usePreapproved> }) {
   const [photos, setPhotos] = useState<CookPhoto[]>([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -261,10 +265,74 @@ function PhotoQueue({ api }: { api: AdminApi }) {
                 No thanks
               </button>
             </span>
+            {/* One tick per person, under the first of their photos. */}
+            {p.ownerId && preapproved.people && photos.find((x) => x.ownerId === p.ownerId) === p && (
+              <span className="admin-photos__preapprove">
+                <PreapproveToggle name={p.by} on={preapproved.people.some((x) => x.id === p.ownerId)} onChange={(on) => preapproved.set(p.ownerId!, on)} />
+              </span>
+            )}
           </li>
         ))}
       </ul>
       {error && <p className="share-error">{error}</p>}
+    </article>
+  );
+}
+
+/** Family photos on recipes now, newest first, so one that went up without a look can come down. Fetched when opened. */
+function PhotosUp({ api }: { api: AdminApi }) {
+  const [photos, setPhotos] = useState<CookPhoto[] | null>(null);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const recipes = useRecipeList();
+  const titleOf = (slug: string) => (recipes.kind === 'ready' ? recipes.value.find((r) => r.slug === slug)?.title : undefined) ?? slug;
+  const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
+
+  const load = () => {
+    setError('');
+    api
+      .photosUp()
+      .then((value) => setPhotos([...value].reverse()))
+      .catch(fail);
+  };
+  const takeDown = async (p: CookPhoto) => {
+    if (!window.confirm(`Take ${p.by}'s photo off ${titleOf(p.recipe)}? The photo is deleted, and this can't be undone.`)) return;
+    setBusy(p.id);
+    setError('');
+    try {
+      await api.declinePhoto(p.id);
+      setPhotos((list) => list?.filter((x) => x.id !== p.id) ?? null);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  return (
+    <article className="index-card share-card admin-inbox">
+      <details className="admin-turned-away" onToggle={(e) => e.currentTarget.open && load()}>
+        <summary className="admin-inbox__head">Photos on recipes</summary>
+        {!photos && !error && <p className="share-muted">Getting the photos…</p>}
+        {photos?.length === 0 && <p className="share-muted">No family photos are up yet.</p>}
+        <ul className="admin-photos">
+          {photos?.map((p) => (
+            <li key={p.id} className="admin-photos__item admin-photos__item--up">
+              <a href={photoAddress(p.url)} target="_blank" rel="noreferrer">
+                <img src={photoAddress(p.url)} alt={`${titleOf(p.recipe)}, from ${p.by}`} loading="lazy" />
+              </a>
+              <span className="admin-photos__caption">
+                <b>{titleOf(p.recipe)}</b>
+                <span className="admin-inbox__sub">From {p.by}</span>
+              </span>
+              <button className="btn btn--ghost" disabled={busy === p.id} onClick={() => void takeDown(p)} aria-label={`Take down ${p.by}'s photo of ${titleOf(p.recipe)}`}>
+                Take down
+              </button>
+            </li>
+          ))}
+        </ul>
+        {error && <p className="share-error">{error}</p>}
+      </details>
     </article>
   );
 }

@@ -193,6 +193,9 @@ Then write the draft body:
   canning or preserving shortcuts, raw flour or dough meant to be eaten, unsafe cooling or
   storage, a home remedy. Keep the family's method in the recipe if it's theirs, and add a
   plain safety `tip` where it matters. Ryan decides.
+- **`ownerPreapproved: true`** on the submission means Ryan pre-approved the sender: the recipe
+  goes live when they send it, and he may not read your `notes` or `flags` first. Still write them,
+  but put anything a cook needs to stay safe in the recipe itself.
 
 Check it before posting, and fix every problem it prints:
 

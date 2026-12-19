@@ -26,6 +26,12 @@ function load(): void {
     });
 }
 
+/** Shows a photo that went straight up (its sender is pre-approved) without fetching them all again. */
+export function showCookPhoto(photo: CookPhoto): void {
+  approved = { ...approved, [photo.recipe]: [...(approved[photo.recipe] ?? []), photo] };
+  listeners.forEach((l) => l());
+}
+
 /** Every approved family photo, by recipe slug. Empty until the API answers. */
 export function useApprovedCookPhotos(): Approved {
   const [value, setValue] = useState(approved);
