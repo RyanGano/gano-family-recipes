@@ -4,11 +4,11 @@ const REST: Timer = { label: 'Rest dough', seconds: 15 * 60, maxSeconds: 20 * 60
 const FIRST_SIDE: Timer = { label: 'First side', seconds: 20, maxSeconds: 30, doneWhen: 'bubbles on top and light brown spots underneath' };
 const SECOND_SIDE: Timer = { label: 'Second side', seconds: 20, maxSeconds: 30, doneWhen: 'light brown spots underneath, still soft enough to fold' };
 
-/** From a handwritten notebook page. */
+/** From Hannah's handwritten notebook page. */
 export const tortillas: Recipe = {
   slug: 'tortillas',
   title: 'Tortillas',
-  from: 'Ryan & Lisa Gano',
+  from: 'Hannah Gano',
   category: 'Breads',
   alsoIn: ['Mains'],
   tags: ['flour tortillas', 'wraps', 'tacos', 'flatbread', 'dinner'],
