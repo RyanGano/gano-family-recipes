@@ -24,7 +24,8 @@ import { redPastaSauce } from './red-pasta-sauce';
 import { sourdoughStarter } from './sourdough-starter';
 import { sugarCookies } from './sugar-cookies';
 import { tripleLayerBrownies } from './triple-layer-brownies';
+import { waffles } from './waffles';
 import { whiteButtercreamFrosting } from './white-buttercream-frosting';
 
 /** Every recipe in the box. Add new recipes here. */
-export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf];
+export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles];

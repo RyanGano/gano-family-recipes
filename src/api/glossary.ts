@@ -63,7 +63,7 @@ export const glossary: GlossaryTerm[] = [
   },
   {
     term: 'Separate',
-    forms: ['separate one egg', 'separate the egg', 'separate an egg', 'separated egg'],
+    forms: ['separate one egg', 'separate the egg', 'separate an egg', 'separate the eggs', 'separated egg'],
     definition:
       'Split an egg into its yolk (the yellow) and its white (the clear part). Crack the egg over a bowl and pour the yolk back and forth between the two shell halves, letting the white drip into the bowl. Drop the yolk into a second bowl. Keep any yolk out of the white.',
   },
@@ -185,5 +185,23 @@ export const glossary: GlossaryTerm[] = [
     term: 'Oven spring',
     forms: ['oven spring'],
     definition: 'The quick rise a loaf takes in its first minutes in a hot oven, before the crust sets.',
+  },
+  {
+    term: 'Fold in',
+    forms: ['fold in', 'gently fold'],
+    definition:
+      'Mix something in gently so the air stays in it. Cut down through the middle with a rubber spatula, sweep along the bottom, and turn the mixture over on top of itself. Turn the bowl a little and repeat. Do not stir in circles.',
+  },
+  {
+    term: 'Stiff peaks',
+    forms: ['stiff peaks'],
+    definition:
+      'Egg whites (or cream) beaten until thick enough to hold a shape. Lift the beaters straight up: the points left behind stand up on their own and do not flop over.',
+  },
+  {
+    term: 'Make a well',
+    forms: ['make a well'],
+    definition:
+      'Push the dry ingredients up the sides of the bowl with a spoon to leave a hollow in the middle. The wet ingredients get poured into it, so they mix in with less stirring.',
   },
 ];
