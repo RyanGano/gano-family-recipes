@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { photoUrl } from '../lib/recipeHost';
 import type { Recipe } from '../api/types';
-import { formatMinutes, formatTimerLength, nightBeforeNotice, recipeStamps, scaleIngredient } from '../lib/format';
+import { formatMinutes, formatTimerLength, nightBeforeNotice, scaleIngredient } from '../lib/format';
 import { toggle, useChecked, useLastStep, useScale } from '../lib/prefs';
 import { href } from '../lib/route';
 import { cookSteps, screenOf } from '../lib/cookSteps';
 import { useCookSteps, useRecipe } from '../lib/useRecipes';
 import { Amount } from './Amount';
-import { BuyLink } from './BuyList';
 import { hasPlanAhead, PlanAhead } from './PlanAhead';
 import { RecipeLink } from './RecipeLink';
 import { GoesWith } from './GoesWith';
 import { SubstituteButton } from './SubstituteButton';
-import { Stamps } from './Stamps';
 import { ScalePicker } from './ScalePicker';
 import { WakeToggle } from './WakeToggle';
 import { ShareButton } from './ShareButton';
@@ -73,7 +71,6 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
   const aheadNotice = nightBeforeNotice(recipe);
   const hero = recipe.photos?.[0];
   const planAhead = hasPlanAhead(recipe);
-  const stamps = planAhead ? [] : recipeStamps(recipe);
   const photoCount = recipe.photos?.length ?? 0;
   const [viewing, setViewing] = useState(false);
   const [showingQr, setShowingQr] = useState(false);
@@ -104,7 +101,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
         {host.draft && (
           <div className="draft-ribbon">Draft · not in the recipe box yet</div>
         )}
-        <header className={`card-head ${stamps.length ? 'has-stamps' : ''} ${planAhead ? 'has-plan' : ''}`}>
+        <header className={`card-head ${planAhead ? 'has-plan' : ''}`}>
           {hero && (
             <button
               className="card-thumb card-thumb--button"
@@ -117,7 +114,6 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
             </button>
           )}
           {planAhead && <PlanAhead recipe={recipe} />}
-          <Stamps stamps={stamps} seed={recipe.slug} />
           <span className="index-card__category">{recipe.category}</span>
           <h1 className="hand-title">{recipe.title}</h1>
           {recipe.from && <p className="from-line">From the kitchen of <span className="hand">{recipe.from}</span></p>}
@@ -134,7 +130,6 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
             ) : null}
             <span className="badge">{stepCount} steps</span>
           </div>
-          {!planAhead && <BuyLink recipe={recipe} />}
         </header>
 
         {aheadNotice && (

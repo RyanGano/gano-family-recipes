@@ -1,6 +1,6 @@
 import { handPlaced } from '../lib/handPlaced';
 
-/** Rubber stamps in the top corner of a card, for anything unusual about the recipe. */
+/** Rubber stamps for anything unusual about the recipe, shown in the Plan ahead sheet. */
 export function Stamps({ stamps, seed }: { stamps: string[]; seed: string }) {
   if (!stamps.length) return null;
   return (
