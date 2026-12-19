@@ -45,7 +45,7 @@ export function PreapproveToggle({ name, on, onChange }: { name: string; on: boo
       <span>
         <b>Pre-approve {name}</b>
         <small className="share-muted">
-          From now on, recipes, changes and photos sent from {name}'s phone or browser go up without waiting for you. You still get a notice.
+          From now on, recipes, changes and photos sent from {name}'s phone or browser go up without waiting for you. You still get a notice, and a recipe with a food-safety flag still waits.
         </small>
       </span>
     </label>

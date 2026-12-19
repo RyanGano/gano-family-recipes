@@ -88,7 +88,7 @@ export interface Submission {
   cardPhotosOnRecipe: boolean;
   dishPhotoOnRecipe: boolean;
   messages: Message[];
-  /** The admin pre-approved this sender: what they send goes in the box without his review. */
+  /** The admin pre-approved this sender: what they send goes in the box without his review. To the sender, false on a draft with a food-safety flag. */
   ownerPreapproved?: boolean;
   /** Only the admin sees this. */
   ownerId?: string | null;
