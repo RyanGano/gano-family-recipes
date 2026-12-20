@@ -91,13 +91,6 @@ export const almondFrosting: Recipe = {
       ],
       tip: 'Make it as thick as you like for what you\'re frosting: thinner to drizzle over orange twists, thicker to spread on cookies. More sugar thickens it; a little more milk thins it. Keep the mixer on low while the sugar goes in, or it puffs out of the bowl.',
     },
-    {
-      id: 'frost',
-      section: 'Frosting',
-      title: 'Frost',
-      text: 'Spread or drizzle the frosting over orange twists, chocolate cookies, or whatever you like.',
-      tip: 'Frost only after the rolls or cookies have cooled, or the frosting melts and runs off. Keep leftover frosting covered in the fridge, and let it soften before using it again.',
-    },
   ],
   quickSteps: [
     {
@@ -113,11 +106,15 @@ export const almondFrosting: Recipe = {
     {
       id: 'quick-sugar',
       section: 'Frosting',
-      title: 'Add the sugar and milk, then frost',
-      text: 'On low, add the sifted powdered sugar and the milk a little at a time, alternating, until the frosting is as thick as you want it: thinner to drizzle on orange twists, thicker to spread on cookies. Frost once the rolls or cookies have cooled.',
+      title: 'Add the sugar and milk',
+      text: 'On low, add the sifted powdered sugar and the milk a little at a time, alternating, until the frosting is as thick as you want it: thinner to drizzle on orange twists, thicker to spread on cookies.',
       uses: [{ ref: 'powdered-sugar' }, { ref: 'milk' }],
     },
   ],
-  notes: ['One batch frosts one pan of orange twists, about 12 rolls.'],
+  notes: [
+    'One batch frosts one pan of orange twists, about 12 rolls.',
+    'Spread or drizzle it over orange twists, chocolate cookies, or whatever you like. Frost only after they have cooled, or the frosting melts and runs off.',
+    'Keep leftover frosting covered in the fridge, and let it soften before using it again.',
+  ],
   photos: [{ src: 'photos/almond-frosting-dish.jpg', caption: 'The finished dish' }],
 };
