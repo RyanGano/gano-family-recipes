@@ -56,6 +56,7 @@ function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] =
     edit: vi.fn(async () => undefined),
     approve: vi.fn(async () => undefined),
     sendBack: vi.fn(async () => undefined),
+    recall: vi.fn(async () => undefined),
     decline: vi.fn(async () => undefined),
     reconsider: vi.fn(async () => undefined),
     hide: vi.fn(async () => undefined),
@@ -215,6 +216,34 @@ describe('make it live', () => {
     const failed = { id: 9, author: 'admin' as const, kind: 'publish-failed', body: 'npm test failed', url: 'https://github.com/run/1', private: true, at: '' };
     wrap(<Desk api={fakeApi(submission({ messages: [failed] }))} id="abc123" />);
     expect(await screen.findByText(/The last publish failed: npm test failed/)).toBeTruthy();
+  });
+});
+
+describe('a recipe the admin sent back', () => {
+  const message = (id: number, kind: string, author: 'user' | 'agent' | 'admin' = 'admin') => ({ id, author, kind, body: '', private: false, at: '' });
+  const sentBack = [message(1, 'sent-for-approval', 'user'), message(2, 'sent-back'), message(3, 'questions', 'agent')];
+
+  it('can be put back in review, ready to make live', async () => {
+    const api = fakeApi(submission());
+    api.get
+      .mockResolvedValueOnce(submission({ stage: 'questions', messages: sentBack }))
+      .mockResolvedValue(submission({ updatedAt: '2026-12-03T00:00:00Z', messages: [...sentBack, message(4, 'recalled')] }));
+    wrap(<Desk api={api} id="abc123" />);
+    const button = await screen.findByRole('button', { name: '↩ Put it back in review' });
+    expect(screen.queryByRole('button', { name: '✓ Make it live' })).toBeNull();
+    fireEvent.click(button);
+    expect(await screen.findByRole('button', { name: '✓ Make it live' })).toBeTruthy();
+    expect(api.recall).toHaveBeenCalledWith('abc123');
+    expect(screen.queryByRole('button', { name: '↩ Put it back in review' })).toBeNull();
+  });
+
+  it.each([
+    ['was never sent back', [message(1, 'questions', 'agent')]],
+    ['has had a change asked for since', [...sentBack, message(4, 'approved'), message(5, 'change', 'user')]],
+  ])('offers nothing on one that %s', async (_, messages) => {
+    wrap(<Desk api={fakeApi(submission({ stage: 'questions', messages }))} id="abc123" />);
+    expect(await screen.findByRole('button', { name: 'Decline' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '↩ Put it back in review' })).toBeNull();
   });
 });
 

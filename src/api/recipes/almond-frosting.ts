@@ -1,0 +1,123 @@
+import type { Recipe } from '../types';
+
+/** Shared by Kristen through "Share a recipe". */
+export const almondFrosting: Recipe = {
+  slug: 'almond-frosting',
+  title: 'Almond Frosting',
+  from: 'Lisa Gano',
+  sharedBy: 'Kristen',
+  category: 'Desserts',
+  tags: ['frosting', 'almond', 'orange', 'orange twists'],
+  yield: { amount: 1, unit: 'batch' },
+  prepMinutes: 15,
+  sections: ['Frosting'],
+  equipment: ['Hand or stand mixer and a mixing bowl', 'Sifter or fine-mesh strainer', 'Rubber spatula'],
+  ingredients: [
+    { id: 'butter', section: 'Frosting', quantity: 0.25, unit: 'cup', name: 'butter', note: 'softened' },
+    { id: 'almond', section: 'Frosting', quantity: 1, unit: 'teaspoon', name: 'almond flavoring', buy: true },
+    {
+      id: 'orange',
+      section: 'Frosting',
+      quantity: 1,
+      unit: 'teaspoon',
+      name: 'orange flavoring (orange extract)',
+      buy: true,
+    },
+    { id: 'milk', section: 'Frosting', quantity: 3, maxQuantity: 4, unit: 'tablespoon', name: 'milk' },
+    {
+      id: 'powdered-sugar',
+      section: 'Frosting',
+      quantity: 5,
+      maxQuantity: 6,
+      unit: 'cup',
+      name: 'powdered sugar',
+      note: 'sifted',
+    },
+  ],
+  steps: [
+    {
+      id: 'soften',
+      section: 'Frosting',
+      title: 'Soften the butter',
+      text: 'Let the butter sit out on the counter until it is soft.',
+      uses: [{ ref: 'butter' }],
+      tip: 'Set it out 30 to 60 minutes ahead. It\'s ready when a finger pressed into it leaves a dent easily, but it isn\'t melting or greasy.',
+    },
+    {
+      id: 'sift',
+      section: 'Frosting',
+      title: 'Sift the powdered sugar',
+      text: 'Sift the powdered sugar into a separate bowl so the frosting comes out smooth, without little lumps.',
+      uses: [{ ref: 'powdered-sugar' }],
+      tip: 'No sifter? Shake the sugar through a fine-mesh strainer, tapping the side with your hand.',
+    },
+    {
+      id: 'beat-butter',
+      section: 'Frosting',
+      title: 'Beat the butter',
+      text: 'Put the soft butter in the mixing bowl and beat it with the mixer on medium speed until it is light and fluffy.',
+      uses: [{ ref: 'butter' }],
+      timers: [
+        { label: 'Beat the butter', seconds: 120, maxSeconds: 180, doneWhen: 'pale, light and fluffy' },
+      ],
+    },
+    {
+      id: 'flavorings',
+      section: 'Frosting',
+      title: 'Beat in the flavorings',
+      text: 'Add the almond and orange flavorings and beat until they are mixed into the butter.',
+      uses: [{ ref: 'almond' }, { ref: 'orange' }],
+      tip: 'Scrape down the sides of the bowl with the spatula so all the butter gets flavored.',
+    },
+    {
+      id: 'sugar-milk',
+      section: 'Frosting',
+      title: 'Add the sugar and milk',
+      text: 'With the mixer on low, add the powdered sugar and milk a little at a time, switching back and forth, until the frosting is as thick as you want it. You can tap each one as you add it.',
+      checklist: [
+        { use: { ref: 'powdered-sugar', quantity: 2, label: 'powdered sugar (1st part)' } },
+        { use: { ref: 'milk', quantity: 1, label: 'milk (1st part)' } },
+        { use: { ref: 'powdered-sugar', quantity: 2, label: 'powdered sugar (2nd part)' } },
+        { use: { ref: 'milk', quantity: 1, label: 'milk (2nd part)' } },
+        {
+          use: {
+            ref: 'powdered-sugar',
+            quantity: 1,
+            maxQuantity: 2,
+            label: 'powdered sugar (the rest, as needed)',
+          },
+        },
+        { use: { ref: 'milk', quantity: 1, maxQuantity: 2, label: 'milk (the rest, as needed)' } },
+      ],
+      tip: 'Make it as thick as you like for what you\'re frosting: thinner to drizzle over orange twists, thicker to spread on cookies. More sugar thickens it; a little more milk thins it. Keep the mixer on low while the sugar goes in, or it puffs out of the bowl.',
+    },
+    {
+      id: 'frost',
+      section: 'Frosting',
+      title: 'Frost',
+      text: 'Spread or drizzle the frosting over orange twists, chocolate cookies, or whatever you like.',
+      tip: 'Frost only after the rolls or cookies have cooled, or the frosting melts and runs off. Keep leftover frosting covered in the fridge, and let it soften before using it again.',
+    },
+  ],
+  quickSteps: [
+    {
+      id: 'quick-beat',
+      section: 'Frosting',
+      title: 'Beat the butter and flavorings',
+      text: 'Once the butter is soft, sift the powdered sugar and set it aside. Beat the butter until light and fluffy, then beat in the almond and orange flavorings.',
+      uses: [{ ref: 'butter' }, { ref: 'almond' }, { ref: 'orange' }],
+      timers: [
+        { label: 'Beat the butter', seconds: 120, maxSeconds: 180, doneWhen: 'pale, light and fluffy' },
+      ],
+    },
+    {
+      id: 'quick-sugar',
+      section: 'Frosting',
+      title: 'Add the sugar and milk, then frost',
+      text: 'On low, add the sifted powdered sugar and the milk a little at a time, alternating, until the frosting is as thick as you want it: thinner to drizzle on orange twists, thicker to spread on cookies. Frost once the rolls or cookies have cooled.',
+      uses: [{ ref: 'powdered-sugar' }, { ref: 'milk' }],
+    },
+  ],
+  notes: ['One batch frosts one pan of orange twists, about 12 rolls.'],
+  photos: [{ src: 'photos/almond-frosting-dish.jpg', caption: 'The finished dish' }],
+};
