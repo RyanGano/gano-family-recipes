@@ -79,6 +79,7 @@ Walk the instructions one sentence at a time and decide the cook-mode screens. F
 | An amount given as a range ("6 to 7½ cups flour"), or one ingredient added in measured parts ("2 cups now, the rest later") | One ingredient line reading "6–7½ cups"; each step shows its own scaled part ("2 cups", then "4–5½ cups") | `Ingredient.maxQuantity`, `use.quantity` / `use.maxQuantity` |
 | Work that fits inside a wait ("meanwhile", or a coating made while it bakes) | Reorder it to sit after the timer step, with a "while you wait" badge | `whileWaiting` |
 | A hint, warning or family trick | Tip box | `tip` |
+| A shape, cut or fold that words explain badly ("cut into quarters") | A simple drawing under the step's text, in cook mode and on the card. Draw an SVG about 360 wide in `public/pictures/` with its own light background and labels big enough for a phone; `alt` is read aloud | `picture` |
 | Equipment worth setting out first | Shown on the "gather" screen | `equipment` |
 | Hands-off time measured in hours or days (rising, chilling, marinating, drying) | Added to the recipe box time ("60 min + 2½ hrs of rising"; 24 hrs and up shows as days, "2 days of drying") and a badge on the card | `waitTime` |
 | Anything unusual a cook should know before choosing this recipe ("Needs a candy thermometer"). Not the night before, which stamps itself | Rubber stamp in the sheet that the card's "Plan ahead" stamp opens | `stamps` |

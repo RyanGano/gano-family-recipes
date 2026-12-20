@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#2b2118">
+  <rect width="360" height="290" rx="8" fill="#fffdf6"/>
+  <text x="180" y="26" text-anchor="middle">Cut 2: across the middle</text>
+  <rect x="24" y="50" width="312" height="64" rx="4" fill="#c9584a"/>
+  <rect x="24" y="59" width="312" height="8" fill="#f6d9c6"/>
+  <rect x="24" y="91" width="312" height="10" fill="#f6d9c6"/>
+  <g stroke="#2b2118" stroke-width="5"><path d="M10 82H350M180 36V120"/></g>
+  <g stroke="#fff" stroke-width="2.5" stroke-dasharray="9 6"><path d="M10 82H350M180 36V120"/></g>
+  <text x="14" y="143">Cut 1: the long way</text>
+  <path d="M180 152V172M173 166L180 174L187 166" fill="none" stroke="#2b2118" stroke-width="2.5"/>
+  <g fill="#c9584a"><rect x="16" y="184" width="156" height="32" rx="4"/><rect x="188" y="184" width="156" height="32" rx="4"/><rect x="16" y="228" width="156" height="32" rx="4"/><rect x="188" y="228" width="156" height="32" rx="4"/></g>
+  <g fill="#f6d9c6"><rect x="16" y="193" width="156" height="8"/><rect x="188" y="193" width="156" height="8"/><rect x="16" y="237" width="156" height="10"/><rect x="188" y="237" width="156" height="10"/></g>
+  <text x="180" y="281" text-anchor="middle">4 skinny strips, 1 per shrimp</text>
+</svg>

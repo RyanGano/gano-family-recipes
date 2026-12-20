@@ -163,6 +163,14 @@ export interface Photo {
   caption: string;
 }
 
+/** A drawing on a step (`Step.picture`). */
+export interface StepPicture {
+  /** Path relative to /public, e.g. "pictures/bacon-skinny-strips.svg". */
+  src: string;
+  /** What the picture shows, in a sentence. Read aloud and used as its alt text. */
+  alt: string;
+}
+
 export type Category =
   | 'Breakfast'
   | 'Breads'
@@ -269,6 +277,8 @@ export interface Step {
    */
   checklist?: { text?: string; use?: IngredientUse }[];
   timers?: Timer[];
+  /** A drawing that shows what words can't, such as where to cut. Shown under the step's text. */
+  picture?: StepPicture;
   /** Oven / stove temperature callout. */
   temperature?: { degrees: number; unit: 'F' | 'C'; label?: string };
   /** Helpful hint shown under the step. */

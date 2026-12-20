@@ -11,7 +11,7 @@ import { GoesWith } from './GoesWith';
 import { parseBoolean, useStored } from '../lib/storage';
 import { useTimers } from '../lib/timers';
 import { useCookSteps, useRecipe } from '../lib/useRecipes';
-import { liveHost, type RecipeHost } from '../lib/recipeHost';
+import { liveHost, photoUrl, type RecipeHost } from '../lib/recipeHost';
 import { speak, speechSupported, stopSpeaking, useVoiceCommands, type VoiceCommand } from '../lib/voice';
 import { isVoiceProblem, VoiceHelp } from './VoiceHelp';
 import { Amount } from './Amount';
@@ -608,6 +608,8 @@ function StepScreen({
       <p className="cook-text">
         <GlossaryText key={key} text={step.text} />
       </p>
+
+      {step.picture && <img className="step-picture" src={photoUrl(step.picture.src)} alt={step.picture.alt} />}
 
       {step.checklist?.length ? (
         <ol className="cook-checklist">
