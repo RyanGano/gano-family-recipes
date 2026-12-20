@@ -149,6 +149,17 @@ export function canReconsider(s: Submission): boolean {
   return declined?.author === 'agent' && !s.messages.some((m) => m.kind === 'reconsider' && m.author === 'user');
 }
 
+const DECISIONS = new Set(['sent-for-approval', 'approved', 'sent-back', 'recalled', 'change', 'reconsider']);
+
+/**
+ * Whether the admin may take back a recipe he sent back: it's with the agent or the sender, and
+ * sending it back was the last decision on it. The API makes the same check.
+ */
+export function canRecall(s: Submission): boolean {
+  if (!s.draft || !['thinking', 'questions', 'review', 'revising'].includes(s.stage)) return false;
+  return [...s.messages].reverse().find((m) => DECISIONS.has(m.kind))?.kind === 'sent-back';
+}
+
 /** A refusal from the API, with its short reason and a title fit to show. */
 export class ApiError extends Error {
   constructor(
@@ -307,6 +318,8 @@ export const adminApi = (token: () => Promise<string>) => {
       call<void>('PUT', `/api/admin/recipes/${id}`, body, auth),
     approve: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/approve`, undefined, auth),
     sendBack: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/send-back`, { note }, auth),
+    /** A recipe he sent back, returned to his review with the draft it has now. */
+    recall: (id: string) => call<void>('POST', `/api/admin/recipes/${id}/recall`, undefined, auth),
     decline: (id: string, note: string) => call<void>('POST', `/api/admin/recipes/${id}/decline`, { note }, auth),
     /** A declined recipe back to the agent, checked again under today's rules. The note is optional and private. */
     reconsider: (id: string, note?: string) =>

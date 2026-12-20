@@ -4,7 +4,7 @@ import { useLiveRecipes } from '../../../api';
 import { validateRecipe } from '../../../lib/validate';
 import { href } from '../../../lib/route';
 import type { RecipeHost } from '../../../lib/recipeHost';
-import { ApiError, photoAddress, previewRecipe, type AdminApi, type Message, type Submission } from '../../../lib/share/api';
+import { ApiError, canRecall, photoAddress, previewRecipe, type AdminApi, type Message, type Submission } from '../../../lib/share/api';
 import { useAction, type Remote } from '../../../lib/share/useShare';
 import { DraftRecipeCard } from '../../RecipeCard';
 import { BoxCard } from '../../BoxCard';
@@ -235,7 +235,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 const QA_KINDS = new Set(['questions', 'answers']);
-const CHANGE_KINDS = new Set(['review-notes', 'sent-back', 'change', 'draft', 'sent-for-approval', 'declined', 'change-declined', 'approved', 'published', 'publish-failed', 'live', 'changed', 'withdrawn', 'change-withdrawn', 'reconsider']);
+const CHANGE_KINDS = new Set(['review-notes', 'sent-back', 'recalled', 'change', 'draft', 'sent-for-approval', 'declined', 'change-declined', 'approved', 'published', 'publish-failed', 'live', 'changed', 'withdrawn', 'change-withdrawn', 'reconsider']);
 
 function SourceTabs({ s }: { s: Submission }) {
   const tabs = [
@@ -416,7 +416,7 @@ function CardDetails({ api, s, box, draft, editable, reload }: { api: AdminApi; 
   );
 }
 
-/** Make it live, send back with a note, or decline. A declined recipe can go back to the agent. */
+/** Make it live, send back with a note, take back one sent back, or decline. A declined recipe can go back to the agent. */
 function Actions({ api, s, reload }: { api: AdminApi; s: Submission; reload: () => Promise<void> }) {
   const [open, setOpen] = useState<'send-back' | 'decline' | null>(null);
   const [note, setNote] = useState('');
@@ -464,6 +464,23 @@ function Actions({ api, s, reload }: { api: AdminApi; s: Submission; reload: () 
         </button>
       )}
       {s.stage === 'publishing' && <p className="share-muted">Publishing: it's in the box in a few minutes, once the site deploys.</p>}
+      {canRecall(s) && (
+        <>
+          <p className="share-muted">You sent this back. Put it back in review to make it live as it is now, without waiting for the agent or {s.ownerName}.</p>
+          <button
+            className="btn btn--primary"
+            disabled={action.busy}
+            onClick={() =>
+              void action.run(async () => {
+                await api.recall(s.id);
+                await reload();
+              })
+            }
+          >
+            {action.busy ? 'Putting it back…' : '↩ Put it back in review'}
+          </button>
+        </>
+      )}
       <div className="admin-actions__pair">
         {ready && (
           <button className={`btn ${open === 'send-back' ? 'is-on' : ''}`} onClick={() => setOpen(open === 'send-back' ? null : 'send-back')}>
