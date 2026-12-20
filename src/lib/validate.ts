@@ -68,6 +68,7 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
           say(`${kind} "${s.id}" checklist item ${n + 1} needs text or an ingredient.`);
         }
       });
+      if (s.picture && !(s.picture.src.trim() && s.picture.alt.trim())) say(`${kind} "${s.id}" has a picture without a file or a description.`);
       for (const t of s.timers ?? []) {
         if (!(t.seconds > 0)) say(`${kind} "${s.id}" has a timer "${t.label}" that isn't longer than zero.`);
         if (t.maxSeconds !== undefined && !(t.maxSeconds > t.seconds)) say(`${kind} "${s.id}" timer "${t.label}" ends before it starts.`);

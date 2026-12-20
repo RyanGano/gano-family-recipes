@@ -228,6 +228,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
                         <a className="direction" href={href(host.cook(screenOf(screens, s)))}>
                           {s.nightBefore && <span className="badge badge--night">🌙 Night before</span>}
                           {s.text}
+                          {s.picture && <img className="step-picture" src={photoUrl(s.picture.src)} alt={s.picture.alt} />}
                           {s.timers?.map((t) => (
                             <span key={t.label} className="badge badge--timer">⏱ {formatTimerLength(t)}</span>
                           ))}

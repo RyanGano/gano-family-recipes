@@ -22,7 +22,8 @@ import { sugarCookies } from './recipes/sugar-cookies';
 import { findSubstitution, substituteFor } from '../lib/substitutions';
 import { substitutions } from './substitutions';
 import { cinnamonRolls } from './recipes/cinnamon-rolls';
-import { forSpeech } from '../lib/speech';
+import { forSpeech, screenSpeech } from '../lib/speech';
+import { baconWrappedShrimp } from './recipes/bacon-wrapped-shrimp';
 import { breakfastPuffs } from './recipes/breakfast-puffs';
 import { orangeTwists } from './recipes/orange-twists';
 import { creamCheeseMints } from './recipes/cream-cheese-mints';
@@ -108,6 +109,11 @@ describe('validateRecipe', () => {
       x.quickSteps = [{ ...x.quickSteps![0], uses: all }, ...x.quickSteps!.slice(1)];
     });
     expect(validateRecipe(r, box).join()).toMatch(/Quick step "quick-ready" lists 11 ingredients. Keep it to 7/);
+  });
+
+  it('reports a step picture with no description', () => {
+    const r = broken((x) => (x.steps[0].picture = { src: 'pictures/oven.svg', alt: '' }));
+    expect(validateRecipe(r, box)).toContain('Step "preheat" has a picture without a file or a description.');
   });
 
   it('reports a tip on a quick step', () => {
@@ -268,6 +274,11 @@ describe('speech text', () => {
   it('reads fractions and temperatures naturally', () => {
     expect(forSpeech('1½ cups and ½ teaspoon at 350°F')).toBe('1 and 1/2 cups and 1/2 teaspoon at 350 degrees');
     expect(forSpeech('6–7½ cups')).toBe('6 to 7 and 1/2 cups');
+  });
+
+  it('describes the picture on a step that has one', () => {
+    const recipe = applyPicks(baconWrappedShrimp, {});
+    expect(screenSpeech(recipe, cookSteps(recipe, []), 3, 1)).toContain('The picture shows: A slice of bacon with one cut running the long way');
   });
 });
 

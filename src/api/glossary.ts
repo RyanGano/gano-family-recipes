@@ -205,6 +205,12 @@ export const glossary: GlossaryTerm[] = [
       'Push the dry ingredients up the sides of the bowl with a spoon to leave a hollow in the middle. The wet ingredients get poured into it, so they mix in with less stirring.',
   },
   {
+    term: 'Devein',
+    forms: ['devein', 'deveined', 'deveining'],
+    definition:
+      'Remove the dark line that runs along a shrimp\'s back. Make a shallow cut down the back with a small knife, lift the line out with the tip, and rinse. Shrimp sold as deveined have this done already.',
+  },
+  {
     term: 'Tender-crisp',
     forms: ['tender-crisp'],
     definition:
