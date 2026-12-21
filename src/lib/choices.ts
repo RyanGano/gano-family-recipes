@@ -4,7 +4,7 @@ import { useStored } from './storage';
 /** Choice id → option id. Missing or unknown entries fall back to the choice's default, else its first option. */
 export type Picks = Record<string, string>;
 
-const parsePicks = (raw: unknown): Picks | undefined =>
+export const parsePicks = (raw: unknown): Picks | undefined =>
   raw && typeof raw === 'object' && !Array.isArray(raw) && Object.values(raw).every((v) => typeof v === 'string')
     ? (raw as Picks)
     : undefined;

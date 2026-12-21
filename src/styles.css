@@ -1565,6 +1565,48 @@ button {
   font-size: 0.95rem;
 }
 
+/* The dishes of a meal, each made or bought. */
+.meal-dishes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.meal-dishes > li {
+  padding: 12px 0;
+}
+
+.meal-dishes > li + li {
+  border-top: 1px dashed var(--ink-soft);
+}
+
+.meal-dish__name {
+  font-family: var(--hand);
+  font-size: 1.8rem;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.meal-dish__line {
+  margin: 4px 0 0;
+}
+
+.meal-dishes .choice {
+  margin: 8px 0 4px;
+}
+
+/* Both ways side by side, even on a narrow phone. */
+.meal-dishes .choice__options {
+  flex: 1;
+  flex-wrap: nowrap;
+}
+
+.meal-dishes .choice__option {
+  flex: 1 1 auto;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
 /* Steps of a linked recipe folded into cook mode (Step.makesRecipe). */
 .progress__seg--part {
   flex: 0.5;

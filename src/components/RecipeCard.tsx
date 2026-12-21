@@ -10,6 +10,7 @@ import { Amount } from './Amount';
 import { hasPlanAhead, PlanAhead } from './PlanAhead';
 import { RecipeLink } from './RecipeLink';
 import { GoesWith } from './GoesWith';
+import { PartOfMeals } from './MealCard';
 import { SubstituteButton } from './SubstituteButton';
 import { ScalePicker } from './ScalePicker';
 import { WakeToggle } from './WakeToggle';
@@ -120,6 +121,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
           {recipe.sharedBy && <p className="from-line">Shared by <span className="hand">{recipe.sharedBy}</span></p>}
           {recipe.source && <p className="from-line">Adapted from <span className="hand">{recipe.source}</span></p>}
           {recipe.story && <p className="story">{recipe.story}</p>}
+          {!host.draft && <PartOfMeals slug={recipe.slug} />}
           <div className="badges">
             {recipe.prepMinutes ? <span className="badge">Prep {recipe.prepMinutes} min</span> : null}
             {recipe.cookMinutes ? <span className="badge">Cook {recipe.cookMinutes} min</span> : null}

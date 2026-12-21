@@ -1,20 +1,23 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import type { Recipe } from '../api/types';
+import type { Meal, Recipe } from '../api/types';
 import { href } from '../lib/route';
 import { inCategory } from '../lib/category';
 import { useRecipeList } from '../lib/useRecipes';
+import { useMealList } from '../lib/meals';
 import { WakeToggle } from './WakeToggle';
 import { ShareButton } from './ShareButton';
 import { linkTo } from '../lib/shareLink';
 import { AddCard, MinePill, NotInBox } from './share/BoxEntry';
 import { BoxCard } from './BoxCard';
+import { MealBoxCard } from './MealCard';
 import { useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
-import { ALL_TAB as ALL, FAVORITES_TAB, setBoxTab, useBoxTab, useFavorites } from '../lib/favorites';
+import { ALL_TAB as ALL, FAVORITES_TAB, MEALS_TAB, setBoxTab, useBoxTab, useFavorites } from '../lib/favorites';
 import { Heart } from './Favorites';
 
 /** The home page: a wooden recipe box with divider tabs and index cards. */
 export function RecipeBox() {
   const list = useRecipeList();
+  const mealList = useMealList();
   const familyPhotos = useApprovedCookPhotos();
   const tab = useBoxTab();
   const favorites = useFavorites();
@@ -31,10 +34,19 @@ export function RecipeBox() {
   const inTab = onFavorites
     ? favorites.flatMap((slug) => recipes.filter((r) => r.slug === slug))
     : recipes.filter((r) => tab === ALL || inCategory(r, tab));
-  const shown = inTab.filter((r) => matches(r, query));
+  const shown = inTab.filter((r) => matches(recipeWords(r), query));
+  const searching = query.trim() !== '';
+  const meals = mealList.kind === 'ready' ? mealList.value : [];
+  const matchingMeals = meals.filter((m) => matches(mealWords(m), query));
+  // Meals have their own tab; a search of everything finds them too.
+  const shownMeals = tab === MEALS_TAB || (tab === ALL && searching) ? matchingMeals : [];
+  const nothingShown = shown.length + shownMeals.length === 0;
   // A search inside one tab can miss a card filed under another (frosting lives in Desserts, not
   // Cookies), so count the matches the other tabs hold and offer to look there too.
-  const elsewhere = tab !== ALL && query.trim() ? recipes.filter((r) => matches(r, query) && !shown.includes(r)).length : 0;
+  const elsewhere =
+    tab !== ALL && searching
+      ? recipes.filter((r) => matches(recipeWords(r), query) && !shown.includes(r)).length + matchingMeals.length - shownMeals.length
+      : 0;
   // The tab appears with the first favorite, and stays while it's open so emptying it doesn't jump away.
   const showFavoritesTab = favorites.length > 0 || onFavorites;
 
@@ -81,6 +93,15 @@ export function RecipeBox() {
                 Favorites · {favorites.length}
               </button>
             )}
+            {c === ALL && meals.length > 0 && (
+              <button
+                className={`divider-tab ${tab === MEALS_TAB ? 'is-active' : ''}`}
+                onClick={() => setBoxTab(MEALS_TAB)}
+                aria-pressed={tab === MEALS_TAB}
+              >
+                {MEALS_TAB}
+              </button>
+            )}
           </Fragment>
         ))}
       </nav>
@@ -93,13 +114,16 @@ export function RecipeBox() {
             <p>Tap the heart on any card and it'll wait for you here.</p>
           </div>
         )}
-        {list.kind === 'ready' && shown.length === 0 && inTab.length > 0 && (
+        {list.kind === 'ready' && nothingShown && (inTab.length > 0 || tab === MEALS_TAB) && (
           <>
             <p className="box-empty">No cards match that search.</p>
-            {query.trim() && elsewhere === 0 && <NotInBox />}
+            {searching && elsewhere === 0 && <NotInBox />}
           </>
         )}
         <ul className="card-stack">
+          {shownMeals.map((m) => (
+            <MealBoxCard key={`meal:${m.slug}`} meal={m} />
+          ))}
           {shown.map((r) => (
             <BoxCard key={r.slug} recipe={withCookPhotos(r, familyPhotos)} to={href({ kind: 'recipe', slug: r.slug })} />
           ))}
@@ -122,11 +146,20 @@ export function RecipeBox() {
   );
 }
 
-function matches(r: Recipe, query: string): boolean {
+const recipeWords = (r: Recipe) => [
+  r.title,
+  r.category,
+  ...(r.alsoIn ?? []),
+  r.from ?? '',
+  ...(r.tags ?? []),
+  ...r.ingredients.map((i) => i.name),
+];
+
+const mealWords = (m: Meal) => ['meal', m.title, m.cuisine, m.from ?? '', ...m.dishes.map((d) => d.name)];
+
+function matches(words: string[], query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  const hay = [r.title, r.category, ...(r.alsoIn ?? []), r.from ?? '', ...(r.tags ?? []), ...r.ingredients.map((i) => i.name)]
-    .join(' ')
-    .toLowerCase();
+  const hay = words.join(' ').toLowerCase();
   return q.split(/\s+/).every((word) => hay.includes(word));
 }

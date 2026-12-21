@@ -25,6 +25,12 @@ Family recipes, made easy to cook from a phone.
 - **Link previews**: a shared recipe link shows that recipe's name, its first photo, and its story (or who it's from and what it makes) in texts and chat apps. The build writes a page per recipe at `recipe/<slug>.html` for this (`src/lib/linkPreview.ts`).
 - **Screen stays on**: the site keeps the phone screen awake whenever it is open. Use the ☀︎ toggle to turn this off.
 
+## Meals
+
+A meal is several dishes served together ("Taco Night"). The **Meals** tab lists each one by name and cuisine, and appears once there is a meal in the box. A meal's page lists its dishes. A dish with a recipe in the box and a store-bought stand-in lets the cook pick "Make your own" or "Store-bought", and the phone remembers the pick.
+
+To add one in Claude Code, run `/add-meal`. It works through every new recipe in the meal the way `/add-recipe` does, then adds the meal. Meals live in `src/api/meals/` and are served from `/meals.json`, the same way as recipes.
+
 ## Adding a recipe
 
 In Claude Code, run `/add-recipe` (or just say "add a recipe") and give it a photo or the text. It asks about anything unclear, proposes the step-by-step breakdown and any new cook-mode features, and adds the recipe after you approve.

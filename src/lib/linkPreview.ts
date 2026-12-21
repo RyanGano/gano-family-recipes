@@ -1,19 +1,19 @@
-import type { Recipe } from '../api/types';
+import type { Meal, Photo, Recipe } from '../api/types';
 import { timeLine, yieldLine } from './format';
 
 /**
- * Link previews for one recipe. Texts and chat apps never run the app's code: they read the
+ * Link previews for one recipe or meal. Texts and chat apps never run the app's code: they read the
  * <meta> tags of whatever page the link serves. So the build writes a copy of index.html for
  * every recipe, at recipe/<slug>.html, with that recipe's title, description and photo.
- * GitHub Pages serves /recipe/<slug> from it, and the app boots there as on any other page.
+ * Meals get the same at meal/<slug>.html. GitHub Pages serves /recipe/<slug> from it, and the app boots there as on any other page.
  */
 
 export const SITE_URL = 'https://recipes.ryangano.com';
 
 export const SITE_NAME = 'Gano Family Recipe Box';
 
-/** The browser tab's title on a recipe's pages. */
-export const recipePageTitle = (recipe: Recipe) => `${recipe.title} · ${SITE_NAME}`;
+/** The browser tab's title on a recipe's or meal's pages. */
+export const pageTitle = ({ title }: { title: string }) => `${title} · ${SITE_NAME}`;
 
 /** The line under the title in a preview: the recipe's story, or who it's from and what it makes. */
 export function previewDescription(recipe: Recipe): string {
@@ -36,16 +36,31 @@ const meta = (attr: 'property' | 'name', key: string) =>
   new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(" />)`);
 
 /** index.html with its title and link-preview tags set for one recipe. */
-export function recipePreviewPage(indexHtml: string, recipe: Recipe): string {
-  const title = recipePageTitle(recipe);
-  const description = previewDescription(recipe);
-  const photo = recipe.photos?.[0];
+export const recipePreviewPage = (indexHtml: string, recipe: Recipe) =>
+  previewPage(indexHtml, recipe, previewDescription(recipe), `recipe/${encodeURIComponent(recipe.slug)}`);
+
+/** The same for one meal. */
+export const mealPreviewPage = (indexHtml: string, meal: Meal) =>
+  previewPage(
+    indexHtml,
+    meal,
+    meal.story ?? `${meal.cuisine} meal: ${meal.dishes.map((d) => d.name).join(', ')}.`,
+    `meal/${encodeURIComponent(meal.slug)}`,
+  );
+
+function previewPage(
+  indexHtml: string,
+  page: { title: string; photos?: Photo[] },
+  description: string,
+  path: string,
+): string {
+  const photo = page.photos?.[0];
   let html = indexHtml;
-  html = setTag(html, /(<title>)[^<]*(<\/title>)/, title);
+  html = setTag(html, /(<title>)[^<]*(<\/title>)/, pageTitle(page));
   html = setTag(html, meta('name', 'description'), description);
-  html = setTag(html, meta('property', 'og:title'), recipe.title);
+  html = setTag(html, meta('property', 'og:title'), page.title);
   html = setTag(html, meta('property', 'og:description'), description);
-  html = setTag(html, meta('property', 'og:url'), `${SITE_URL}/recipe/${encodeURIComponent(recipe.slug)}`);
+  html = setTag(html, meta('property', 'og:url'), `${SITE_URL}/${path}`);
   if (photo) {
     const image = `${SITE_URL}/${photo.src.replace(/^\//, '')}`;
     html = setTag(html, meta('property', 'og:image'), image);
