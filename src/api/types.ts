@@ -171,6 +171,71 @@ export interface StepPicture {
   alt: string;
 }
 
+/**
+ * A meal: several dishes served together, e.g. "Taco Night" with beef, tortillas and salsa.
+ * Meals are written in src/api/meals and listed on the recipe box's Meals tab, which
+ * appears with the first one.
+ */
+export interface Meal {
+  /** URL-safe id, e.g. "taco-night". Unique among meals; a recipe may share it. */
+  slug: string;
+  title: string;
+  /** Shown with the name on the Meals tab. */
+  cuisine: Cuisine;
+  /** Whose meal it is, e.g. "Grandma Gano". */
+  from?: string;
+  /** One or two sentences of family history. */
+  story?: string;
+  /** In the order they're listed: usually the main dish first. */
+  dishes: MealDish[];
+  /** How to bring it together: what to start first, how it's served. */
+  notes?: string[];
+  photos?: Photo[];
+}
+
+/**
+ * One dish of a meal: made from a recipe in the box, bought, or the cook's choice of the two.
+ * With both `recipe` and `storeBought` the meal page offers "Make your own" and "Store-bought".
+ */
+export interface MealDish {
+  /** Unique within the meal. */
+  id: string;
+  /** What it is on the plate, e.g. "Tortillas". */
+  name: string;
+  /** Slug of the recipe in the box that makes it. */
+  recipe?: string;
+  /** What to pick up at the store in place of making it. */
+  storeBought?: {
+    /** What to buy, with how much, e.g. "12 small flour tortillas". */
+    buy: string;
+    /** What to do with it, e.g. "Warm them in a dry pan, 30 seconds a side." */
+    note?: string;
+  };
+  /** Picked until the cook picks the other. Defaults to making it. */
+  default?: DishPick;
+  /** Shown under the name either way, e.g. "Two per person." */
+  note?: string;
+}
+
+export type DishPick = 'make' | 'buy';
+
+/** Add a cuisine here when a meal needs one that's missing. */
+export type Cuisine =
+  | 'American'
+  | 'Chinese'
+  | 'French'
+  | 'German'
+  | 'Greek'
+  | 'Indian'
+  | 'Italian'
+  | 'Japanese'
+  | 'Korean'
+  | 'Mediterranean'
+  | 'Mexican'
+  | 'Tex-Mex'
+  | 'Thai'
+  | 'Vietnamese';
+
 export type Category =
   | 'Breakfast'
   | 'Breads'

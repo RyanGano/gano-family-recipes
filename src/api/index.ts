@@ -4,79 +4,104 @@
  * Recipes are written in code (src/api/recipes/*.ts), but the app doesn't bundle them: the
  * build writes them to /recipes.json and the page fetches that. So a new or changed recipe
  * shows up on a page that's already open, the next time it comes back into view, without
- * reloading the app. Everything in the UI goes through this file, so moving to a real backend
+ * reloading the app. Meals (src/api/meals) work the same way, at /meals.json. Everything in the UI goes through this file, so moving to a real backend
  * later means changing only this file.
  */
 import { useEffect, useState } from 'react';
-import type { Recipe } from './types';
+import type { Meal, Recipe } from './types';
 import { fillRecipeChoices } from '../lib/choices';
 
-export type { Recipe } from './types';
+export type { Meal, Recipe } from './types';
 
-/** Where the box comes from. Tests swap in the recipes from code (see src/test-setup.ts). */
-export type RecipeSource = (fresh: boolean) => Promise<Recipe[]>;
+/** Where a list comes from. Tests swap in the ones from code (see src/test-setup.ts). */
+type Source<T> = (fresh: boolean) => Promise<T[]>;
+export type RecipeSource = Source<Recipe>;
+export type MealSource = Source<Meal>;
 
 /** How often an open, visible page asks whether the box changed. */
 const CHECK_EVERY_MS = 10 * 60 * 1000;
 /** No closer together than this, however often the page is focused. */
 const CHECK_AT_MOST_EVERY_MS = 30 * 1000;
 
-/**
- * `fresh` asks past the browser's cache (GitHub Pages lets it keep a copy for 10 minutes).
- * The first load takes the cached copy, which index.html has already started fetching.
- */
-const fetchBox: RecipeSource = async (fresh) => {
-  const res = await fetch('/recipes.json', fresh ? { cache: 'no-cache' } : {});
-  if (!res.ok) throw new Error(`GET /recipes.json → ${res.status}`);
-  return (await res.json()) as Recipe[];
-};
-
-let source: RecipeSource = fetchBox;
-let box: Promise<Recipe[]> | undefined;
-let current: string | undefined;
 let lastCheck = 0;
 const listeners = new Set<() => void>();
 
-export function setRecipeSource(next: RecipeSource) {
-  source = next;
-  box = undefined;
-  current = undefined;
-}
+/**
+ * One of the build's JSON files, loaded once and kept current.
+ *
+ * `fresh` asks past the browser's cache (GitHub Pages lets it keep a copy for 10 minutes).
+ * The first load takes the cached copy, which index.html has already started fetching.
+ */
+function feed<T>(path: string) {
+  let source: Source<T> = async (fresh) => {
+    const res = await fetch(path, fresh ? { cache: 'no-cache' } : {});
+    if (!res.ok) throw new Error(`GET ${path} → ${res.status}`);
+    return (await res.json()) as T[];
+  };
+  let wanted = false;
+  let items: Promise<T[]> | undefined;
+  let current: string | undefined;
 
-/** The box as written, before choices are filled in. */
-function load(): Promise<Recipe[]> {
-  if (!box) {
-    const loading = source(false).then((recipes) => {
-      current = JSON.stringify(recipes);
-      lastCheck = Date.now();
-      // The cached copy may be a few minutes old: ask once more, past the cache.
-      void checkForChanges(true);
-      return recipes;
-    });
-    // A failed load (offline) is tried again on the next call or check.
-    loading.catch(() => {
-      if (box === loading) box = undefined;
-    });
-    box = loading;
+  /** Fetches the list again and tells every page part that shows it if anything changed. */
+  async function check(): Promise<void> {
+    if (!wanted) return;
+    let next: T[];
+    try {
+      next = await source(true);
+    } catch {
+      return; // Offline or mid-deploy: keep what the page has.
+    }
+    const text = JSON.stringify(next);
+    if (text === current) return;
+    current = text;
+    items = Promise.resolve(next);
+    for (const listener of listeners) listener();
   }
-  return box;
+
+  /** The list as written. */
+  function load(): Promise<T[]> {
+    wanted = true;
+    if (!items) {
+      const loading = source(false).then((list) => {
+        current = JSON.stringify(list);
+        lastCheck = Date.now();
+        // The cached copy may be a few minutes old: ask once more, past the cache.
+        void check();
+        return list;
+      });
+      // A failed load (offline) is tried again on the next call or check.
+      loading.catch(() => {
+        if (items === loading) items = undefined;
+      });
+      items = loading;
+    }
+    return items;
+  }
+
+  function setSource(next: Source<T>) {
+    source = next;
+    wanted = false;
+    items = undefined;
+    current = undefined;
+  }
+
+  return { load, check, setSource };
 }
 
-/** Fetches the box again and tells every page part that shows recipes if anything changed. */
+const recipeFeed = feed<Recipe>('/recipes.json');
+const mealFeed = feed<Meal>('/meals.json');
+
+export const setRecipeSource = (next: RecipeSource) => recipeFeed.setSource(next);
+export const setMealSource = (next: MealSource) => mealFeed.setSource(next);
+
+/** The recipes as written, before choices are filled in. */
+const load = recipeFeed.load;
+
+/** Asks whether the recipes or meals changed. */
 export async function checkForChanges(force = false): Promise<void> {
   if (!force && Date.now() - lastCheck < CHECK_AT_MOST_EVERY_MS) return;
   lastCheck = Date.now();
-  let recipes: Recipe[];
-  try {
-    recipes = await source(true);
-  } catch {
-    return; // Offline or mid-deploy: keep what the page has.
-  }
-  const text = JSON.stringify(recipes);
-  if (text === current) return;
-  current = text;
-  box = Promise.resolve(recipes);
-  for (const listener of listeners) listener();
+  await Promise.all([recipeFeed.check(), mealFeed.check()]);
 }
 
 /** Calls `listener` whenever the box changes. Returns the unsubscribe. */
@@ -122,6 +147,10 @@ export async function getRecipe(slug: string): Promise<Recipe | undefined> {
   const all = await load();
   const recipe = all.find((r) => r.slug === slug);
   return recipe && fillRecipeChoices(recipe, all);
+}
+
+export async function listMeals(): Promise<Meal[]> {
+  return [...(await mealFeed.load())].sort((a, b) => a.title.localeCompare(b.title));
 }
 
 /** The box as written, kept current; undefined until it loads. */

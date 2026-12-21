@@ -66,6 +66,7 @@ export function toggleFavorite({ slug, title }: { slug: string; title: string })
  */
 export const ALL_TAB = 'All';
 export const FAVORITES_TAB = 'Favorites';
+export const MEALS_TAB = 'Meals';
 let boxTab = ALL_TAB;
 const tabListeners = new Set<() => void>();
 

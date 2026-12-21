@@ -1,5 +1,6 @@
 import { CookMode } from './components/CookMode';
 import { RecipeBox } from './components/RecipeBox';
+import { MealCard } from './components/MealCard';
 import { RecipeCard } from './components/RecipeCard';
 import { PrintCards } from './components/PrintCards';
 import { RingingAlert, TimerTray } from './components/TimerTray';
@@ -17,28 +18,30 @@ import { AdminCook } from './components/share/admin/AdminCook';
 import { UpdateNotice } from './components/UpdateNotice';
 import { FavoriteNoticeBar } from './components/Favorites';
 import { useEffect } from 'react';
-import { getRecipe } from './api';
-import { SITE_NAME, recipePageTitle } from './lib/linkPreview';
+import { getRecipe, listMeals } from './api';
+import { SITE_NAME, pageTitle } from './lib/linkPreview';
 
 export function App() {
   const route = useRoute();
 
-  // A recipe link opens on a page titled for that recipe (see lib/linkPreview.ts); keep the tab's
+  // A recipe or meal link opens on a page titled for it (see lib/linkPreview.ts); keep the tab's
   // title in step as the cook moves around the site.
-  const slug = route.kind === 'recipe' || route.kind === 'cook' ? route.slug : undefined;
+  const slug = route.kind === 'recipe' || route.kind === 'cook' || route.kind === 'meal' ? route.slug : undefined;
+  const isMeal = route.kind === 'meal';
   useEffect(() => {
     if (!slug) {
       document.title = SITE_NAME;
       return;
     }
     let live = true;
-    getRecipe(slug).then((recipe) => {
-      if (live) document.title = recipe ? recipePageTitle(recipe) : SITE_NAME;
+    const found = isMeal ? listMeals().then((meals) => meals.find((m) => m.slug === slug)) : getRecipe(slug);
+    found.then((page) => {
+      if (live) document.title = page ? pageTitle(page) : SITE_NAME;
     });
     return () => {
       live = false;
     };
-  }, [slug]);
+  }, [slug, isMeal]);
 
   return (
     <WakeLockProvider>
@@ -46,6 +49,7 @@ export function App() {
         <TimerNoticeSync />
         {route.kind === 'box' && <RecipeBox />}
         {route.kind === 'recipe' && <RecipeCard slug={route.slug} />}
+        {route.kind === 'meal' && <MealCard slug={route.slug} />}
         {route.kind === 'print' && <PrintCards recipes={route.recipes} />}
         {route.kind === 'cook' && <CookMode slug={route.slug} step={route.step} />}
         {route.kind === 'share-start' && <ShareStart />}

@@ -8,6 +8,12 @@ async function loadRecipes(): Promise<typeof import('./src/api/recipes').allReci
   return module.allRecipes;
 }
 
+/** The meals, the same way. */
+async function loadMeals(): Promise<typeof import('./src/api/meals').allMeals> {
+  const { module } = await runnerImport<typeof import('./src/api/meals')>('/src/api/meals/index.ts', { configFile: false });
+  return module.allMeals;
+}
+
 // Served at the root of the custom domain recipes.ryangano.com (see public/CNAME).
 // Routes are plain paths (/recipe/<slug>); GitHub Pages answers unknown paths with
 // 404.html, so ship a copy of index.html there and the app routes itself.
@@ -29,7 +35,7 @@ export default defineConfig({
       },
     },
     {
-      // A page per recipe with its own link preview: see src/lib/linkPreview.ts.
+      // A page per recipe and meal with its own link preview: see src/lib/linkPreview.ts.
       name: 'recipe-link-previews',
       apply: 'build',
       enforce: 'post',
@@ -47,14 +53,18 @@ export default defineConfig({
             source: module.recipePreviewPage(indexHtml, recipe),
           });
         }
+        for (const meal of await loadMeals()) {
+          this.emitFile({ type: 'asset', fileName: `meal/${meal.slug}.html`, source: module.mealPreviewPage(indexHtml, meal) });
+        }
       },
     },
     {
-      // The recipes live outside the app's code, at /recipes.json: a new recipe needs no new
+      // The recipes and meals live outside the app's code, at /recipes.json and /meals.json: a new one needs no new
       // code, and a page already open picks it up (see src/api/index.ts).
       name: 'recipes-file',
       async generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'recipes.json', source: JSON.stringify(await loadRecipes()) });
+        this.emitFile({ type: 'asset', fileName: 'meals.json', source: JSON.stringify(await loadMeals()) });
       },
       configureServer(server: ViteDevServer) {
         server.middlewares.use('/recipes.json', (_req, res, next) => {
@@ -66,10 +76,19 @@ export default defineConfig({
             })
             .catch(next);
         });
+        server.middlewares.use('/meals.json', (_req, res, next) => {
+          server
+            .ssrLoadModule('/src/api/meals/index.ts')
+            .then(({ allMeals }) => {
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify(allMeals));
+            })
+            .catch(next);
+        });
       },
       // The page doesn't import the recipes, so an edit to one reloads it instead.
       hotUpdate({ file }) {
-        if (this.environment.name === 'client' && /[\\/]src[\\/]api[\\/]recipes[\\/]/.test(file)) {
+        if (this.environment.name === 'client' && /[\\/]src[\\/]api[\\/](recipes|meals)[\\/]/.test(file)) {
           this.environment.hot.send({ type: 'full-reload' });
           return [];
         }

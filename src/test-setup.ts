@@ -1,6 +1,8 @@
-// Tests read the recipes straight from code, not from /recipes.json, which only a build or the
+// Tests read the recipes and meals straight from code, not from /recipes.json and /meals.json, which only a build or the
 // dev server makes.
-import { setRecipeSource } from './api';
+import { setMealSource, setRecipeSource } from './api';
+import { allMeals } from './api/meals';
 import { allRecipes } from './api/recipes';
 
 setRecipeSource(async () => allRecipes);
+setMealSource(async () => allMeals);
