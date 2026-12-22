@@ -13,7 +13,6 @@ import { GoesWith } from './GoesWith';
 import { PartOfMeals } from './MealCard';
 import { SubstituteButton } from './SubstituteButton';
 import { ScalePicker } from './ScalePicker';
-import { WakeToggle } from './WakeToggle';
 import { ShareButton } from './ShareButton';
 import { linkTo } from '../lib/shareLink';
 import { handPlaced } from '../lib/handPlaced';
@@ -94,7 +93,6 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
               })}
             />
           )}
-          <WakeToggle compact />
         </div>
       </nav>
 

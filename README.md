@@ -12,6 +12,7 @@ Family recipes, made easy to cook from a phone.
   - **Changing steps**: tap the big Next / Back buttons, swipe, use the arrow keys, tap the progress bar, or use the step list.
   - **Voice control (🎤)**: say "next", "back", "repeat", "ingredients", "start timer" or "stop".
     - Works in Chrome on Android and Safari on iPhone. The first tap on 🎤 asks for the microphone. If that fails, a help panel explains how to fix it on that phone, with a Try again button. In Edge or Samsung Internet on Android, the panel offers to open the same step in Chrome.
+    - **Listen when I start cooking**, at `/settings` (off by default), turns the 🎤 on by itself in cook mode. It stops when the page is hidden, on the "All done" screen, or when the 🎤 is tapped off, which lasts until the cook leaves the recipe. While it's on, "next", "back", "repeat" and "ingredients" only count when said on their own, so "be right back" doesn't turn the page. If the phone won't start the mic without a tap, the next tap anywhere starts it.
   - **Read aloud (🔊)**: reads each step out as you reach it.
   - **Timers**: start one from a step. Timers keep running as you move between steps and survive a page reload. A range like "20–25 min" chimes at 20 to check and rings at 25. The "time's up" alert lets you add 1 or 5 more minutes.
   - **Checklists**: you can tap off things that must be added in order, such as the milk added in thirds.
@@ -24,7 +25,7 @@ Family recipes, made easy to cook from a phone.
 - **New recipe notices**: at `/settings` (the ⚙︎ on the lid), anyone can turn on a push for new recipes on that phone or browser. No name is needed. When a deploy finishes, `deploy.yml` asks the sharing API to look at the live `/recipes.json`; it pushes any recipe it hasn't seen before, however it was added. Several added at once share one notice, and changes to a recipe send none. On iPhone, pushes need the site on the Home Screen.
 - **Pre-approved people**: on a recipe's review page or a photo at `/admin`, Ryan can tick "Pre-approve" for the person who sent it. Their next recipes, changes and photos go up without waiting for him: they still review their own draft, photos are still screened, and the recipe checks still have to pass. A recipe the agent flagged for food safety still waits for him. He gets a notice each time. `/admin` lists who is pre-approved, with a way to stop, and the photos that are up, with a way to take one down. It covers the phone or browser they sent from, not the name.
 - **Link previews**: a shared recipe link shows that recipe's name, its first photo, and its story (or who it's from and what it makes) in texts and chat apps. The build writes a page per recipe at `recipe/<slug>.html` for this (`src/lib/linkPreview.ts`).
-- **Screen stays on**: the site keeps the phone screen awake whenever it is open. Use the ☀︎ toggle to turn this off.
+- **Screen stays on**: the site keeps the phone screen awake whenever it is open. Turn this off at `/settings`.
 
 ## Meals
 

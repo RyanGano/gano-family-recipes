@@ -11,7 +11,6 @@ import { useRecipeList } from '../lib/useRecipes';
 import { CookPhotoShare } from './CookPhotoShare';
 import { PhotoViewer } from './PhotoViewer';
 import { ShareButton } from './ShareButton';
-import { WakeToggle } from './WakeToggle';
 
 /** A meal's index card on the Meals tab: its cuisine, name and dishes. */
 export function MealBoxCard({ meal }: { meal: Meal }) {
@@ -82,7 +81,6 @@ export function MealCard({ slug }: { slug: string }) {
               url: linkTo(href({ kind: 'meal', slug: meal.slug })),
             })}
           />
-          <WakeToggle compact />
         </div>
       </nav>
       <MealPage meal={withCookPhotos(meal, photos, mealPhotoKey(meal.slug))} />

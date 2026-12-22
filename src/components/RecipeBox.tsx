@@ -4,8 +4,7 @@ import { href } from '../lib/route';
 import { inCategory } from '../lib/category';
 import { useRecipeList } from '../lib/useRecipes';
 import { useMealList } from '../lib/meals';
-import { WakeToggle } from './WakeToggle';
-import { SettingsPill } from './Settings';
+import { SettingsLink } from './Settings';
 import { ShareButton } from './ShareButton';
 import { linkTo } from '../lib/shareLink';
 import { AddCard, AddMealCard, MinePill, NotInBox } from './share/BoxEntry';
@@ -54,18 +53,17 @@ export function RecipeBox() {
   return (
     <div className="box-page">
       <header className="box-lid">
+        <SettingsLink />
         <div className="box-lid__plate">
           <p className="box-lid__small">The</p>
           <h1 className="box-lid__title">Gano Family</h1>
           <p className="box-lid__sub">Recipe Box</p>
         </div>
         <div className="box-lid__pills">
-          <WakeToggle />
           <ShareButton
             link={() => ({ title: 'The Gano Family Recipe Box', text: 'Our family recipes, all in one place:', url: linkTo('/') })}
           />
           <MinePill />
-          <SettingsPill />
         </div>
       </header>
 

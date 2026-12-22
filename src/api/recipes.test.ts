@@ -15,7 +15,7 @@ import {
   timeLine,
   yieldLine,
 } from '../lib/format';
-import { matchCommand } from '../lib/voice';
+import { isJustCommand, matchCommand } from '../lib/voice';
 import { cookSteps } from '../lib/cookSteps';
 import { applyPicks, fillRecipeChoices, noteText } from '../lib/choices';
 import { sugarCookies } from './recipes/sugar-cookies';
@@ -541,4 +541,15 @@ describe('high altitude', () => {
     expect(normal.ingredients.map((i) => i.id)).not.toContain('baking-powder-high');
     expect(normal.steps.find((s) => s.id.startsWith('bake'))!.temperature!.degrees).toBe(350);
   });
+});
+
+describe('voice commands picked out of kitchen talk', () => {
+  it.each(['next', 'Okay, next step please.', 'go back', 'go to the previous step', 'read it again', 'what are the ingredients', 'please stop that noise', 'can you start the timer'])(
+    'takes "%s"',
+    (heard) => expect(isJustCommand(heard)).toBe(true),
+  );
+  it.each(["I'll be right back", 'next week we should make pie', 'did you read that book', 'we ran out of ingredients', 'put it back in the fridge', 'hello'])(
+    'ignores "%s"',
+    (heard) => expect(isJustCommand(heard)).toBe(false),
+  );
 });
