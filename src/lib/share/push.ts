@@ -159,27 +159,42 @@ async function currentEndpoint(): Promise<string | undefined> {
 }
 
 /** Whether this browser gets the admin's notices. Never asks for permission. */
-export async function adminPushState(): Promise<PushState> {
+export const adminPushState = (): Promise<PushState> => optInState(ADMIN_KEY);
+export const turnOnAdminPush = (api: AdminPush): Promise<PushState> => optIn(ADMIN_KEY, api.subscribePush);
+/** Stops the admin's notices here. The browser stays subscribed, for any recipe it sent in. */
+export const turnOffAdminPush = (api: AdminPush): Promise<PushState> => optOut(ADMIN_KEY, api.unsubscribePush);
+
+/** Notices about new recipes in the box, for anyone: no name needed, so no X-User is sent. */
+const NEWS_KEY = 'recipeNews.push';
+
+/** Whether this browser hears about new recipes. Never asks for permission. */
+export const newsPushState = (): Promise<PushState> => optInState(NEWS_KEY);
+/** Asks permission (call it from a tap) and signs this browser up for new recipes. */
+export const turnOnNewsPush = (): Promise<PushState> => optIn(NEWS_KEY, (body) => call<void>('PUT', '/api/recipe-news/subscription', body, {}));
+/** Stops them here. The browser stays subscribed, for its other notices. */
+export const turnOffNewsPush = (): Promise<PushState> => optOut(NEWS_KEY, (endpoint) => call<void>('DELETE', '/api/recipe-news/subscription', { endpoint }, {}));
+
+/** On when `key` holds the endpoint this browser has now: it was signed up, and still can be reached. */
+async function optInState(key: string): Promise<PushState> {
   const state = await browserPushState();
   if (state !== 'on') return state;
-  const saved = localStorage.getItem(ADMIN_KEY);
+  const saved = localStorage.getItem(key);
   return saved && saved === (await currentEndpoint()) ? 'on' : 'off';
 }
 
-export async function turnOnAdminPush(api: AdminPush): Promise<PushState> {
+async function optIn(key: string, save: (body: PushSubscriptionBody) => Promise<void>): Promise<PushState> {
   let endpoint = '';
   const state = await subscribeBrowser(async (body) => {
     endpoint = body.endpoint;
-    await api.subscribePush(body);
+    await save(body);
   });
-  if (state === 'on') localStorage.setItem(ADMIN_KEY, endpoint);
+  if (state === 'on') localStorage.setItem(key, endpoint);
   return state;
 }
 
-/** Stops the admin's notices here. The browser stays subscribed, for any recipe it sent in. */
-export async function turnOffAdminPush(api: AdminPush): Promise<PushState> {
-  const endpoint = localStorage.getItem(ADMIN_KEY) ?? (await currentEndpoint());
-  if (endpoint) await api.unsubscribePush(endpoint);
-  localStorage.removeItem(ADMIN_KEY);
+async function optOut(key: string, remove: (endpoint: string) => Promise<void>): Promise<PushState> {
+  const endpoint = localStorage.getItem(key) ?? (await currentEndpoint());
+  if (endpoint) await remove(endpoint);
+  localStorage.removeItem(key);
   return 'off';
 }

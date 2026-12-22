@@ -43,3 +43,13 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # Tells people who asked about new recipes (/settings). The API works out what is new from
+      # the live site. It sleeps when idle, so the first answer can take a while. A miss here
+      # doesn't fail the deploy: the API looks again on its own.
+      - name: Announce new recipes
+        if: vars.VITE_SHARE_API_URL != ''
+        continue-on-error: true
+        env:
+          API: ${{ vars.VITE_SHARE_API_URL }}
+        run: curl --fail --silent --show-error --max-time 60 --retry 8 --retry-delay 10 --retry-all-errors -X POST "$API/api/recipe-news/check"

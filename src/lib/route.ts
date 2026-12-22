@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
  *   /share                     "Share a recipe": start
  *   /share/<id>                a recipe sent in: whatever step it is at
  *   /share/<id>/cook/<n>       its draft in cook mode
+ *   /settings                  this device's settings: notices about new recipes
  *   /mine                      "My recipes"
  *   /admin                     the admin's recipe inbox
  *   /admin/<id>                the admin's review of one recipe
@@ -26,6 +27,7 @@ export type Route =
   | { kind: 'share'; id: string }
   | { kind: 'share-cook'; id: string; step: number }
   | { kind: 'mine' }
+  | { kind: 'settings' }
   | { kind: 'admin' }
   | { kind: 'admin-item'; id: string }
   | { kind: 'admin-cook'; id: string; step: number };
@@ -71,6 +73,7 @@ export function parseRoute(path: string): Route {
     return { kind: 'share', id: parts[1] };
   }
   if (parts[0] === 'mine') return { kind: 'mine' };
+  if (parts[0] === 'settings') return { kind: 'settings' };
   if (parts[0] === 'admin') {
     if (!parts[1]) return { kind: 'admin' };
     if (parts[2] === 'cook') return { kind: 'admin-cook', id: parts[1], step: stepOf(parts[3]) };
@@ -99,6 +102,8 @@ export function href(route: Route): string {
       return `/share/${encodeURIComponent(route.id)}/cook/${route.step}`;
     case 'mine':
       return '/mine';
+    case 'settings':
+      return '/settings';
     case 'admin':
       return '/admin';
     case 'admin-item':

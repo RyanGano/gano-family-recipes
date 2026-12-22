@@ -15,6 +15,7 @@ import { MyRecipes } from './components/share/MyRecipes';
 import { AdminInbox } from './components/share/admin/AdminInbox';
 import { AdminReview } from './components/share/admin/AdminReview';
 import { AdminCook } from './components/share/admin/AdminCook';
+import { Settings } from './components/Settings';
 import { UpdateNotice } from './components/UpdateNotice';
 import { FavoriteNoticeBar } from './components/Favorites';
 import { useEffect } from 'react';
@@ -56,6 +57,7 @@ export function App() {
         {route.kind === 'share' && <ShareFlow id={route.id} />}
         {route.kind === 'share-cook' && <ShareCook id={route.id} step={route.step} />}
         {route.kind === 'mine' && <MyRecipes />}
+        {route.kind === 'settings' && <Settings />}
         {route.kind === 'admin' && <AdminInbox />}
         {route.kind === 'admin-item' && <AdminReview id={route.id} />}
         {route.kind === 'admin-cook' && <AdminCook id={route.id} step={route.step} />}

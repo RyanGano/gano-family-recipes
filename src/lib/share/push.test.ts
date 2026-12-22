@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiBase } from './api';
-import { adminPushState, pushState, turnOffAdminPush, turnOffPush, turnOnAdminPush, turnOnPush } from './push';
+import { adminPushState, newsPushState, pushState, turnOffAdminPush, turnOffNewsPush, turnOffPush, turnOnAdminPush, turnOnNewsPush, turnOnPush } from './push';
 
 const user = { id: 'u1', name: 'Ruth', token: 'secret-token' };
 const subscription = {
@@ -167,6 +167,54 @@ describe('admin notices', () => {
 
     expect(api.unsubscribePush).toHaveBeenCalledWith(endpoint);
     expect(await adminPushState()).toBe('off');
+  });
+});
+
+describe('new recipe notices', () => {
+  const endpoint = 'https://fcm.googleapis.com/fcm/send/abc';
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    fetchMock = vi.fn(async (url: string) =>
+      url.endsWith('/api/push/key') ? new Response(JSON.stringify({ publicKey: 'BAAA' })) : new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it('signs this browser up without a name, and off again, leaving its other notices', async () => {
+    const { registration } = stubBrowser('granted');
+    registration.pushManager.getSubscription.mockResolvedValue({ ...subscription, endpoint } as never);
+    localStorage.setItem('share.adminPush', endpoint);
+    expect(await newsPushState()).toBe('off');
+
+    expect(await turnOnNewsPush()).toBe('on');
+    expect(await newsPushState()).toBe('on');
+    const [url, init] = fetchMock.mock.calls.at(-1) as [string, RequestInit];
+    expect([init.method, url]).toEqual(['PUT', `${apiBase}/api/recipe-news/subscription`]);
+    expect(init.headers).toEqual({ 'Content-Type': 'application/json' });
+    expect(JSON.parse(init.body as string)).toEqual({ endpoint, keys: { p256dh: 'p-key', auth: 'a-key' } });
+
+    expect(await turnOffNewsPush()).toBe('off');
+    expect(await newsPushState()).toBe('off');
+    const [offUrl, off] = fetchMock.mock.calls.at(-1) as [string, RequestInit];
+    expect([off.method, offUrl]).toEqual(['DELETE', `${apiBase}/api/recipe-news/subscription`]);
+    expect(JSON.parse(off.body as string)).toEqual({ endpoint });
+    expect(await adminPushState()).toBe('on');
+  });
+
+  it('stays off when the server could not save it', async () => {
+    const { registration } = stubBrowser('granted');
+    registration.pushManager.getSubscription.mockResolvedValue({ ...subscription, endpoint } as never);
+    fetchMock.mockImplementation(async (url: string) =>
+      url.endsWith('/api/push/key') ? new Response(JSON.stringify({ publicKey: 'BAAA' })) : new Response('{}', { status: 500 }),
+    );
+
+    await expect(turnOnNewsPush()).rejects.toThrow();
+    expect(await newsPushState()).toBe('off');
   });
 });
 
