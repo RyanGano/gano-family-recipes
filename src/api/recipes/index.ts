@@ -35,6 +35,7 @@ import { peppermintBars } from './peppermint-bars';
 import { potstickers } from './potstickers';
 import { redPastaSauce } from './red-pasta-sauce';
 import { sourdoughStarter } from './sourdough-starter';
+import { spaghetti } from './spaghetti';
 import { stirFry } from './stir-fry';
 import { sugarCookies } from './sugar-cookies';
 import { tortillas } from './tortillas';
@@ -43,4 +44,4 @@ import { waffles } from './waffles';
 import { whiteButtercreamFrosting } from './white-buttercream-frosting';
 
 /** Every recipe in the box. Add new recipes here. */
-export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini, eggFlowerSoup, potstickers, butteryRolls, creamyGarlicBaconChickenGnocchi, gnocchiChickenPotPie, breadsticks];
+export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini, eggFlowerSoup, potstickers, butteryRolls, creamyGarlicBaconChickenGnocchi, gnocchiChickenPotPie, breadsticks, spaghetti];
