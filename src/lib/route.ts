@@ -16,7 +16,7 @@ import { useEffect, useState } from 'react';
  *   /share/<id>                a recipe sent in: whatever step it is at
  *   /share/<id>/cook/<n>       its draft in cook mode
  *   /settings                  this device's settings: notices about new recipes
- *   /mine                      "My recipes and meals"
+ *   /mine                      "My recipes": recipes and meals sent in
  *   /admin                     the admin's recipe inbox
  *   /admin/meal/<id>           the admin's review of one meal
  *   /admin/<id>                the admin's review of one recipe

@@ -44,7 +44,7 @@ export function DishRecipe({ mealId, dishId }: { mealId: string; dishId: string 
         <article className="index-card share-card">
           <p>{state.kind === 'error' && state.error.status !== 404 ? state.error.message : "We couldn't find that dish."}</p>
           <a className="btn" href={href({ kind: 'mine' })}>
-            My recipes and meals
+            My recipes
           </a>
         </article>
       </div>
