@@ -347,19 +347,11 @@ button {
 }
 
 .box-lid {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
   padding: 18px 12px 14px;
-}
-
-.box-lid__settings {
-  position: absolute;
-  top: 10px;
-  right: 8px;
-  font-size: 1.35rem;
 }
 
 .box-lid__plate {
@@ -370,17 +362,6 @@ button {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 4px rgba(0, 0, 0, 0.25), 0 3px 8px rgba(0, 0, 0, 0.35);
   color: var(--plate-ink);
   border: 1px solid #7a5a2c;
-}
-/* Too narrow for the plate and the gear side by side: the plate moves over. */
-@media (max-width: 350px) {
-  .box-lid__plate {
-    margin-right: 46px;
-    padding-inline: 12px;
-    white-space: nowrap;
-  }
-  .box-lid__settings {
-    right: 2px;
-  }
 }
 
 .box-lid__small,
@@ -2784,6 +2765,20 @@ a.share-choice {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+}
+/* On a phone the pills keep their words and drop their icons, so all three share one line. */
+@media (max-width: 430px) {
+  .box-lid__pills {
+    gap: 6px;
+  }
+  .box-lid__pills .pill {
+    padding-inline: 0.7em;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .box-lid__pills .pill > [aria-hidden] {
+    display: none;
+  }
 }
 
 /* ---------- Admin: recipe inbox and review desk ---------- */

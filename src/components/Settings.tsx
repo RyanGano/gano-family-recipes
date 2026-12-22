@@ -7,11 +7,12 @@ import { askForMic, voiceSupported } from '../lib/voice';
 import { useWakeLock } from '../lib/wakeLock';
 import { ShareTop } from './share/ShareStart';
 
-/** In the corner of the lid, out of the row of pills so it never pushes one onto a new line. */
-export function SettingsLink() {
+/** On the lid. The word stays, on any screen: a gear alone is easy to miss. */
+export function SettingsPill() {
   return (
-    <a className="icon-btn icon-btn--light box-lid__settings" href={href({ kind: 'settings' })} aria-label="Settings" title="Settings">
+    <a className="pill" href={href({ kind: 'settings' })}>
       <span aria-hidden>⚙︎</span>
+      <span>Settings</span>
     </a>
   );
 }
