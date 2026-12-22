@@ -1,4 +1,4 @@
-// Only here for notices about recipes sent in. It caches nothing, so the site is never stale.
+// Only here for notices: recipes sent in, reminders, and new recipes in the box. It caches nothing, so the site is never stale.
 
 self.addEventListener('push', (event) => {
   let data = {};

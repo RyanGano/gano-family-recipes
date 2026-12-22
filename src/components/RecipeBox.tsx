@@ -5,6 +5,7 @@ import { inCategory } from '../lib/category';
 import { useRecipeList } from '../lib/useRecipes';
 import { useMealList } from '../lib/meals';
 import { WakeToggle } from './WakeToggle';
+import { SettingsPill } from './Settings';
 import { ShareButton } from './ShareButton';
 import { linkTo } from '../lib/shareLink';
 import { AddCard, MinePill, NotInBox } from './share/BoxEntry';
@@ -64,6 +65,7 @@ export function RecipeBox() {
             link={() => ({ title: 'The Gano Family Recipe Box', text: 'Our family recipes, all in one place:', url: linkTo('/') })}
           />
           <MinePill />
+          <SettingsPill />
         </div>
       </header>
 
