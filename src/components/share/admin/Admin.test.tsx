@@ -3,9 +3,11 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Recipe } from '../../../api/types';
 import type { AdminApi, AdminSummary, CookPhoto, PreapprovedSender, Submission } from '../../../lib/share/api';
+import type { AdminMealSummary, SentMeal } from '../../../lib/share/meals';
 import { TimersProvider } from '../../../lib/timers';
 import { WakeLockProvider } from '../../../lib/wakeLock';
 import { Inbox } from './AdminInbox';
+import { MealDesk } from './AdminMeal';
 import { Desk } from './AdminReview';
 
 const draft: Recipe = {
@@ -63,6 +65,18 @@ function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] =
     unhide: vi.fn(async () => undefined),
     subscribePush: vi.fn(async () => undefined),
     photosUp: vi.fn(async () => [] as CookPhoto[]),
+    meals: {
+      list: vi.fn(async () => [] as AdminMealSummary[]),
+      get: vi.fn(async (): Promise<SentMeal> => {
+        throw new Error('no meal');
+      }),
+      edit: vi.fn(async () => undefined),
+      approve: vi.fn(async () => undefined),
+      sendBack: vi.fn(async () => undefined),
+      decline: vi.fn(async () => undefined),
+      hide: vi.fn(async () => undefined),
+      unhide: vi.fn(async () => undefined),
+    },
     preapproved: vi.fn(async () => [] as PreapprovedSender[]),
     setPreapproved: vi.fn(async (_id: string, _on: boolean) => undefined),
     unsubscribePush: vi.fn(async () => undefined),
@@ -316,7 +330,7 @@ describe('pre-approving a sender', () => {
     api.photosUp.mockResolvedValue([{ ...photo('p1'), status: 'approved' }]);
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
     wrap(<Inbox api={api} name="Ryan" />);
-    const section = (await screen.findByText('Photos on recipes')).closest('details') as HTMLDetailsElement;
+    const section = (await screen.findByText('Photos on recipes and meals')).closest('details') as HTMLDetailsElement;
     section.open = true;
     fireEvent(section, new Event('toggle'));
     const down = await screen.findByRole('button', { name: /^Take down Lisa's photo/ });
@@ -339,5 +353,51 @@ describe('what changed', () => {
     expect(screen.getByText('A brand new first step.')).toBeTruthy();
     expect(screen.getByText(live.steps[0].text)).toBeTruthy();
     expect(screen.getAllByText(/^Screen \d+$/)).toHaveLength(1);
+  });
+});
+
+describe('meals', () => {
+  const meal: SentMeal = {
+    id: 'meal1',
+    title: 'Taco Night',
+    stage: 'approval',
+    ownerName: 'Jenny',
+    isChange: false,
+    createdAt: '',
+    updatedAt: '2026-12-02T00:00:00Z',
+    photos: [{ id: 'p1', role: 'dish', url: 'https://api.test/p1' }],
+    photosOnMeal: true,
+    dishes: [
+      { id: 'salsa', name: 'Salsa', way: 'make', ready: true, submission: { id: 'sub1', title: 'Salsa', stage: 'approval', slug: 'our-salsa', needsYou: false } },
+      { id: 'chips', name: 'Chips', way: 'buy', buy: '1 big bag', ready: true },
+    ],
+    openQuestions: [],
+    draft: {
+      slug: 'taco-night',
+      title: 'Taco Night',
+      cuisine: 'Mexican',
+      dishes: [{ id: 'salsa', name: 'Salsa', recipe: 'our-salsa' }, { id: 'chips', name: 'Chips', storeBought: { buy: '1 big bag' } }],
+    },
+    messages: [],
+  };
+
+  it('lists a meal waiting for the admin with its recipes', async () => {
+    const api = fakeApi(submission(), [{ id: 'sub1', title: 'Salsa', stage: 'approval', ownerName: 'Jenny', flags: 0, isChange: false, updatedAt: '' }]);
+    api.meals.list.mockResolvedValue([{ id: 'meal1', title: 'Taco Night', stage: 'approval', ownerName: 'Jenny', ready: 2, dishes: 2, submissions: ['sub1'], isChange: false, hidden: false, updatedAt: '' }]);
+    wrap(<Inbox api={api} name="Ryan" />);
+    const group = (await screen.findByRole('heading', { name: 'Meals for you · 1' })).closest('details')!;
+    await waitFor(() => expect([...group.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/admin/meal/meal1', '/admin/sub1']));
+  });
+
+  it('can be OK’d before its recipes are in, and have its photo left off', async () => {
+    const api = fakeApi(submission());
+    api.meals.get.mockResolvedValue(meal);
+    wrap(<MealDesk api={api} id="meal1" />);
+    expect(await screen.findByText('✓ Meal checks pass')).toBeTruthy();
+    expect(screen.getByText('It goes in after its last recipe does.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Put the photo on the meal' }));
+    await waitFor(() => expect(api.meals.edit).toHaveBeenCalledWith('meal1', { photos: false }));
+    fireEvent.click(screen.getByRole('button', { name: '✓ OK it' }));
+    await waitFor(() => expect(api.meals.approve).toHaveBeenCalledWith('meal1'));
   });
 });

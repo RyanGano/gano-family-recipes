@@ -62,7 +62,6 @@ export function ShareStart() {
   const { title, from, name, story, how, text, step } = form;
   const set = (patch: Partial<StartForm>) => setForm({ ...form, ...patch });
   const [tried, setTried] = useState(false);
-  const textBox = useRef<HTMLTextAreaElement>(null);
   const action = useAction();
   const mine = useMine();
   const unfinished = mine.kind === 'ready' ? mine.value.filter((r) => r.stage === 'new') : [];
@@ -74,7 +73,6 @@ export function ShareStart() {
   if (!sharingEnabled) return <SharingOff />;
 
   const missing = [title.trim().length < 2 && 'title', name.trim().length < 2 && 'name'].filter(Boolean) as string[];
-  const textReady = text.trim().length > 10;
   const start = (mode: 'photos' | 'text') =>
     action.run(async () => {
       await ensureUser(name);
@@ -97,67 +95,29 @@ export function ShareStart() {
     if (missing.length) document.getElementById(`share-${missing[0]}`)?.focus();
     else set({ step: 'recipe' });
   };
-  const chooseText = () => {
-    set({ how: 'text' });
-    window.setTimeout(() => textBox.current?.focus(), 0);
-  };
 
   if (step === 'recipe' && !missing.length) {
     return (
       <div className="share-page">
         <ShareTop title={title.trim()} sub={wizardSub(1)} back={{ kind: 'box' }} />
         <WizardSteps at={1} />
-        <article className="index-card share-card">
-          <p className="share-kicker">How do you want to give us the recipe?</p>
-          <div className="share-choices">
-            <button className="share-choice" onClick={() => (set({ how: 'photos' }), void start('photos'))} disabled={action.busy}>
-              <span className="share-choice__icon" aria-hidden>
-                📷
-              </span>
-              <b>{action.busy && how === 'photos' ? 'Starting…' : 'Take photos ›'}</b>
-              <small>Of the card, front and back</small>
-            </button>
-            <button className={`share-choice ${how === 'text' ? 'is-on' : ''}`} onClick={chooseText} disabled={action.busy}>
-              <span className="share-choice__icon" aria-hidden>
-                ⌨️
-              </span>
-              <b>Type it in ›</b>
-              <small>Or paste it</small>
-            </button>
-          </div>
-          {how === 'text' && (
-            <label className="field">
-              <span>The recipe, as it's written</span>
-              <textarea
-                ref={textBox}
-                className="field__input"
-                rows={10}
-                value={text}
-                maxLength={8000}
-                onChange={(e) => set({ text: e.target.value })}
-                placeholder={'Ingredients and directions, just as they are on the card.'}
-              />
-            </label>
-          )}
-          {action.error && <p className="share-error">{action.error}</p>}
-        </article>
-        <nav className="share-bottom share-bottom--two">
-          <button className="btn" onClick={() => set({ step: 'about' })} disabled={action.busy}>
-            ‹ Back
-          </button>
-          {how === 'text' && (
-            <button className="btn btn--primary btn--big" disabled={!textReady || action.busy} onClick={() => void start('text')}>
-              {action.busy ? 'Starting…' : 'Next ›'}
-            </button>
-          )}
-        </nav>
+        <RecipeSource
+          how={how}
+          text={text}
+          onChange={set}
+          onStart={(mode) => void start(mode)}
+          busy={action.busy}
+          error={action.error}
+          onBack={() => set({ step: 'about' })}
+          backLabel="‹ Back"
+        />
       </div>
     );
   }
 
   return (
     <div className="share-page">
-      <ShareTop title="Add a recipe" sub={wizardSub(0)} back={{ kind: 'box' }} />
+      <ShareTop title="Add a recipe" sub={wizardSub(0)} back={{ kind: 'share-start' }} />
       {unfinished.length > 0 && (
         <article className="index-card share-card share-card--resume">
           <p className="share-kicker">Not finished yet</p>
@@ -218,12 +178,88 @@ export function ShareStart() {
   );
 }
 
+/** The recipe itself: photos of the card, or typed in. */
+export function RecipeSource({
+  how,
+  text,
+  onChange,
+  onStart,
+  busy,
+  error,
+  onBack,
+  backLabel,
+}: {
+  how: 'photos' | 'text';
+  text: string;
+  onChange: (patch: { how?: 'photos' | 'text'; text?: string }) => void;
+  onStart: (mode: 'photos' | 'text') => void;
+  busy: boolean;
+  error: string;
+  onBack: () => void;
+  backLabel: string;
+}) {
+  const textBox = useRef<HTMLTextAreaElement>(null);
+  const textReady = text.trim().length > 10;
+  const chooseText = () => {
+    onChange({ how: 'text' });
+    window.setTimeout(() => textBox.current?.focus(), 0);
+  };
+  return (
+    <>
+      <article className="index-card share-card">
+        <p className="share-kicker">How do you want to give us the recipe?</p>
+        <div className="share-choices">
+          <button className="share-choice" onClick={() => (onChange({ how: 'photos' }), onStart('photos'))} disabled={busy}>
+            <span className="share-choice__icon" aria-hidden>
+              📷
+            </span>
+            <b>{busy && how === 'photos' ? 'Starting…' : 'Take photos ›'}</b>
+            <small>Of the card, front and back</small>
+          </button>
+          <button className={`share-choice ${how === 'text' ? 'is-on' : ''}`} onClick={chooseText} disabled={busy}>
+            <span className="share-choice__icon" aria-hidden>
+              ⌨️
+            </span>
+            <b>Type it in ›</b>
+            <small>Or paste it</small>
+          </button>
+        </div>
+        {how === 'text' && (
+          <label className="field">
+            <span>The recipe, as it's written</span>
+            <textarea
+              ref={textBox}
+              className="field__input"
+              rows={10}
+              value={text}
+              maxLength={8000}
+              onChange={(e) => onChange({ text: e.target.value })}
+              placeholder={'Ingredients and directions, just as they are on the card.'}
+            />
+          </label>
+        )}
+        {error && <p className="share-error">{error}</p>}
+      </article>
+      <nav className="share-bottom share-bottom--two">
+        <button className="btn" onClick={onBack} disabled={busy}>
+          {backLabel}
+        </button>
+        {how === 'text' && (
+          <button className="btn btn--primary btn--big" disabled={!textReady || busy} onClick={() => onStart('text')}>
+            {busy ? 'Starting…' : 'Next ›'}
+          </button>
+        )}
+      </nav>
+    </>
+  );
+}
+
 export function SharingOff() {
   return (
     <div className="share-page">
       <ShareTop title="Add a recipe" back={{ kind: 'box' }} />
       <article className="index-card share-card">
-        <p>Sending in recipes isn't turned on here yet.</p>
+        <p>Sending in recipes and meals isn't turned on here yet.</p>
         <a className="btn" href={href({ kind: 'box' })}>
           Back to the recipe box
         </a>

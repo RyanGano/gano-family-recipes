@@ -3,10 +3,12 @@ import type { DishPick, Meal, MealDish, Recipe } from '../api/types';
 import { timeLine, yieldLine } from '../lib/format';
 import { handPlaced } from '../lib/handPlaced';
 import { dishPick, hasDishChoice, useDishPicks, useMealList } from '../lib/meals';
+import { mealPhotoKey, useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
 import { photoUrl } from '../lib/recipeHost';
 import { href } from '../lib/route';
 import { linkTo } from '../lib/shareLink';
 import { useRecipeList } from '../lib/useRecipes';
+import { CookPhotoShare } from './CookPhotoShare';
 import { PhotoViewer } from './PhotoViewer';
 import { ShareButton } from './ShareButton';
 import { WakeToggle } from './WakeToggle';
@@ -47,6 +49,7 @@ export function PartOfMeals({ slug }: { slug: string }) {
 /** A meal's page: its dishes, each made from a recipe in the box or bought. */
 export function MealCard({ slug }: { slug: string }) {
   const meals = useMealList();
+  const photos = useApprovedCookPhotos();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
@@ -65,15 +68,6 @@ export function MealCard({ slug }: { slug: string }) {
       </div>
     );
   }
-  return <MealCardView meal={meal} />;
-}
-
-function MealCardView({ meal }: { meal: Meal }) {
-  const recipes = useRecipeList();
-  const [picks, setPicks] = useDishPicks(meal.slug);
-  const [viewing, setViewing] = useState(false);
-  const hero = meal.photos?.[0];
-
   return (
     <div className="card-page">
       <nav className="topbar">
@@ -91,58 +85,83 @@ function MealCardView({ meal }: { meal: Meal }) {
           <WakeToggle compact />
         </div>
       </nav>
+      <MealPage meal={withCookPhotos(meal, photos, mealPhotoKey(meal.slug))} />
+    </div>
+  );
+}
 
-      <article className={`index-card index-card--full ${hero ? 'has-photo' : ''}`}>
-        <header className="card-head">
-          {hero && (
-            <button
-              className="card-thumb card-thumb--button"
-              style={handPlaced(meal.slug, { tilt: [1, 5], shift: 5 })}
-              onClick={() => setViewing(true)}
-              aria-label={`See photos of ${meal.title}`}
-            >
-              <img src={photoUrl(hero.src)} alt="" />
-            </button>
-          )}
-          <span className="index-card__category">{meal.cuisine} meal</span>
-          <h1 className="hand-title">{meal.title}</h1>
-          {meal.from && (
-            <p className="from-line">
-              From the kitchen of <span className="hand">{meal.from}</span>
-            </p>
-          )}
-          {meal.story && <p className="story">{meal.story}</p>}
-        </header>
+/** A meal sent in, as its page will look. `sent` names its recipes that aren't in the box yet, by slug. */
+export function DraftMealCard({ meal, id, sent }: { meal: Meal; id: string; sent: Record<string, string> }) {
+  return <MealPage meal={meal} draft={{ id, sent }} />;
+}
 
+function MealPage({ meal, draft }: { meal: Meal; draft?: { id: string; sent: Record<string, string> } }) {
+  const recipes = useRecipeList();
+  const [picks, setPicks] = useDishPicks(draft ? `draft.${draft.id}` : meal.slug);
+  const [viewing, setViewing] = useState(false);
+  const hero = meal.photos?.[0];
+
+  return (
+    <article className={`index-card index-card--full ${hero ? 'has-photo' : ''}`}>
+      <header className="card-head">
+        {hero && (
+          <button
+            className="card-thumb card-thumb--button"
+            style={handPlaced(meal.slug, { tilt: [1, 5], shift: 5 })}
+            onClick={() => setViewing(true)}
+            aria-label={`See photos of ${meal.title}`}
+          >
+            <img src={photoUrl(hero.src)} alt="" />
+          </button>
+        )}
+        <span className="index-card__category">
+          {meal.cuisine} meal{draft && ' · draft'}
+        </span>
+        <h1 className="hand-title">{meal.title}</h1>
+        {meal.from && (
+          <p className="from-line">
+            From the kitchen of <span className="hand">{meal.from}</span>
+          </p>
+        )}
+        {meal.sharedBy && (
+          <p className="from-line">
+            Shared by <span className="hand">{meal.sharedBy}</span>
+          </p>
+        )}
+        {meal.story && <p className="story">{meal.story}</p>}
+      </header>
+
+      <section>
+        <h2 className="card-section">What's in it</h2>
+        <ul className="meal-dishes">
+          {meal.dishes.map((dish) => (
+            <Dish
+              key={dish.id}
+              dish={dish}
+              recipe={recipes.kind === 'ready' ? recipes.value.find((r) => r.slug === dish.recipe) : undefined}
+              sent={dish.recipe ? draft?.sent[dish.recipe] : undefined}
+              pick={dishPick(dish, picks)}
+              onPick={(pick) => setPicks({ ...picks, [dish.id]: pick })}
+            />
+          ))}
+        </ul>
+      </section>
+
+      {meal.notes?.length ? (
         <section>
-          <h2 className="card-section">What's in it</h2>
-          <ul className="meal-dishes">
-            {meal.dishes.map((dish) => (
-              <Dish
-                key={dish.id}
-                dish={dish}
-                recipe={recipes.kind === 'ready' ? recipes.value.find((r) => r.slug === dish.recipe) : undefined}
-                pick={dishPick(dish, picks)}
-                onPick={(pick) => setPicks({ ...picks, [dish.id]: pick })}
-              />
+          <h2 className="card-section">Notes</h2>
+          <ul className="plain-list">
+            {meal.notes.map((n) => (
+              <li key={n}>{n}</li>
             ))}
           </ul>
         </section>
+      ) : null}
 
-        {meal.notes?.length ? (
-          <section>
-            <h2 className="card-section">Notes</h2>
-            <ul className="plain-list">
-              {meal.notes.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+      {!draft && <CookPhotoShare slug={mealPhotoKey(meal.slug)} title={meal.title} what="meal" />}
 
-        {viewing && meal.photos && <PhotoViewer title={meal.title} photos={meal.photos} onClose={() => setViewing(false)} />}
-      </article>
-    </div>
+      {viewing && meal.photos && <PhotoViewer title={meal.title} photos={meal.photos} onClose={() => setViewing(false)} />}
+    </article>
   );
 }
 
@@ -151,7 +170,7 @@ const WAYS: { pick: DishPick; label: string }[] = [
   { pick: 'buy', label: 'Store-bought' },
 ];
 
-function Dish({ dish, recipe, pick, onPick }: { dish: MealDish; recipe?: Recipe; pick: DishPick; onPick: (pick: DishPick) => void }) {
+function Dish({ dish, recipe, sent, pick, onPick }: { dish: MealDish; recipe?: Recipe; sent?: string; pick: DishPick; onPick: (pick: DishPick) => void }) {
   const time = recipe && timeLine(recipe);
   return (
     <li>
@@ -184,6 +203,11 @@ function Dish({ dish, recipe, pick, onPick }: { dish: MealDish; recipe?: Recipe;
             {time ? ` · ${time}` : ''}
           </p>
         </>
+      )}
+      {pick === 'make' && !recipe && sent && (
+        <p className="meal-dish__line">
+          <span aria-hidden>📖</span> <strong>{sent}</strong> <span className="share-muted">· on its way to the box</span>
+        </p>
       )}
       {pick === 'buy' && dish.storeBought && (
         <p className="meal-dish__line">

@@ -117,6 +117,12 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
             {s.isChange ? 'A change, asked by ' : 'Shared by '}
             {s.ownerName}
             {s.from ? ` · from ${s.from}` : ''}
+            {s.meal && (
+              <>
+                {' · for '}
+                <a href={href({ kind: 'admin-meal', id: s.meal.id })}>{s.meal.title}</a>
+              </>
+            )}
           </p>
         </div>
         <span className={`share-badge share-badge--${ready ? 'need' : STAGE_BADGE[s.stage].tone}`}>{ready ? 'Ready for you' : WAITING_ON[s.stage](s.ownerName)}</span>
@@ -209,7 +215,7 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
 }
 
 /** Lets this sender's next recipes, changes and photos in without a review. This one still needs its button. */
-function Preapprove({ api, ownerId, s }: { api: AdminApi; ownerId: string; s: Submission }) {
+export function Preapprove({ api, ownerId, s }: { api: AdminApi; ownerId: string; s: Pick<Submission, 'ownerName' | 'ownerPreapproved'> }) {
   const [on, setOn] = useState(!!s.ownerPreapproved);
   const action = useAction();
   const change = (next: boolean) =>
@@ -225,7 +231,7 @@ function Preapprove({ api, ownerId, s }: { api: AdminApi; ownerId: string; s: Su
   );
 }
 
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+export function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <article className="index-card share-card admin-panel">
       <h2 className="admin-panel__head">{title}</h2>
@@ -287,7 +293,7 @@ function SourceTabs({ s }: { s: Submission }) {
 
 const WHO = { user: 'Them', agent: 'Agent', admin: 'You' } as const;
 
-function MessageList({ messages, empty }: { messages: Message[]; empty: string }) {
+export function MessageList({ messages, empty }: { messages: Message[]; empty: string }) {
   if (!messages.length) return <p className="share-muted">{empty}</p>;
   return (
     <ol className="admin-messages">

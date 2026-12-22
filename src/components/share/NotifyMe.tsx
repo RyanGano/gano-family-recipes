@@ -5,7 +5,7 @@ import { pushState, turnOffPush, turnOnPush, type PushState } from '../../lib/sh
  * "Tell me when it needs me": an opt-in for push notices about this browser's recipes. It only
  * asks the browser for permission when tapped.
  */
-export function NotifyMe({ what = 'it' }: { what?: 'it' | 'a recipe' }) {
+export function NotifyMe({ what = 'it' }: { what?: 'it' | 'a recipe' | 'your meal' | 'a recipe or meal' }) {
   const [state, setState] = useState<PushState | 'busy' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +37,7 @@ export function NotifyMe({ what = 'it' }: { what?: 'it' | 'a recipe' }) {
     case 'unsupported':
       return null;
     case 'needs-install':
-      return <p className="share-muted share-notify">On iPhone, add this site to your Home Screen to get a notice when {what === 'it' ? 'your recipe' : 'a recipe'} needs you.</p>;
+      return <p className="share-muted share-notify">On iPhone, add this site to your Home Screen to get a notice when {what === 'it' ? 'your recipe' : what} needs you.</p>;
     case 'blocked':
       return <p className="share-muted share-notify">Notices are turned off for this site in your browser settings.</p>;
     case 'on':

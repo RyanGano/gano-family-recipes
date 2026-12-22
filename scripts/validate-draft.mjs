@@ -5,21 +5,28 @@
 //
 // <draft.json> is either the body for `agent/api.mjs draft` ({ recipe, ... }) or a bare Recipe.
 // --replaces names the live recipe a change replaces, so its own slug doesn't count as a clash.
+//
+//   node scripts/validate-draft.mjs <meal-draft.json> [--replaces <slug>] [--sent <slug>,<slug>]
+//
+// A body with { meal } is checked as a meal. --sent names recipes in it that aren't in the box yet.
 // Prints each problem and exits 1, or prints "ok" and exits 0.
 import { readFileSync } from 'node:fs'
 import { runnerImport } from 'vite'
 
 const args = process.argv.slice(2)
-const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--replaces')
-const replaces = args[args.indexOf('--replaces') + 1] ?? null
+const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null)
+const file = args.find((a, i) => !a.startsWith('--') && !['--replaces', '--sent'].includes(args[i - 1]))
+const replaces = option('--replaces')
 if (!file || (args.includes('--replaces') && !replaces)) {
   console.error('Usage: node scripts/validate-draft.mjs <draft.json> [--replaces <slug>]')
   process.exit(2)
 }
 
 let recipe
+let meal
 try {
   const body = JSON.parse(readFileSync(file, 'utf8'))
+  meal = body?.meal
   recipe = body && typeof body === 'object' && 'recipe' in body ? body.recipe : body
 } catch (error) {
   console.error(`Could not read ${file}: ${error.message}`)
@@ -28,11 +35,16 @@ try {
 
 const root = new URL('..', import.meta.url)
 const load = async (path) => (await runnerImport(new URL(path, root).pathname.replace(/^\/(\w:)/, '$1'), { configFile: false, logLevel: 'silent' })).module
-const { validateRecipe } = await load('src/lib/validate.ts')
 const { allRecipes } = await load('src/api/recipes/index.ts')
 
-const problems = shapeProblems(recipe)
-if (!problems.length) {
+const problems = meal ? mealShapeProblems(meal) : shapeProblems(recipe)
+if (!problems.length && meal) {
+  const { validateMeal } = await load('src/lib/validateMeal.ts')
+  const { allMeals } = await load('src/api/meals/index.ts')
+  const sent = (option('--sent') ?? '').split(',').filter(Boolean).map((slug) => ({ slug }))
+  problems.push(...validateMeal(meal, allMeals.filter((m) => m.slug !== replaces), [...allRecipes, ...sent]))
+} else if (!problems.length) {
+  const { validateRecipe } = await load('src/lib/validate.ts')
   const box = allRecipes.filter((r) => r.slug !== replaces)
   problems.push(...validateRecipe(recipe, box))
 }
@@ -42,6 +54,14 @@ if (problems.length) {
   process.exit(1)
 }
 console.log('ok')
+
+function mealShapeProblems(m) {
+  const out = []
+  for (const key of ['slug', 'title', 'cuisine']) if (typeof m[key] !== 'string') out.push(`"${key}" must be a string.`)
+  if (!Array.isArray(m.dishes)) out.push('"dishes" must be a list.')
+  if (m.notes && !(Array.isArray(m.notes) && m.notes.every((n) => typeof n === 'string'))) out.push('"notes" must be a list of sentences.')
+  return out
+}
 
 /** What validateRecipe assumes is there, so a malformed draft reports a problem instead of crashing. */
 function shapeProblems(r) {

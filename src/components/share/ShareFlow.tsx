@@ -10,10 +10,14 @@ import { QuestionsStep } from './QuestionsStep';
 import { ReviewStep } from './ReviewStep';
 import { LiveStep } from './LiveStep';
 import { NotifyMe } from './NotifyMe';
+import { ForMeal, PutInMeal, WhileYouWait } from './meal/MealLinks';
 
 const STOPPABLE: Stage[] = ['new', 'reading', 'check-reading', 'thinking', 'questions', 'review', 'revising', 'approval'];
 /** A recipe that never went live can be deleted outright. */
 const REMOVABLE: Stage[] = [...STOPPABLE, 'declined', 'withdrawn'];
+
+/** Nothing for the sender to do on the recipe itself, so its meal is offered. */
+const SENT: Stage[] = ['reading', 'thinking', 'revising', 'approval', 'publishing', 'live'];
 
 /** /share/<id>: whichever step the recipe is at. */
 export function ShareFlow({ id }: { id: string }) {
@@ -37,7 +41,7 @@ export function ShareFlow({ id }: { id: string }) {
             </button>
           )}{' '}
           <a className="btn" href={href({ kind: 'mine' })}>
-            My recipes
+            My recipes and meals
           </a>
         </article>
       </div>
@@ -49,7 +53,9 @@ export function ShareFlow({ id }: { id: string }) {
     <div className="share-page">
       <ShareTop title={s.title} sub={subtitle(s)} back={{ kind: 'mine' }} />
       {s.stage !== 'new' && <Track submission={s} />}
+      {s.meal && <ForMeal meal={s.meal} />}
       <Step submission={s} reload={reload} />
+      {SENT.includes(s.stage) && (s.meal ? <WhileYouWait key={s.stage} submission={s} /> : !s.isChange && <PutInMeal submission={s} />)}
       {STOPPABLE.includes(s.stage) && <Withdraw submission={s} reload={reload} />}
       {REMOVABLE.includes(s.stage) && !s.isChange && !s.liveSlug && <Remove submission={s} />}
     </div>
@@ -171,7 +177,7 @@ export function Stopped({ submission: s, reload }: { submission: Submission; rel
       <h2 className="share-hand">{s.stage === 'withdrawn' ? 'You stopped this one' : 'Not added to the box'}</h2>
       {last?.body && <p>{last.body}</p>}
       {canReconsider(s) && <AskAgain submission={s} reload={reload} />}
-      <a className="btn" href={href({ kind: 'share-start' })}>
+      <a className="btn" href={href({ kind: 'share-recipe' })}>
         Add another recipe
       </a>
     </article>

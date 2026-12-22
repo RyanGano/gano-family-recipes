@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { share, type Submission } from '../../lib/share/api';
+import { share, type Question, type Submission } from '../../lib/share/api';
 import { useAction } from '../../lib/share/useShare';
 import { OptionList } from './OptionList';
 
@@ -7,8 +7,20 @@ const LEAVE_OUT = "I don't know. Leave it out.";
 
 /** Questions a brand-new cook would ask, each with the agent's best guess first. */
 export function QuestionsStep({ submission: s, reload }: { submission: Submission; reload: () => Promise<void> }) {
-  const questions = s.openQuestions;
-  const message = [...s.messages].reverse().find((m) => m.kind === 'questions')?.body;
+  return (
+    <QuestionForm
+      questions={s.openQuestions}
+      message={[...s.messages].reverse().find((m) => m.kind === 'questions')?.body}
+      onSend={async (answers) => {
+        await share.answers(s.id, answers);
+        await reload();
+      }}
+    />
+  );
+}
+
+/** The questions themselves, about a recipe or a meal. */
+export function QuestionForm({ questions, message, onSend }: { questions: Question[]; message?: string; onSend: (answers: { questionId: string; answer: string }[]) => Promise<void> }) {
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
     Object.fromEntries(questions.filter((q) => q.choices.length).map((q) => [q.id, q.choices[0]])),
   );
@@ -18,13 +30,7 @@ export function QuestionsStep({ submission: s, reload }: { submission: Submissio
 
   const set = (id: string, answer: string) => setAnswers((a) => ({ ...a, [id]: answer }));
   const send = () =>
-    void action.run(async () => {
-      await share.answers(
-        s.id,
-        questions.map((q) => ({ questionId: q.id, answer: answers[q.id].trim() })),
-      );
-      await reload();
-    });
+    void action.run(() => onSend(questions.map((q) => ({ questionId: q.id, answer: answers[q.id].trim() }))));
 
   const pick = (id: string, answer: string, typingNow = false) => {
     setTyping((t) => ({ ...t, [id]: typingNow }));

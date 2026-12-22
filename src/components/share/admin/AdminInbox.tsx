@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
 import { href } from '../../../lib/route';
 import { ApiError, photoAddress, type AdminApi, type AdminSummary, type CookPhoto, type Stage } from '../../../lib/share/api';
+import { mealPhotoKey } from '../../../lib/cookPhotos';
+import { useMealList } from '../../../lib/meals';
+import { mealGoing, type AdminMealSummary } from '../../../lib/share/meals';
 import { useRecipeList } from '../../../lib/useRecipes';
 import type { Remote } from '../../../lib/share/useShare';
+import { MEAL_BADGE, STAGE_BADGE } from '../MyRecipes';
 import { ShareTop } from '../ShareStart';
 import { AdminGate } from './AdminGate';
+import { MEAL_WAITING_ON } from './AdminMeal';
 import { AdminNotify } from './AdminNotify';
 import { PreapprovedPeople, PreapproveToggle, usePreapproved } from './Preapprove';
 
@@ -93,6 +98,7 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
       <AdminNotify api={api} />
       <PhotoQueue api={api} preapproved={preapproved} />
       <TurnedAway api={api} />
+      <Meals api={api} recipes={all} />
       <article className="index-card share-card admin-inbox">
         {list.kind === 'loading' && <p className="share-muted">Opening the inbox…</p>}
         {list.kind === 'error' && <p className="share-error">{list.error.status === 403 ? "This account isn't the admin." : list.error.message}</p>}
@@ -211,12 +217,88 @@ function InboxRow({ r, onHide }: { r: AdminSummary; onHide: () => Promise<void> 
   );
 }
 
+/** What a family photo is of: a recipe, or a meal. */
+function usePhotoTitle() {
+  const recipes = useRecipeList();
+  const meals = useMealList();
+  return (slug: string) =>
+    (recipes.kind === 'ready' ? recipes.value.find((r) => r.slug === slug)?.title : undefined) ??
+    (meals.kind === 'ready' ? meals.value.find((m) => mealPhotoKey(m.slug) === slug)?.title : undefined) ??
+    slug;
+}
+
+/** Meals sent in, the ones waiting on the admin first, each with its recipes. Hidden when there are none. */
+function Meals({ api, recipes }: { api: AdminApi; recipes: AdminSummary[] }) {
+  const [meals, setMeals] = useState<AdminMealSummary[]>([]);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let live = true;
+    api.meals
+      .list()
+      .then((value) => live && setMeals(value))
+      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
+    return () => {
+      live = false;
+    };
+  }, [api]);
+  if (!meals.length && !error) return null;
+  const groups = [
+    { title: 'Meals for you', items: meals.filter((m) => m.stage === 'approval') },
+    { title: 'Meals in progress', items: meals.filter((m) => mealGoing(m) && m.stage !== 'approval') },
+    { title: 'Finished meals', items: meals.filter((m) => !mealGoing(m) && !m.hidden) },
+    { title: 'Hidden meals', items: meals.filter((m) => m.hidden) },
+  ];
+  return (
+    <article className="index-card share-card admin-inbox">
+      {groups.map(
+        (g, i) =>
+          g.items.length > 0 && (
+            <InboxGroup key={g.title} title={g.title} count={g.items.length} open={i === 0}>
+              <ul className="share-mine">
+                {g.items.map((m) => {
+                  const own = recipes.filter((r) => m.submissions.includes(r.id));
+                  const ready = m.stage === 'approval';
+                  return (
+                    <li key={m.id}>
+                      <a href={href({ kind: 'admin-meal', id: m.id })}>
+                        <span className="share-mine__title">
+                          {m.title}
+                          <small>
+                            {MEAL_WAITING_ON[m.stage](m.ownerName)} · {m.stage === 'building' ? `${m.ready} of ${m.dishes} dishes ready` : `${m.dishes} dishes`}
+                            {m.isChange && ' · a change'}
+                          </small>
+                        </span>
+                        <span className={`share-badge share-badge--${ready ? 'need' : MEAL_BADGE[m.stage].tone}`}>{ready ? 'Review' : MEAL_BADGE[m.stage].label}</span>
+                      </a>
+                      {own.length > 0 && mealGoing(m) && (
+                        <ul className="share-mine share-mine--nested">
+                          {own.map((r) => (
+                            <li key={r.id}>
+                              <a href={href({ kind: 'admin-item', id: r.id })}>
+                                <span className="share-mine__title">{r.title}</span>
+                                <span className={`share-badge share-badge--${r.stage === 'approval' ? 'need' : STAGE_BADGE[r.stage].tone}`}>{r.stage === 'approval' ? 'Review' : STAGE_BADGE[r.stage].label}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </InboxGroup>
+          ),
+      )}
+      {error && <p className="share-error">{error}</p>}
+    </article>
+  );
+}
+
 /** Photos people sent of recipes they made, waiting to go on the recipe. Hidden when there are none. */
 function PhotoQueue({ api, preapproved }: { api: AdminApi; preapproved: ReturnType<typeof usePreapproved> }) {
   const [photos, setPhotos] = useState<CookPhoto[]>([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const recipes = useRecipeList();
   useEffect(() => {
     let live = true;
     api
@@ -228,7 +310,7 @@ function PhotoQueue({ api, preapproved }: { api: AdminApi; preapproved: ReturnTy
     };
   }, [api]);
 
-  const titleOf = (slug: string) => (recipes.kind === 'ready' ? recipes.value.find((r) => r.slug === slug)?.title : undefined) ?? slug;
+  const titleOf = usePhotoTitle();
 
   const decide = async (photo: CookPhoto, approve: boolean) => {
     setBusy(photo.id);
@@ -284,8 +366,7 @@ function PhotosUp({ api }: { api: AdminApi }) {
   const [photos, setPhotos] = useState<CookPhoto[] | null>(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const recipes = useRecipeList();
-  const titleOf = (slug: string) => (recipes.kind === 'ready' ? recipes.value.find((r) => r.slug === slug)?.title : undefined) ?? slug;
+  const titleOf = usePhotoTitle();
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
 
   const load = () => {
@@ -312,7 +393,7 @@ function PhotosUp({ api }: { api: AdminApi }) {
   return (
     <article className="index-card share-card admin-inbox">
       <details className="admin-turned-away" onToggle={(e) => e.currentTarget.open && load()}>
-        <summary className="admin-inbox__head">Photos on recipes</summary>
+        <summary className="admin-inbox__head">Photos on recipes and meals</summary>
         {!photos && !error && <p className="share-muted">Getting the photos…</p>}
         {photos?.length === 0 && <p className="share-muted">No family photos are up yet.</p>}
         <ul className="admin-photos">
@@ -343,7 +424,6 @@ function PhotosUp({ api }: { api: AdminApi }) {
  */
 function TurnedAway({ api }: { api: AdminApi }) {
   const [photos, setPhotos] = useState<CookPhoto[]>([]);
-  const recipes = useRecipeList();
   useEffect(() => {
     let live = true;
     api
@@ -355,7 +435,7 @@ function TurnedAway({ api }: { api: AdminApi }) {
     };
   }, [api]);
 
-  const titleOf = (slug: string) => (recipes.kind === 'ready' ? recipes.value.find((r) => r.slug === slug)?.title : undefined) ?? slug;
+  const titleOf = usePhotoTitle();
 
   if (!photos.length) return null;
   return (

@@ -30,6 +30,8 @@ Family recipes, made easy to cook from a phone.
 
 A meal is several dishes served together ("Taco Night"). The **Meals** tab lists each one by name and cuisine, and appears once there is a meal in the box. A meal's page lists its dishes. A dish with a recipe in the box and a store-bought stand-in lets the cook pick "Make your own" or "Store-bought", and the phone remembers the pick.
 
+Anyone can add a meal at `/share`, next to adding a recipe. They name its dishes, then sort out each one in any order: a recipe in the box, a new recipe, something to buy, or either. New recipes go through the usual questions and review. Once every dish is ready they add the cuisine, what to start first and up to 3 photos of the whole meal, check the draft, and send it to Ryan. The meal goes in after its last recipe does. A meal's page also takes family photos, like a recipe's. The plan is in [docs/add-a-meal](docs/add-a-meal/PROPOSAL.md).
+
 To add one in Claude Code, run `/add-meal`. It works through every new recipe in the meal the way `/add-recipe` does, then adds the meal. Meals live in `src/api/meals/` and are served from `/meals.json`, the same way as recipes.
 
 ## Adding a recipe

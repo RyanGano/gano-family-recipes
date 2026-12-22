@@ -66,7 +66,7 @@ export function LiveStep({ submission: s, reload }: { submission: Submission; re
             </div>
           </article>
         )}
-        <a className="btn btn--ghost share-on-wood" href={href({ kind: 'share-start' })}>
+        <a className="btn btn--ghost share-on-wood" href={href({ kind: 'share-recipe' })}>
           ＋ Add another recipe
         </a>
       </div>
