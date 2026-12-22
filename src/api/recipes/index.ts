@@ -3,6 +3,7 @@ import { almondFrosting } from './almond-frosting';
 import { baconWrappedShrimp } from './bacon-wrapped-shrimp';
 import { bananaBread } from './banana-bread';
 import { breakfastPuffs } from './breakfast-puffs';
+import { butteryRolls } from './buttery-rolls';
 import { caramelPopcorn } from './caramel-popcorn';
 import { chickenBroccoliTortellini } from './chicken-broccoli-tortellini';
 import { chocolateChipCookies } from './chocolate-chip-cookies';
@@ -39,4 +40,4 @@ import { waffles } from './waffles';
 import { whiteButtercreamFrosting } from './white-buttercream-frosting';
 
 /** Every recipe in the box. Add new recipes here. */
-export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini, eggFlowerSoup, potstickers];
+export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini, eggFlowerSoup, potstickers, butteryRolls];
