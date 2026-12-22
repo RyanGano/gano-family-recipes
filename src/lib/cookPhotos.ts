@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Photo, Recipe } from '../api/types';
+import type { Photo } from '../api/types';
 import { cookPhotos, photoAddress, sharingEnabled, type CookPhoto } from './share/api';
 
 /**
@@ -32,7 +32,7 @@ export function showCookPhoto(photo: CookPhoto): void {
   listeners.forEach((l) => l());
 }
 
-/** Every approved family photo, by recipe slug. Empty until the API answers. */
+/** Every approved family photo, by recipe slug or mealPhotoKey. Empty until the API answers. */
 export function useApprovedCookPhotos(): Approved {
   const [value, setValue] = useState(approved);
   useEffect(() => {
@@ -49,10 +49,13 @@ export function useApprovedCookPhotos(): Approved {
 
 export const cookPhotoCaption = (p: Pick<CookPhoto, 'by'>) => `Made by ${p.by}`;
 
-/** The recipe with its family photos after its own. */
-export function withCookPhotos(recipe: Recipe, all: Approved): Recipe {
-  const extra = all[recipe.slug];
-  if (!extra?.length) return recipe;
+/** The key a meal's family photos are under: a meal and a recipe may share a slug. */
+export const mealPhotoKey = (slug: string) => `meal/${slug}`;
+
+/** The recipe or meal with its family photos after its own. */
+export function withCookPhotos<T extends { slug: string; photos?: Photo[] }>(page: T, all: Approved, key = page.slug): T {
+  const extra = all[key];
+  if (!extra?.length) return page;
   const photos: Photo[] = extra.map((p) => ({ src: photoAddress(p.url), caption: cookPhotoCaption(p) }));
-  return { ...recipe, photos: [...(recipe.photos ?? []), ...photos] };
+  return { ...page, photos: [...(page.photos ?? []), ...photos] };
 }

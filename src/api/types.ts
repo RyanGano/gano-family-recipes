@@ -190,6 +190,8 @@ export interface Meal {
   cuisine: Cuisine;
   /** Whose meal it is, e.g. "Grandma Gano". */
   from?: string;
+  /** Who sent it in through "Add a meal". Unset on meals added by hand. */
+  sharedBy?: string;
   /** One or two sentences of family history. */
   story?: string;
   /** In the order they're listed: usually the main dish first. */

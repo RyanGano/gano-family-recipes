@@ -8,10 +8,10 @@ import { WakeToggle } from './WakeToggle';
 import { SettingsPill } from './Settings';
 import { ShareButton } from './ShareButton';
 import { linkTo } from '../lib/shareLink';
-import { AddCard, MinePill, NotInBox } from './share/BoxEntry';
+import { AddCard, AddMealCard, MinePill, NotInBox } from './share/BoxEntry';
 import { BoxCard } from './BoxCard';
 import { MealBoxCard } from './MealCard';
-import { useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
+import { mealPhotoKey, useApprovedCookPhotos, withCookPhotos } from '../lib/cookPhotos';
 import { ALL_TAB as ALL, FAVORITES_TAB, MEALS_TAB, setBoxTab, useBoxTab, useFavorites } from '../lib/favorites';
 import { Heart } from './Favorites';
 
@@ -124,7 +124,7 @@ export function RecipeBox() {
         )}
         <ul className="card-stack">
           {shownMeals.map((m) => (
-            <MealBoxCard key={`meal:${m.slug}`} meal={m} />
+            <MealBoxCard key={`meal:${m.slug}`} meal={withCookPhotos(m, familyPhotos, mealPhotoKey(m.slug))} />
           ))}
           {shown.map((r) => (
             <BoxCard key={r.slug} recipe={withCookPhotos(r, familyPhotos)} to={href({ kind: 'recipe', slug: r.slug })} />
@@ -141,6 +141,7 @@ export function RecipeBox() {
             </li>
           )}
           {list.kind === 'ready' && tab === ALL && !query && <AddCard />}
+          {list.kind === 'ready' && tab === MEALS_TAB && !query && <AddMealCard />}
         </ul>
       </main>
       <footer className="box-footer">Collected over the years, one card at a time.</footer>

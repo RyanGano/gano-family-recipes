@@ -60,6 +60,37 @@ describe('import-submission', { timeout: 60_000 }, () => {
     expect(validateRecipe(added, allRecipes)).toEqual([])
   })
 
+  it('adds a meal beside its recipes, and replaces it on a change', async () => {
+    const root = sandbox()
+    const meal = {
+      slug: 'taco-night',
+      title: 'Taco Night',
+      cuisine: 'Mexican',
+      dishes: [
+        { id: 'tortillas', name: 'Tortillas', recipe: 'breakfast-puffs', storeBought: { buy: '12 small flour tortillas' } },
+        { id: 'chips', name: 'Tortilla chips', storeBought: { buy: '1 big bag' } },
+      ],
+      notes: ["Make Grandma's salsa first."],
+    }
+    const dish = submission.photos.find((p) => p.role === 'dish')
+    const body = { id: 'abcdefghij', slug: 'taco-night', replaces: null, sharedBy: 'Jenny', meal, photos: [dish, dish] }
+    expect(await importInto(root, body)).toEqual({ code: 0, out: 'Added taco-night (tacoNight) with 2 photos.' })
+    const { allMeals } = await load(join(root, 'src/api/meals/index.ts'))
+    expect(allMeals.at(-1)).toEqual({
+      ...meal,
+      sharedBy: 'Jenny',
+      photos: [
+        { src: 'photos/taco-night-meal.jpg', caption: 'The whole meal' },
+        { src: 'photos/taco-night-meal-2.jpg', caption: 'The whole meal' },
+      ],
+    })
+    expect(existsSync(join(root, 'public/photos/taco-night-meal-2.jpg'))).toBe(true)
+
+    expect((await importInto(root, body)).out).toContain('already has a meal at taco-night')
+    expect(await importInto(root, { ...body, replaces: 'taco-night', photos: [] })).toEqual({ code: 0, out: 'Updated taco-night (tacoNight) with 0 photos.' })
+    expect(existsSync(join(root, 'public/photos/taco-night-meal.jpg'))).toBe(false)
+  })
+
   it('refuses a slug already in the box', async () => {
     const root = sandbox()
     const { code, out } = await importInto(root, { ...submission, slug: 'breakfast-puffs' })

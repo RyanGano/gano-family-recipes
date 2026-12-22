@@ -32,7 +32,7 @@ const show = async (ui: React.ReactNode) => {
 };
 const tap = (el: HTMLElement) => act(() => el.click());
 const mealsTab = () => screen.queryByRole('button', { name: 'Meals' });
-const cardTitles = () => [...document.querySelectorAll('.card-stack .index-card__title')].map((t) => t.textContent);
+const cardTitles = () => [...document.querySelectorAll('.card-stack .index-card:not(.share-add-card) .index-card__title')].map((t) => t.textContent);
 const search = (text: string) => fireEvent.change(screen.getByRole('searchbox'), { target: { value: text } });
 
 beforeEach(() => {

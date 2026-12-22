@@ -8,12 +8,17 @@ import { useEffect, useState } from 'react';
  *   /recipe/<slug>/cook/<n>    cook mode, step n (0 = "gather" screen)
  *   /meal/<slug>               a meal: several recipes served together
  *   /print/<slug>[~<n>]/...    printable recipe cards for one or more recipes, n copies each
- *   /share                     "Share a recipe": start
+ *   /share                     "Add to the box": one recipe or a whole meal?
+ *   /share/recipe              start a recipe
+ *   /share/meal                start a meal
+ *   /share/meal/<id>[/<dish>]  a meal sent in: whatever step it is at, with that dish open
+ *   /share/meal/<id>/<dish>/recipe  a new recipe for one of its dishes
  *   /share/<id>                a recipe sent in: whatever step it is at
  *   /share/<id>/cook/<n>       its draft in cook mode
  *   /settings                  this device's settings: notices about new recipes
- *   /mine                      "My recipes"
+ *   /mine                      "My recipes and meals"
  *   /admin                     the admin's recipe inbox
+ *   /admin/meal/<id>           the admin's review of one meal
  *   /admin/<id>                the admin's review of one recipe
  *   /admin/<id>/cook/<n>       its draft in cook mode
  */
@@ -24,12 +29,17 @@ export type Route =
   | { kind: 'meal'; slug: string }
   | { kind: 'print'; recipes: PrintItem[] }
   | { kind: 'share-start' }
+  | { kind: 'share-recipe' }
+  | { kind: 'share-meal-start' }
+  | { kind: 'share-meal'; id: string; dish?: string }
+  | { kind: 'share-dish'; meal: string; dish: string }
   | { kind: 'share'; id: string }
   | { kind: 'share-cook'; id: string; step: number }
   | { kind: 'mine' }
   | { kind: 'settings' }
   | { kind: 'admin' }
   | { kind: 'admin-item'; id: string }
+  | { kind: 'admin-meal'; id: string }
   | { kind: 'admin-cook'; id: string; step: number };
 
 /** A recipe on the print page and how many copies of its card to print. */
@@ -69,6 +79,13 @@ export function parseRoute(path: string): Route {
   if (parts[0] === 'print' && parts[1]) return { kind: 'print', recipes: printItems(parts.slice(1)) };
   if (parts[0] === 'share') {
     if (!parts[1]) return { kind: 'share-start' };
+    // Ids are 10 characters, so these words are never one.
+    if (parts[1] === 'recipe') return { kind: 'share-recipe' };
+    if (parts[1] === 'meal') {
+      if (!parts[2]) return { kind: 'share-meal-start' };
+      if (parts[3] && parts[4] === 'recipe') return { kind: 'share-dish', meal: parts[2], dish: parts[3] };
+      return parts[3] ? { kind: 'share-meal', id: parts[2], dish: parts[3] } : { kind: 'share-meal', id: parts[2] };
+    }
     if (parts[2] === 'cook') return { kind: 'share-cook', id: parts[1], step: stepOf(parts[3]) };
     return { kind: 'share', id: parts[1] };
   }
@@ -76,6 +93,7 @@ export function parseRoute(path: string): Route {
   if (parts[0] === 'settings') return { kind: 'settings' };
   if (parts[0] === 'admin') {
     if (!parts[1]) return { kind: 'admin' };
+    if (parts[1] === 'meal' && parts[2]) return { kind: 'admin-meal', id: parts[2] };
     if (parts[2] === 'cook') return { kind: 'admin-cook', id: parts[1], step: stepOf(parts[3]) };
     return { kind: 'admin-item', id: parts[1] };
   }
@@ -96,6 +114,14 @@ export function href(route: Route): string {
       return `/print/${route.recipes.map((r) => encodeURIComponent(r.slug) + (r.copies > 1 ? `~${r.copies}` : '')).join('/')}`;
     case 'share-start':
       return '/share';
+    case 'share-recipe':
+      return '/share/recipe';
+    case 'share-meal-start':
+      return '/share/meal';
+    case 'share-meal':
+      return `/share/meal/${encodeURIComponent(route.id)}${route.dish ? `/${encodeURIComponent(route.dish)}` : ''}`;
+    case 'share-dish':
+      return `/share/meal/${encodeURIComponent(route.meal)}/${encodeURIComponent(route.dish)}/recipe`;
     case 'share':
       return `/share/${encodeURIComponent(route.id)}`;
     case 'share-cook':
@@ -106,6 +132,8 @@ export function href(route: Route): string {
       return '/settings';
     case 'admin':
       return '/admin';
+    case 'admin-meal':
+      return `/admin/meal/${encodeURIComponent(route.id)}`;
     case 'admin-item':
       return `/admin/${encodeURIComponent(route.id)}`;
     case 'admin-cook':

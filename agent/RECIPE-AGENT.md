@@ -26,7 +26,8 @@ Runs start on a schedule, and also from the API about a minute after a recipe re
 turn, so two runs can overlap. Moves are safe: a `409 wrong-stage` means someone else moved
 first, so skip that recipe.
 
-1. `node agent/api.mjs queue > queue.json`. Empty list: stop, nothing to do.
+1. `node agent/api.mjs queue > queue.json` and `node agent/api.mjs meal-queue > meals.json`.
+   Both empty: stop, nothing to do. Do the recipes first, then the meals (see "Meals" below).
 2. Take each recipe in order (oldest first). Read its `stage` and every message, including
    private ones (`notes` you wrote earlier, `sent-back` notes from Ryan). The body of the
    `sent` message, when there is one, is the sender's note: see "The sender's note" below.
@@ -42,7 +43,7 @@ first, so skip that recipe.
 
 4. Write each move's body to a temp JSON file and send it with
    `node agent/api.mjs <move> <id> <file>`. The body shapes are at the top of `agent/api.mjs`.
-5. Finish every recipe you can in this run.
+5. Finish every recipe and meal you can in this run.
 
 ## The rules (check first, every stage)
 
@@ -230,6 +231,59 @@ Post the whole recipe again with `draft`. List every step id you added or change
 (the sender's review shows those first). Keep `filled` to the new answers you made up this
 round. If a note is unclear, `ask` one question instead (it counts toward the 2 rounds only on
 a new recipe).
+
+## Meals
+
+A meal is several dishes served together, each homemade, store-bought or either. The sender lists
+the dishes and sorts each one out; new recipes in it go through the steps above on their own. When
+every dish is ready the meal comes to you (`meal-queue`), to write what brings it together. The
+craft is in the [`add-meal` skill](../.claude/skills/add-meal/SKILL.md); read it when there's a
+meal in the queue.
+
+The queue gives you `title`, `from`, `story`, `cuisine`, `order` (what they start first, in their
+words), `dishes` and `messages`. Each dish has `id`, `name`, `way` (`make`, `buy` or `either`),
+`recipe` (a slug in the box), `submission` (a recipe they sent in: `id`, `slug`, `liveSlug`) and
+`buy` (what to pick up).
+
+1. **Read every recipe in it.** One in the box: `node scripts/live-recipe.mjs <slug>`. One sent in:
+   `node agent/api.mjs get <submission id>`, its `draft`.
+2. **Compare what they make.** Work out how many the main dish feeds and whether the others match.
+   Say it as a dish's `note` or in the meal's `notes` ("The beef feeds 6 and the tortillas make 8.
+   Make 2 batches for 6 people.").
+3. **Work out the order**, from `order` and the recipes' times, so it's all hot together. Their
+   order wins over yours.
+4. **Ask only what you can't work out** and the family would know, with `meal-ask`: at most 3
+   questions, one round. Usually there's nothing to ask.
+5. **Draft it** with `meal-draft`:
+
+```json
+{ "meal": { "slug": "taco-night", "title": "Taco Night", "cuisine": "Mexican", "from": "Grandma Ruth",
+    "story": "Every Friday when the cousins came over.",
+    "dishes": [
+      { "id": "tortillas", "name": "Tortillas", "recipe": "tortillas", "storeBought": { "buy": "12 small flour tortillas" }, "note": "Make 2 batches for 6 people." },
+      { "id": "chips", "name": "Tortilla chips", "storeBought": { "buy": "1 big bag" } }],
+    "notes": ["Make the salsa in the morning.", "Cook the beef last."] },
+  "notes": "Private, for Ryan: anything odd." }
+```
+
+- **Dishes are the sender's.** Keep every `id`, with `storeBought` on exactly the ones that are
+  `buy` or `either`. Tidy names and `buy` lightly. The API fills in each `recipe` itself.
+- **`notes`** are 1 to 4 short sentences. Don't repeat the recipes' own steps.
+- **`cuisine`** must be one in [`src/api/types.ts`](../src/api/types.ts). If none fits, use the
+  nearest and name the missing one in the private `notes` for Ryan.
+- **No `photos` or `sharedBy`**: the API and Ryan add those.
+- **`slug`** may match a recipe's, but not another meal's.
+- Check it first. `--sent` lists the slugs of its recipes that aren't in the box yet:
+
+```bash
+node scripts/validate-draft.mjs meal.json --sent seasoned-beef,salsa
+```
+
+`revising` works as it does for a recipe: read the `review-notes` or `sent-back` message after your
+last `draft`, do what it asks, and post the whole meal again. If `isChange` is true, the meal is
+live: start from the file on `main` (`src/api/meals/<liveSlug>.ts`), keep what they didn't change,
+and check with `--replaces <liveSlug>`. Photos and rules are the same as for recipes: decline a
+meal only if it breaks one, or isn't a meal.
 
 ## Decline
 

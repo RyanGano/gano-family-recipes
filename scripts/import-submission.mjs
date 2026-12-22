@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// Adds a recipe the admin approved through "Share a recipe" to the box, exactly as reviewed.
+// Adds a recipe or meal the admin approved through "Add to the box", exactly as reviewed.
 //
 //   node scripts/import-submission.mjs <submission.json> [--root <dir>]
 //
 // <submission.json> is what the API serves at /api/recipes/publish/<id> while the recipe is
 // publishing: { id, slug, replaces, sharedBy, recipe, photos: [{ url, role }] }.
+//
+// A meal has `meal` in place of `recipe`. It goes to src/api/meals/<slug>.ts and allMeals the same
+// way, with its photos at public/photos/<slug>-meal.jpg, <slug>-meal-2.jpg and so on.
 //
 // It writes src/api/recipes/<slug>.ts, adds it to allRecipes in src/api/recipes/index.ts, and
 // downloads the chosen photos to public/photos/<slug>-dish.jpg and <slug>-card-<n>.jpg.
@@ -24,59 +27,66 @@ const root = resolve(args.includes('--root') ? args[args.indexOf('--root') + 1] 
 if (!file) fail('Usage: node scripts/import-submission.mjs <submission.json> [--root <dir>]')
 
 const submission = JSON.parse(readFileSync(file, 'utf8'))
-const { slug, replaces, sharedBy, recipe: draft, photos = [] } = submission
+const isMeal = submission.meal != null
+const kind = isMeal ? 'meal' : 'recipe'
+const type = isMeal ? 'Meal' : 'Recipe'
+const list = isMeal ? 'allMeals' : 'allRecipes'
+const { slug, replaces, sharedBy, photos = [] } = submission
+const draft = isMeal ? submission.meal : submission.recipe
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 if (typeof slug !== 'string' || !SLUG.test(slug)) fail(`Not a URL-safe slug: ${JSON.stringify(slug)}`)
 if (replaces != null && replaces !== slug) fail(`A change must keep the live slug: ${replaces} → ${slug}`)
-if (!draft || typeof draft !== 'object' || Array.isArray(draft)) fail('The submission has no recipe.')
+if (!draft || typeof draft !== 'object' || Array.isArray(draft)) fail(`The submission has no ${kind}.`)
 if (typeof sharedBy !== 'string' || !sharedBy.trim()) fail('The submission has no sharedBy name.')
 if (!Array.isArray(photos) || photos.some((p) => !p || typeof p.url !== 'string' || (p.role !== 'dish' && p.role !== 'card'))) fail('Bad photo list.')
 
-const recipesDir = join(root, 'src', 'api', 'recipes')
-const indexPath = join(recipesDir, 'index.ts')
-const recipePath = join(recipesDir, `${slug}.ts`)
+const dir = join(root, 'src', 'api', `${kind}s`)
+const indexPath = join(dir, 'index.ts')
+const filePath = join(dir, `${slug}.ts`)
 const photosDir = join(root, 'public', 'photos')
 const index = readFileSync(indexPath, 'utf8')
-const exists = existsSync(recipePath)
+const exists = existsSync(filePath)
 
-if (exists && !replaces) fail(`The box already has a recipe at ${slug}. Only a change to it can replace it.`)
+if (exists && !replaces) fail(`The box already has a ${kind} at ${slug}. Only a change to it can replace it.`)
 if (!exists && replaces) fail(`${slug} isn't in the box, so there is nothing to change.`)
-if (!exists && new RegExp(`slug:\\s*['"]${slug}['"]`).test(readAllRecipes())) fail(`Another recipe file already uses the slug ${slug}.`)
+if (!exists && new RegExp(`slug:\\s*['"]${slug}['"]`).test(readAll())) fail(`Another ${kind} file already uses the slug ${slug}.`)
 
 // A change keeps the export name the live file already has, so the index needs no edit.
-const name = exists ? exportName(readFileSync(recipePath, 'utf8')) : uniqueName(camel(slug), index)
+const name = exists ? exportName(readFileSync(filePath, 'utf8')) : uniqueName(camel(slug), index)
 
 // Photos: the dish first, then the card pages, named after the slug. A change clears the old ones.
 mkdirSync(photosDir, { recursive: true })
 if (exists) {
-  for (const f of readdirSync(photosDir)) if (new RegExp(`^${slug}-(dish|card-\\d+)\\.jpg$`).test(f)) rmSync(join(photosDir, f))
+  for (const f of readdirSync(photosDir)) if (new RegExp(`^${slug}-(${isMeal ? 'meal(-\\d+)?' : 'dish|card-\\d+'})\\.jpg$`).test(f)) rmSync(join(photosDir, f))
 }
 const ordered = [...photos.filter((p) => p.role === 'dish'), ...photos.filter((p) => p.role === 'card')]
 const cards = ordered.filter((p) => p.role === 'card').length
-const recipePhotos = []
+const saved = []
 let card = 0
 for (const p of ordered) {
-  const what = p.role === 'dish' ? 'dish' : `card-${++card}`
+  const what = isMeal ? (saved.length ? `meal-${saved.length + 1}` : 'meal') : p.role === 'dish' ? 'dish' : `card-${++card}`
   const response = await fetch(p.url, { signal: AbortSignal.timeout(60_000) })
   if (!response.ok) fail(`Couldn't download a photo (${response.status}): ${p.url}`)
   const bytes = Buffer.from(await response.arrayBuffer())
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) fail(`Not a JPEG: ${p.url}`)
   writeFileSync(join(photosDir, `${slug}-${what}.jpg`), bytes)
-  const caption = p.role === 'dish' ? 'The finished dish' : cards === 1 ? 'The original card' : `The original card, page ${card}`
-  recipePhotos.push({ src: `photos/${slug}-${what}.jpg`, caption })
+  const caption = isMeal ? 'The whole meal' : p.role === 'dish' ? 'The finished dish' : cards === 1 ? 'The original card' : `The original card, page ${card}`
+  saved.push({ src: `photos/${slug}-${what}.jpg`, caption })
 }
 
 // Field order follows the hand-written recipes; anything else keeps the draft's order after them.
 const ORDER = ['slug', 'title', 'from', 'sharedBy', 'story', 'category', 'tags', 'yield', 'prepMinutes', 'cookMinutes', 'waitTime', 'stamps', 'sections', 'equipment', 'choices', 'ingredients', 'steps', 'quickSteps', 'goesWith', 'notes', 'photos']
+const MEAL_ORDER = ['slug', 'title', 'cuisine', 'from', 'sharedBy', 'story', 'dishes', 'notes', 'photos']
+const order = isMeal ? MEAL_ORDER : ORDER
 const { photos: _drop, ...rest } = draft
-if (exists && !draft.quickSteps?.length) {
-  const live = Object.values((await runnerImport(recipePath, { configFile: false, logLevel: 'silent' })).module).find((v) => v && typeof v === 'object' && v.slug === slug)
+if (!isMeal && exists && !draft.quickSteps?.length) {
+  const live = Object.values((await runnerImport(filePath, { configFile: false, logLevel: 'silent' })).module).find((v) => v && typeof v === 'object' && v.slug === slug)
   if (live?.quickSteps?.length) rest.quickSteps = live.quickSteps
 }
-const merged = { ...rest, slug, sharedBy: sharedBy.trim(), ...(recipePhotos.length ? { photos: recipePhotos } : {}) }
-const recipe = Object.fromEntries([...ORDER.filter((k) => k in merged).map((k) => [k, merged[k]]), ...Object.entries(merged).filter(([k]) => !ORDER.includes(k))])
+const merged = { ...rest, slug, sharedBy: sharedBy.trim(), ...(saved.length ? { photos: saved } : {}) }
+const page = Object.fromEntries([...order.filter((k) => k in merged).map((k) => [k, merged[k]]), ...Object.entries(merged).filter(([k]) => !order.includes(k))])
 
-writeFileSync(recipePath, `import type { Recipe } from '../types';\n\n/** Shared by ${oneLine(sharedBy)} through "Share a recipe". */\nexport const ${name}: Recipe = ${literal(recipe, 0)};\n`)
+writeFileSync(filePath, `import type { ${type} } from '../types';\n\n/** Shared by ${oneLine(sharedBy)} through "Share a recipe". */\nexport const ${name}: ${type} = ${literal(page, 0)};\n`)
 
 if (!exists) {
   const imports = index.match(/^import \{ \w+ \} from '\.\/[\w-]+';(?=\r?$)/gm) ?? []
@@ -85,12 +95,12 @@ if (!exists) {
   const after = sorted[sorted.indexOf(line) - 1]
   const eol = index.includes('\r\n') ? '\r\n' : '\n'
   let next = after ? index.replace(`${after}${eol}`, `${after}${eol}${line}${eol}`) : index.replace(/^(import type .*\r?\n)/m, `$1${line}${eol}`)
-  next = next.replace(/(export const allRecipes: Recipe\[\] = \[)([\s\S]*?)(\];)/, (_, open, body, close) => `${open}${body.trimEnd().replace(/,$/, '')}, ${name}${close}`)
-  if (!next.includes(line) || !new RegExp(`allRecipes: Recipe\\[\\] = \\[[^\\]]*\\b${name}\\b`).test(next)) fail('Could not add the recipe to src/api/recipes/index.ts.')
+  next = next.replace(new RegExp(`(export const ${list}: ${type}\\[\\] = \\[)([\\s\\S]*?)(\\];)`), (_, open, body, close) => `${open}${body.trimEnd().replace(/,$/, '')}, ${name}${close}`)
+  if (!next.includes(line) || !new RegExp(`${list}: ${type}\\[\\] = \\[[^\\]]*\\b${name}\\b`).test(next)) fail(`Could not add the ${kind} to src/api/${kind}s/index.ts.`)
   writeFileSync(indexPath, next)
 }
 
-console.log(`${exists ? 'Updated' : 'Added'} ${slug} (${name}) with ${recipePhotos.length} photo${recipePhotos.length === 1 ? '' : 's'}.`)
+console.log(`${exists ? 'Updated' : 'Added'} ${slug} (${name}) with ${saved.length} photo${saved.length === 1 ? '' : 's'}.`)
 
 /** A value as TypeScript source in the style of the hand-written recipes: short values on one line. */
 function literal(value, indent, lead = 0) {
@@ -143,13 +153,13 @@ function uniqueName(base, source) {
 }
 
 function exportName(source) {
-  const match = source.match(/export const (\w+)\s*(?::\s*Recipe)?\s*=/)
-  if (!match) fail(`Can't find the recipe export in ${slug}.ts.`)
+  const match = source.match(/export const (\w+)\s*(?::\s*(?:Recipe|Meal))?\s*=/)
+  if (!match) fail(`Can't find the ${kind} export in ${slug}.ts.`)
   return match[1]
 }
 
-function readAllRecipes() {
-  return readdirSync(recipesDir).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(join(recipesDir, f), 'utf8')).join('\n')
+function readAll() {
+  return readdirSync(dir).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n')
 }
 
 function fail(message) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mealPreviewPage } from '../lib/linkPreview';
-import { validateMeal } from '../lib/meals';
+import { validateMeal } from '../lib/validateMeal';
 import { allMeals } from './meals';
 import { allRecipes } from './recipes';
 import type { Meal } from './types';

@@ -7,6 +7,12 @@ import { allRecipes } from '../../api/recipes';
 describe('share routes', () => {
   const cases: [string, Route][] = [
     ['/share', { kind: 'share-start' }],
+    ['/share/recipe', { kind: 'share-recipe' }],
+    ['/share/meal', { kind: 'share-meal-start' }],
+    ['/share/meal/abcdefghij', { kind: 'share-meal', id: 'abcdefghij' }],
+    ['/share/meal/abcdefghij/salsa', { kind: 'share-meal', id: 'abcdefghij', dish: 'salsa' }],
+    ['/share/meal/abcdefghij/salsa/recipe', { kind: 'share-dish', meal: 'abcdefghij', dish: 'salsa' }],
+    ['/admin/meal/abcdefghij', { kind: 'admin-meal', id: 'abcdefghij' }],
     ['/share/abc123', { kind: 'share', id: 'abc123' }],
     ['/share/abc123/cook/3', { kind: 'share-cook', id: 'abc123', step: 3 }],
     ['/mine', { kind: 'mine' }],

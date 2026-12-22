@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Add a meal mockup</title>
+<meta name="claude:search" content="A clickable phone mockup of adding a meal to a family recipe box: list the dishes, sort each one as homemade, store-bought or either, add recipes in any order, then finish the meal. Wooden box and index card look." />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
+<style>
+:root{color-scheme:light;--wood-dark:#4a2e1a;--wood:#6b4226;--wood-light:#8a5a36;--paper:#fdf8ec;--shade:#f3ead3;--ink:#2b2118;--soft:#5c4a3a;--red:#d9534f;--tomato:#b8432f;--tomato-dark:#8f2f20;--sage:#44603a;--butter:#f6d77a;--field:#fffdf6;--line:#d8c9a3;--hand:'Caveat','Segoe Print',cursive;--type:'Special Elite','Courier New',monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2a1c12;color:var(--paper);font:16px/1.45 'Lora',Georgia,serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#1b110a}
+.bar select{flex:1;height:44px;border-radius:8px;background:#3a281a;color:var(--paper);border:1px solid #7a5b42;padding:0 8px;font-size:16px}
+.bar button{height:44px;border-radius:8px;background:var(--butter);color:var(--ink);border:0;padding:0 12px;font-weight:600;white-space:nowrap}
+.bar button:disabled{background:#3a281a;color:#cdb99f;cursor:default}
+main{display:grid;justify-content:center;grid-template-columns:minmax(0,1fr)}
+.phone{position:relative;height:calc(100dvh - 60px);overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--wood-light),var(--wood) 40%,var(--wood-dark))}
+.why{padding:18px 16px 30px;max-width:46ch}
+.why h2{font:700 30px/1.05 var(--hand);margin:0 0 8px}
+.why p{margin:0 0 10px;color:var(--shade)}
+@media(min-width:820px){main{grid-template-columns:390px minmax(0,46ch);gap:40px;padding:24px}.phone{height:800px;border-radius:26px;box-shadow:0 0 0 8px #120b06}.why{padding-top:30px}}
+.scroll{flex:1;overflow-y:auto;padding:0 12px 18px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;gap:12px;align-items:center;padding:12px 12px 10px}
+.top button{width:44px;height:44px;flex:none;border-radius:10px;border:0;background:rgba(0,0,0,.3);color:var(--paper);font-size:24px}
+.top h1{font:700 30px/1 var(--hand);margin:0}
+.top small{color:var(--shade)}
+.card{background:var(--paper);color:var(--ink);border-radius:8px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.3);flex:none}
+.card>*{margin:0}.card>*+*{margin-top:12px}
+.card h2,.sheet h2{font:700 30px/1.05 var(--hand)}
+.center{text-align:center}
+.k{font:13px/1.4 var(--type);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.m{color:var(--soft);font-size:15px}
+.btn{display:block;width:100%;min-height:50px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600;padding:10px 12px;text-align:center}
+.btn small{display:block;font-weight:400;font-size:13px}
+.p{background:var(--tomato);border-color:var(--tomato-dark);color:#fff;box-shadow:0 3px 0 var(--tomato-dark)}
+.g{background:var(--sage);border-color:#33492b;color:#fff}
+.btn:disabled{opacity:.6;cursor:default}
+.link{background:none;border:0;color:var(--tomato-dark);text-decoration:underline;padding:10px 0;min-height:44px}
+.onwood{color:var(--paper)}
+.foot{padding:10px 12px 14px;background:var(--wood-dark);display:flex;gap:10px;flex:none}
+.foot p{margin:0;flex:1;text-align:center;color:var(--shade);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{border:2px solid var(--ink);border-radius:12px;background:var(--field);padding:14px 8px;color:var(--ink);text-align:center}
+.pick i{font-size:32px;display:block;font-style:normal;line-height:1.2}.pick small{display:block;color:var(--soft);font-size:14px}
+label{display:block}label span{display:block;font-size:14px;color:var(--soft);margin-bottom:3px}
+input,textarea{width:100%;border:2px solid #c9b994;border-radius:8px;background:var(--field);padding:9px 11px;min-height:48px;font-size:17px;color:var(--ink)}
+input.h{font:500 26px/1.2 var(--hand)}
+.adder{display:flex;gap:8px}.adder input{flex:1}.adder button{flex:none;width:auto}
+.names{list-style:none;padding:0}.names li{display:flex;align-items:center;gap:8px;border-bottom:1px dashed var(--line);font:700 25px/1 var(--hand);padding:2px 0}.names span{flex:1}
+.x{width:44px;height:44px;border:0;background:none;color:var(--soft);font:18px 'Lora',serif}
+.dish{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:11px 0;color:var(--ink);margin:0!important}
+.dish b{font:700 25px/1 var(--hand);display:block}.dish small{color:var(--soft);font-size:14px;display:block;margin-top:3px}
+.dish>span:first-child{flex:1}
+.badge{flex:none;border-radius:99px;font-size:13px;font-weight:700;padding:3px 10px}
+.need{background:var(--tomato);color:#fff}.wait{background:var(--line);color:var(--ink)}.ok{background:var(--sage);color:#fff}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--sage)}
+.next{border:3px solid var(--butter)}
+.for{background:var(--butter);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:15px;flex:none}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
+.sheet{background:var(--paper);color:var(--ink);width:100%;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px 20px}
+.sheet>*{margin:0}.sheet>*+*{margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button,.chips button{min-height:46px;border-radius:99px;border:2px solid var(--soft);background:none;font-weight:700;color:var(--ink);padding:0 8px}
+.seg .on,.chips .on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:0 14px}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid #c9b994;border-radius:10px;background:var(--field);padding:10px 12px;min-height:52px;color:var(--ink);margin-top:8px}
+.opt.on{border-color:var(--sage);background:#eef4ea}.opt span{flex:1}.opt small{display:block;color:var(--soft)}
+.step{border-bottom:1px dashed var(--line);padding-bottom:10px}.step b{font:700 23px/1.1 var(--hand);display:block}
+.nest{padding-left:16px}.nest .dish b{font-size:21px}
+</style>
+</head>
+<body>
+<div class="bar"><select id="jump" aria-label="Jump to a screen"></select><button id="skip">⏩ Later…</button></div>
+<main><div class="phone" id="phone"></div><aside class="why" id="why"></aside></main>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const BOX=['Tortillas','Fried Rice','Egg Flower Soup','Potstickers','Homemade Bread','Red Pasta Sauce','Homemade Pasta Noodles','Chocolate Chip Cookies','Triple Layer Brownies'];
+const D=(name,o={})=>({name,way:null,recipe:null,buy:'',...o});
+const mine=(stage,asked)=>({kind:'mine',stage,asked});
+const box=title=>({kind:'box',title});
+let S;
+const blank=()=>({at:'add',back:[],title:'Taco Night',from:'Grandma Ruth',dishes:[],stage:'building',sheet:null,cur:0,cuisine:'Mexican',order:'',solo:false});
+const seeds={
+ add:()=>({}),
+ start:()=>({at:'start',dishes:[D('Seasoned beef'),D('Tortillas'),D('Salsa')]}),
+ hub:()=>({at:'hub',dishes:[D('Seasoned beef'),D('Tortillas'),D('Salsa'),D('Tortilla chips')]}),
+ dish:()=>({...seeds.hub(),sheet:1}),
+ recipe:()=>({...seeds.hub(),at:'recipe',cur:0,dishes:[D('Seasoned beef',{way:'make',recipe:mine('start')}),D('Tortillas'),D('Salsa'),D('Tortilla chips')]}),
+ sent:()=>({...seeds.recipe(),at:'sent',dishes:[D('Seasoned beef',{way:'make',recipe:mine('working')}),D('Tortillas'),D('Salsa'),D('Tortilla chips')]}),
+ mid:()=>({at:'hub',dishes:[D('Seasoned beef',{way:'make',recipe:mine('questions')}),D('Tortillas',{way:'either',recipe:box('Tortillas'),buy:'12 small flour tortillas'}),D('Salsa',{way:'make',recipe:mine('working')}),D('Tortilla chips',{way:'buy',buy:'1 big bag'})]}),
+ declined:()=>({at:'hub',dishes:[D('Seasoned beef',{way:'make',recipe:mine('ryan')}),D('Tortillas',{way:'make',recipe:box('Tortillas')}),D('Salsa',{way:'make',recipe:mine('declined')}),D('Tortilla chips',{way:'buy',buy:'1 big bag'})]}),
+ finish:()=>({...seeds.done(),at:'finish'}),
+ done:()=>({at:'hub',dishes:[D('Seasoned beef',{way:'make',recipe:mine('ryan')}),D('Tortillas',{way:'either',recipe:box('Tortillas'),buy:'12 small flour tortillas'}),D('Salsa',{way:'either',recipe:mine('live'),buy:'1 jar of salsa'}),D('Tortilla chips',{way:'buy',buy:'1 big bag'})]}),
+ review:()=>({...seeds.done(),at:'mreview',stage:'review'}),
+ solo:()=>({at:'solo',title:'',solo:true}),
+ mine:()=>({...seeds.mid(),at:'mine'}),
+ admin:()=>({...seeds.done(),at:'admin',stage:'ryan'}),
+};
+const JUMP=[['add','1. Recipe or meal?'],['start','2. Name it, list the dishes'],['hub','3. The meal’s page'],['dish','4. Sort out one dish'],['recipe','5. Add a recipe for a dish'],['sent','6. Sent: what’s next'],['mid','7. Coming back later'],['declined','8. A recipe is turned down'],['finish','9. Bring it together'],['review','10. Check the meal'],['solo','11. Recipe first, meal second'],['mine','12. My recipes'],['admin','13. Ryan’s inbox']];
+const WHY={
+ add:['Recipe or meal?','The usual way in now asks one question first. The Meals tab also gets its own blank card that skips straight to the meal.'],
+ start:['Under a minute, then it’s saved','Only names are asked for here. The meal is saved as soon as they tap Start, so putting the phone down loses nothing.'],
+ hub:['The meal is a checklist','Dishes can be done in any order, over any number of days. The yellow card always offers one next thing, so nobody has to work out where to start.'],
+ dish:['Make it, buy it, or either','These are the same rules as the meals in the box today. If the box already has a matching recipe, it’s offered first.'],
+ recipe:['The recipe flow they know','This is the current photo or type-it-in flow. Whose recipe and the sender’s name carry over from the meal, so that screen is skipped.'],
+ sent:['Use the wait','While we read one card, they can photograph the next. Or stop: a notice brings them back.'],
+ questions:['Same questions as today','The dish’s name stays at the top, since questions about several recipes may be waiting. Sending goes straight to whatever is next for the meal.'],
+ rreview:['Same review as today','Each recipe goes to Ryan on its own and goes in the box when he OKs it. It doesn’t wait for the rest of the meal.'],
+ finish:['One last short step','This opens once every dish is sorted and they’ve checked every new recipe. We turn their words into the meal’s notes and check the amounts match.'],
+ waiting:['A few minutes’ work for us','Tap “Later” to move on.'],
+ mreview:['What everyone will see','This is the real meal page, as a draft. They can note anything that’s off, then send it.'],
+ msent:['They’re done','The meal goes in after its last recipe does, so it never shows with a dish missing. Tap “Later”.'],
+ mlive:['In the box','They can change the meal from here later, through the same review.'],
+ solo:['Recipe first works too','Anyone who has just sent a recipe can start a meal from it, or add it to one they’ve begun.'],
+ mine:['Meals hold their recipes','A meal shows its recipes under it. Recipes sent on their own are listed as they are now.'],
+ admin:['Grouped for Ryan','Recipes are reviewed one at a time as today. He can OK the meal early, and it waits for its last recipe.'],
+};
+const match=n=>BOX.find(b=>{const a=b.toLowerCase(),c=n.trim().toLowerCase();return c.length>3&&(a.includes(c)||c.includes(a))});
+function info(d){
+ const r=d.recipe, wantsR=d.way==='make'||d.way==='either', wantsB=d.way==='buy'||d.way==='either';
+ if(!d.way)return{b:'Sort it out',t:'need',s:'Make it or buy it?',go:'sheet',cta:'Make it or buy it?'};
+ if(wantsR&&!r)return{b:'Needs a recipe',t:'need',s:'Homemade',go:'sheet',cta:'Add its recipe'};
+ if(wantsB&&!d.buy.trim())return{b:'What to buy?',t:'need',s:'Store-bought',go:'sheet',cta:'Say what to buy'};
+ const s=(wantsR?(r.kind==='box'?'Homemade: '+r.title:'Homemade'):'')+(d.way==='either'?', or ':'')+(wantsB?'🛒 '+d.buy:'');
+ if(!wantsR)return{b:'Ready ✓',t:'ok',s,ok:1,go:'sheet'};
+ if(r.kind==='box')return{b:'Ready ✓',t:'ok',s,ok:1,go:'sheet'};
+ return {start:{b:'Not sent yet',t:'need',s,go:'recipe',cta:'Send in the recipe'},working:{b:'We’re on it',t:'wait',s,go:'sent'},questions:{b:'2 questions',t:'need',s,go:'questions',cta:'Answer 2 questions',hot:1},review:{b:'Check it',t:'need',s,go:'rreview',cta:'Check the steps',hot:1},ryan:{b:'With Ryan ✓',t:'ok',s,ok:1,go:'sheet'},live:{b:'In the box ✓',t:'ok',s,ok:1,go:'sheet'},declined:{b:'Pick another way',t:'need',s:'The recipe wasn’t added',go:'sheet',cta:'Pick another way',hot:1}}[r.stage];
+}
+const nextDish=()=>{const l=S.dishes.map((d,i)=>({d,i,f:info(d)})).filter(x=>x.f.t==='need');return l.find(x=>x.f.hot)||l[0]};
+const top=(t,s,b=true)=>`<div class="top">${b?'<button data-a="back" aria-label="Back">‹</button>':''}<div><h1>${esc(t)}</h1>${s?`<small>${esc(s)}</small>`:''}</div></div>`;
+const btn=(l,a,c='',x='')=>`<button class="btn ${c}" data-a="${a}" ${x}>${l}</button>`;
+const forMeal=()=>`<div class="for">For <b>${esc(S.title)}</b></div>`;
+const cur=()=>S.dishes[S.cur]||D('Recipe');
+const rows=()=>S.dishes.map((d,i)=>{const f=info(d);return `<button class="dish" data-a="open" data-i="${i}"><span><b>${esc(d.name)}</b><small>${esc(f.s)}</small></span><span class="badge ${f.t}">${f.b}</span></button>`}).join('');
+const adder=`<div class="adder"><input id="newdish" placeholder="Add a dish" aria-label="Add a dish" maxlength="40" enterkeyhint="done"><button class="btn" data-a="adddish">Add</button></div>`;
+const V={
+ add:()=>top('Add to the box','')+`<div class="scroll"><div class="card"><h2>What are you adding?</h2><div class="two"><button class="pick" data-a="solo"><i>📇</i><b>One recipe</b><small>From a card, a photo or typed in</small></button><button class="pick" data-a="start"><i>🍽️</i><b>A whole meal</b><small>Dishes you serve together, homemade or bought</small></button></div><p class="m">Not sure? Start with a recipe. You can put it in a meal later.</p></div></div>`,
+ start:()=>top('Add a meal','Just the names for now')+`<div class="scroll"><div class="card"><label><span>What do you call this meal?</span><input class="h" id="title" data-f="title" value="${esc(S.title)}" placeholder="Taco Night" maxlength="40"></label><label><span>Whose meal is it?</span><input id="from" data-f="from" value="${esc(S.from)}" placeholder="Grandma Ruth"></label></div><div class="card"><p class="k">What’s on the table?</p>${S.dishes.length?`<ul class="names">${S.dishes.map((d,i)=>`<li><span>${esc(d.name)}</span><button class="x" data-a="del" data-i="${i}" aria-label="Remove ${esc(d.name)}">✕</button></li>`).join('')}</ul>`:''}${adder}<p class="m">Homemade or store-bought, list them all. You can add more later.</p></div></div><div class="foot">${btn('Start the meal ›','startmeal','p',S.dishes.length<1||!S.title.trim()?'disabled':'')}</div>`,
+ hub:()=>{const ok=S.dishes.filter(d=>info(d).ok).length,n=S.dishes.length,x=nextDish(),all=ok===n&&n>1,hasR=S.dishes.some(d=>d.recipe);
+  const next=all?(hasR?`<h2>Every dish is ready</h2>${btn('Bring the meal together ›','finish','p')}`:`<h2>One dish needs a recipe</h2><p class="m">A meal needs at least one homemade dish.</p>`):x?`<p class="k">Next</p><h2>${esc(x.d.name)}</h2>${btn(x.f.cta+' ›','open','p',`data-i="${x.i}"`)}`:n<2?`<h2>Add another dish</h2><p class="m">A meal needs at least two.</p>`:`<h2>Nothing for you right now</h2><p class="m">We’re working on your recipes. This usually takes a few minutes, and you can close this page.</p>${btn('🔔 Tell me when it’s my turn','noop')}`;
+  return top(S.title,'Saved. Come back any time.')+`<div class="scroll"><div class="card next">${next}</div><div class="card"><p class="k">${ok} of ${n} dishes ready</p><div class="meter"><i style="width:${n?ok/n*100:0}%"></i></div><div>${rows()}</div>${adder}</div><button class="link onwood" data-a="noop">Stop this meal</button></div>`},
+ recipe:()=>top(cur().name,'Add the recipe')+`<div class="scroll">${forMeal()}<div class="card"><p class="k">How do you want to give us the recipe?</p><div class="two"><button class="pick" data-a="send"><i>📷</i><b>Take photos</b><small>Of the card, front and back</small></button><button class="pick" data-a="send"><i>⌨️</i><b>Type it in</b><small>Or paste it</small></button></div><p class="m">From ${esc(S.from||'you')}, like the meal. <u>Change</u></p></div><button class="link onwood" data-a="hub">I don’t have it with me. Do this one later.</button></div>`,
+ sent:()=>{const x=nextDish();return top(cur().name,'Sent')+`<div class="scroll">${forMeal()}<div class="card center"><h2>Got it! We’re reading it.</h2><p class="m">In a few minutes we’ll have a question or two about ${esc(cur().name)}.</p></div>${x?`<div class="card next"><p class="k">While you wait</p><h2>${esc(x.d.name)}</h2>${btn(x.f.cta+' ›','open','p',`data-i="${x.i}"`)}</div>`:''}${btn('See the whole meal','hub')}${btn('That’s all for now. Send me a notice.','hub')}</div>`},
+ questions:()=>top(cur().name,'A few questions')+`<div class="scroll">${forMeal()}<div class="card"><p class="m">We’ve ticked our best guess for each one.</p>${[['How do you know the beef is done?',['No pink left','Browned and crisp at the edges']],['How much salt goes in?',['1 teaspoon','A pinch, then taste']]].map(q=>`<div><b>${q[0]}</b>${[...q[1],'I don’t know, leave it out'].map((o,i)=>`<button class="opt ${i?'':'on'}" data-a="tick"><span>${o}${i?'':'<small>Our best guess</small>'}</span></button>`).join('')}</div>`).join('')}</div></div><div class="foot">${btn('Send answers ›','answers','p')}</div>`,
+ rreview:()=>top(cur().name,'Review the steps')+`<div class="scroll">${forMeal()}<div class="card">${btn('▶ Try it in cook mode','noop','g')}<p class="k">3 screens. Tap one to check it.</p>${[['Get everything ready','Measure the spices into a small bowl.'],['Cook it','Medium heat, about 8 minutes, stirring often.'],['Season and serve','Stir in the spices and cook 1 more minute.']].map(s=>`<div class="step"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div></div><div class="foot">${btn('Ask for changes','noop')}${btn('Send to Ryan ›','toRyan','p')}</div>`,
+ finish:()=>top(S.title,'Bring it together')+`<div class="scroll"><div class="card"><p class="k">What kind of food is it?</p><div class="chips">${['Mexican','Tex-Mex','American','Italian','Chinese','More…'].map(c=>`<button data-a="cuisine" data-v="${c}" class="${S.cuisine===c?'on':''}">${c}</button>`).join('')}</div></div><div class="card"><label><span>What do you start first, so it’s all hot together? (optional)</span><textarea id="order" data-f="order" rows="3" placeholder="Salsa in the morning. Tortillas before the beef, wrapped in a towel.">${esc(S.order)}</textarea></label><p class="m">Leave it blank and we’ll suggest an order from the recipe times.</p><label><span>A line of family story (optional)</span><textarea id="story" rows="2" placeholder="Every Friday when the cousins came over…"></textarea></label></div><div class="card"><p class="k">A photo of the whole meal (optional)</p><div class="two">${btn('📷 Take one','noop')}${btn('🖼 Choose one','noop')}</div></div></div><div class="foot">${btn('Put it together ›','mthink','p')}</div>`,
+ waiting:()=>top(S.title,'')+`<div class="scroll"><div class="card center"><h2>Setting the table…</h2><p class="m">We’re checking that the amounts match and working out what to start first. It takes a few minutes, and you can close this page.</p>${btn('🔔 Tell me when it’s ready','noop')}</div></div>`,
+ mreview:()=>top(S.title,'Check the meal')+`<div class="scroll"><div class="card"><p class="k">${esc(S.cuisine)} meal, draft</p><h2>${esc(S.title)}</h2><p class="m">From the kitchen of ${esc(S.from)}</p>${S.dishes.map(d=>`<div class="step"><b>${esc(d.name)}</b>${d.way==='either'?'<div class="seg" style="grid-template-columns:1fr 1fr;margin:6px 0"><button class="on" data-a="tick2">Make your own</button><button data-a="tick2">Store-bought</button></div>':''}${d.recipe?`📖 ${esc(d.recipe.title||d.name)}`:`🛒 Pick up: <b style="display:inline;font:inherit;font-weight:700">${esc(d.buy)}</b>`}</div>`).join('')}<p class="k">Notes</p><p>${esc(S.order||'Make the salsa first, then the tortillas. Cook the beef last.')}</p><p>The beef feeds 6 and the tortillas make 8. Make 2 batches of tortillas for 6 people.</p><label><span>Anything off? Say it in your own words.</span><textarea id="off" rows="2"></textarea></label></div></div><div class="foot">${btn('Ask for changes','noop')}${btn('Send to Ryan ›','msend','p')}</div>`,
+ msent:()=>top(S.title,'')+`<div class="scroll"><div class="card center"><h2>Sent to Ryan!</h2><p class="m">Your part is done. The meal goes in the box as soon as he’s OK’d it and its last recipe is in.</p></div><div class="card"><p class="k">Its dishes</p>${rows()}</div></div>`,
+ mlive:()=>top(S.title,'')+`<div class="scroll"><div class="card center"><h2>It’s in the box!</h2><p class="m">${esc(S.title)} is on the Meals tab.</p></div>${btn('Open the meal ›','noop','p')}${btn('↗ Share the link','noop')}${btn('✎ Change something','noop')}</div>`,
+ solo:()=>top('Salsa','Sent')+`<div class="scroll"><div class="card center"><h2>Got it! We’re reading it.</h2><p class="m">In a few minutes we’ll have a question or two.</p>${btn('🔔 Tell me when it’s my turn','noop')}</div><div class="card"><p class="k">Do you serve it with something?</p><p class="m">Put it in a meal with the other dishes, homemade or store-bought.</p>${btn('🍽️ Start a meal with Salsa','solomeal','g')}${btn('Add it to Sunday Dinner','noop')}</div>${btn('＋ Add another recipe','noop')}</div>`,
+ mine:()=>top('My recipes and meals','')+`<div class="scroll"><div class="card"><button class="dish" data-a="hub"><span><b>🍽️ ${esc(S.title)}</b><small>${S.dishes.filter(d=>info(d).ok).length} of ${S.dishes.length} dishes ready</small></span><span class="badge need">Needs you</span></button><div class="nest">${S.dishes.map((d,i)=>d.recipe?.kind==='mine'?`<button class="dish" data-a="open" data-i="${i}"><span><b>${esc(d.name)}</b></span><span class="badge ${info(d).t}">${info(d).b}</span></button>`:'').join('')}</div><button class="dish" data-a="noop"><span><b>Mom’s Pot Roast</b></span><span class="badge ok">In the box ✓</span></button></div>${btn('＋ Add a recipe or a meal','add','p')}</div>`,
+ admin:()=>top('Recipe inbox','/admin',false)+`<div class="scroll"><div class="card"><p class="k">Ready for you</p><button class="dish" data-a="noop"><span><b>🍽️ ${esc(S.title)}</b><small>From Jo. 4 dishes, 2 new recipes.</small></span><span class="badge need">Review</span></button><div class="nest"><button class="dish" data-a="noop"><span><b>Seasoned beef</b><small>Holds up the meal</small></span><span class="badge need">Review</span></button><button class="dish" data-a="noop"><span><b>Salsa</b></span><span class="badge ok">In the box ✓</span></button></div></div><div class="card"><p class="k">The meal’s own review</p><p>The draft meal page, what Jo wrote, and the automatic checks.</p>${btn('OK it<small>Goes in after Seasoned beef does</small>','noop','p')}<div class="two">${btn('Send back','noop')}${btn('Decline','noop')}</div></div></div>`,
+};
+function sheet(){
+ const d=S.dishes[S.sheet];if(!d)return'';const m=match(d.name),R=d.way==='make'||d.way==='either',B=d.way==='buy'||d.way==='either',r=d.recipe,dec=r?.stage==='declined',ready=info(d).ok||(d.way&&R&&r&&!dec&&(!B||d.buy.trim()));
+ return `<div class="shade" data-a="shade"><div class="sheet" role="dialog" aria-label="${esc(d.name)}"><div class="head"><h2>${esc(d.name)}</h2><button class="x" data-a="closesheet" aria-label="Close">✕</button></div>${dec?'<p class="m">We couldn’t add this recipe: the photo was too dark to read and we couldn’t work out the amounts. Send it again, use another, or make this dish store-bought.</p>':''}
+ <div class="seg">${[['make','We make it'],['buy','We buy it'],['either','Either']].map(w=>`<button data-a="way" data-v="${w[0]}" class="${d.way===w[0]?'on':''}">${w[1]}</button>`).join('')}</div>
+ ${R?`<p class="k">The recipe</p>${r&&!dec?`<div class="opt on"><span>${r.kind==='box'?esc(r.title)+'<small>Already in the box</small>':'Your recipe<small>'+info({...d,buy:'x'}).b+'</small>'}</span><button class="link" data-a="unlink">Change</button></div>`:`<div>${m?`<button class="opt" data-a="usebox" data-v="${esc(m)}"><span>Use ${esc(m)}<small>Already in the box</small></span>›</button>`:''}<button class="opt" data-a="newrecipe"><span>${m?'Ours is different. Add it.':'Add our recipe'}<small>Photos of the card, or type it in</small></span>›</button><button class="opt" data-a="noop"><span>Find one in the box, or one I’ve sent</span>🔍</button></div>`}`:''}
+ ${B?`<label><span>What should people pick up?</span><input id="buy" data-f="buy" value="${esc(d.buy)}" placeholder="12 small flour tortillas"></label>`:''}
+ ${d.way?btn(ready||(d.way==='buy'&&d.buy.trim())?'Done':'Save, finish later','closesheet',R&&!r?'':'p'):'<p class="m">Pick one. “Either” lets each cook choose.</p>'}
+ <button class="link" data-a="deldish">Take ${esc(d.name)} off the meal</button></div></div>`;
+}
+function render(keep){
+ const y=keep?document.querySelector('.scroll')?.scrollTop:0;
+ $('phone').innerHTML=V[S.at]()+(S.sheet!=null?sheet():'');
+ const sc=document.querySelector('.scroll');if(sc&&y)sc.scrollTop=y;
+ const w=S.sheet!=null?WHY.dish:WHY[S.at];
+ $('why').innerHTML=`<h2>${w[0]}</h2><p>${w[1]}</p><p>Everything here is a sample and nothing is sent. Tap through it, or jump to a screen from the menu at the top. “Later” plays the part of us and Ryan.</p>`;
+ $('skip').disabled=!canSkip();
+}
+const waitingR=()=>S.dishes.filter(d=>d.recipe?.kind==='mine'&&['working','ryan'].includes(d.recipe.stage));
+const canSkip=()=>S.stage==='thinking'||S.stage==='ryan'||(S.at!=='admin'&&S.stage==='building'&&waitingR().length>0);
+const go=at=>{S.back.push(S.at);S.at=at;S.sheet=null;render()};
+function addDish(){const v=$('newdish').value.trim();if(!v)return $('newdish').focus();S.dishes.push(D(v));render(true);$('newdish').focus()}
+const A={
+ back(){const b=S.back.pop();S.at=['recipe','sent','questions','rreview','finish'].includes(S.at)?'hub':b||(S.at==='hub'?'mine':'add');S.sheet=null;render()},
+ add(){go('add')},start(){S.dishes=[];S.title='';S.stage='building';go('start')},solo(){S.title='';go('solo')},solomeal(){S.title='';S.dishes=[D('Salsa',{way:'make',recipe:mine('working')})];go('start')},
+ startmeal(){go('hub')},hub(){go('hub')},finish(){go('finish')},adddish:addDish,
+ del(e){S.dishes.splice(+e.dataset.i,1);render(true)},deldish(){S.dishes.splice(S.sheet,1);S.sheet=null;render()},
+ open(e){const i=+e.dataset.i,f=info(S.dishes[i]);S.cur=i;if(f.go==='sheet'){if(S.at!=='hub')S.at='hub';S.sheet=i;render(true)}else go(f.go)},
+ closesheet(){S.sheet=null;render(true)},shade(e,ev){if(ev.target===e)A.closesheet()},
+ way(e){S.dishes[S.sheet].way=e.dataset.v;render(true)},unlink(){S.dishes[S.sheet].recipe=null;render(true)},
+ usebox(e){S.dishes[S.sheet].recipe=box(e.dataset.v);if(S.dishes[S.sheet].way==='make')S.sheet=null;render(true)},
+ newrecipe(){S.cur=S.sheet;S.dishes[S.cur].recipe=mine('start');go('recipe')},
+ send(){cur().recipe=mine('working');go('sent')},answers(){cur().recipe=mine('working',true);go('hub')},toRyan(){cur().recipe.stage='ryan';go('hub')},
+ tick(e){e.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===e))},tick2(e){e.parentNode.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===e))},
+ cuisine(e){S.cuisine=e.dataset.v;render(true)},mthink(){S.stage='thinking';go('waiting')},msend(){S.stage='ryan';go('msent')},noop(){},
+};
+$('phone').addEventListener('click',ev=>{const e=ev.target.closest('[data-a]');if(e)A[e.dataset.a](e,ev)});
+$('phone').addEventListener('input',ev=>{const f=ev.target.dataset.f;if(f==='buy')S.dishes[S.sheet].buy=ev.target.value;else if(f)S[f]=ev.target.value;if(f==='title'){const b=document.querySelector('[data-a=startmeal]');if(b)b.disabled=!S.title.trim()||!S.dishes.length}});
+$('phone').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='newdish'){ev.preventDefault();addDish()}});
+$('skip').addEventListener('click',()=>{
+ if(S.stage==='thinking'){S.stage='review';S.at='mreview'}
+ else if(S.stage==='ryan'){S.dishes.forEach(d=>{if(d.recipe?.kind==='mine')d.recipe.stage='live'});S.stage='live';S.at='mlive'}
+ else{waitingR().forEach(d=>{const r=d.recipe;r.stage=r.stage==='ryan'?'live':r.asked?'review':'questions'});if(S.at==='sent')S.at='hub'}
+ render()});
+const load=k=>{S={...blank(),...seeds[k]()};render()};
+$('jump').innerHTML=JUMP.map(j=>`<option value="${j[0]}">${j[1]}</option>`).join('');
+$('jump').addEventListener('change',e=>load(e.target.value));
+load('add');
+}
+</script>
+</body>
+</html>

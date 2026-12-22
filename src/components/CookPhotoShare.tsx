@@ -6,11 +6,12 @@ import { useAction } from '../lib/share/useShare';
 import { ADMIN_NAME } from './share/names';
 
 /**
- * "Made this? Share a photo": anyone can send a photo of a recipe they made. It goes to the admin
+ * "Made this? Share a photo": anyone can send a photo of a recipe or meal they made (`slug` is a
+ * meal's mealPhotoKey). It goes to the admin
  * first and shows on the recipe once approved, or goes straight up from someone pre-approved. Lists the sender's own photos of this recipe that
  * are still waiting, so they know it went through.
  */
-export function CookPhotoShare({ slug, title, invite }: { slug: string; title: string; invite?: string }) {
+export function CookPhotoShare({ slug, title, invite, what = 'recipe' }: { slug: string; title: string; invite?: string; what?: 'recipe' | 'meal' }) {
   const [name, setName] = useState(() => currentUser()?.name ?? '');
   const [open, setOpen] = useState(false);
   const [mine, setMine] = useState<CookPhoto[]>([]);
@@ -102,14 +103,14 @@ export function CookPhotoShare({ slug, title, invite }: { slug: string; title: s
             </ul>
           )}
           {sent === 'approved' ? (
-            <p className="cook-photo-share__thanks">Thanks! It's on the recipe now.</p>
+            <p className="cook-photo-share__thanks">Thanks! It's on the {what} now.</p>
           ) : sent ? (
             <p className="cook-photo-share__thanks">
-              Thanks! {ADMIN_NAME} will take a look. Once it's approved, it shows on the recipe.
+              Thanks! {ADMIN_NAME} will take a look. Once it's approved, it shows on the {what}.
             </p>
           ) : (
             <p className="share-muted">
-              {preapproved ? 'It shows on the recipe as soon as you send it.' : `It goes to ${ADMIN_NAME} first, and shows on the recipe once it's approved.`}
+              {preapproved ? `It shows on the ${what} as soon as you send it.` : `It goes to ${ADMIN_NAME} first, and shows on the ${what} once it's approved.`}
             </p>
           )}
           {!currentUser() && (

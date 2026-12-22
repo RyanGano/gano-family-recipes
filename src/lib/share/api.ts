@@ -1,4 +1,5 @@
-import type { Recipe } from '../../api/types';
+import type { Meal, Recipe } from '../../api/types';
+import type { AdminMealSummary, SentMeal } from './meals';
 
 /**
  * The client for "Share a recipe". The server is the shared Build My App API, which keeps the
@@ -92,6 +93,8 @@ export interface Submission {
   ownerPreapproved?: boolean;
   /** Only the admin sees this. */
   ownerId?: string | null;
+  /** The meal it was sent in for. */
+  meal?: { id: string; title: string } | null;
 }
 
 export interface SubmissionSummary {
@@ -114,7 +117,7 @@ export interface PreapprovedSender {
 /** A photo someone took of a recipe they made. It shows on the recipe once it's approved. */
 export interface CookPhoto {
   id: string;
-  /** The recipe's slug. */
+  /** The recipe's slug, or `meal/<slug>` for a meal. */
   recipe: string;
   url: string;
   by: string;
@@ -266,7 +269,7 @@ export const photoAddress = (url: string) => (url.startsWith('/') ? `${apiBase}$
 export const share = {
   mine: () => call<SubmissionSummary[]>('GET', '/api/recipes/mine'),
   get: (id: string) => call<Submission>('GET', `/api/recipes/submissions/${id}`),
-  create: (body: { title: string; from?: string; story?: string; text?: string; hold?: boolean }) =>
+  create: (body: { title: string; from?: string; story?: string; text?: string; hold?: boolean; meal?: string; dish?: string }) =>
     call<{ id: string }>('POST', '/api/recipes/submissions', body),
   addPhoto: (id: string, role: 'card' | 'dish', photo: Blob) =>
     call<SubmissionPhoto>('POST', `/api/recipes/submissions/${id}/photos?role=${role}`, photo),
@@ -287,7 +290,7 @@ export const share = {
     call<void>('POST', `/api/recipes/submissions/${id}/reconsider`, note ? { note } : undefined),
 };
 
-/** Photos of recipes people made, for any recipe in the box. */
+/** Photos of recipes and meals people made, for any in the box. A meal's slug is `meal/<slug>`. */
 export const cookPhotos = {
   /** Every approved photo, by recipe slug. Open to everyone. */
   approved: () => call<Record<string, CookPhoto[]>>('GET', '/api/recipes/cook-photos', undefined, {}),
@@ -335,6 +338,17 @@ export const adminApi = (token: () => Promise<string>) => {
     photosUp: () => call<CookPhoto[]>('GET', '/api/admin/cook-photos?status=approved', undefined, auth),
     /** Turns down a waiting photo, or takes one off its recipe. Its image is deleted. */
     declinePhoto: (id: string) => call<void>('POST', `/api/admin/cook-photos/${id}/decline`, undefined, auth),
+    meals: {
+      list: () => call<AdminMealSummary[]>('GET', '/api/admin/meals', undefined, auth),
+      get: (id: string) => call<SentMeal>('GET', `/api/admin/meals/${id}`, undefined, auth),
+      edit: (id: string, body: { meal?: Meal; photos?: boolean }) => call<void>('PUT', `/api/admin/meals/${id}`, body, auth),
+      /** Approved. It goes in once every recipe in it is live. */
+      approve: (id: string) => call<void>('POST', `/api/admin/meals/${id}/approve`, undefined, auth),
+      sendBack: (id: string, note: string) => call<void>('POST', `/api/admin/meals/${id}/send-back`, { note }, auth),
+      decline: (id: string, note: string) => call<void>('POST', `/api/admin/meals/${id}/decline`, { note }, auth),
+      hide: (id: string) => call<void>('POST', `/api/admin/meals/${id}/hide`, undefined, auth),
+      unhide: (id: string) => call<void>('POST', `/api/admin/meals/${id}/unhide`, undefined, auth),
+    },
     preapproved: () => call<PreapprovedSender[]>('GET', '/api/admin/recipe-senders/preapproved', undefined, auth),
     /** Covers what they send from now on; anything already waiting still waits. */
     setPreapproved: (ownerId: string, on: boolean) =>
