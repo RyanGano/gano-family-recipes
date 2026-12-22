@@ -148,6 +148,12 @@ export interface Choice {
   recipesTagged?: string;
   /** Id of the option picked until the cook picks another. Defaults to the first option. */
   default?: string;
+  /**
+   * Only offered while an earlier choice is set to this option: which meat matters when making
+   * the filling, not when cooking from the freezer. While it isn't offered, everything tagged
+   * with any of its options is hidden too.
+   */
+  when?: When;
 }
 
 /** Shows an ingredient or step only when `choice` is set to `option`. */
