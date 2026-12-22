@@ -42,7 +42,7 @@ export function MealFlow({ id, dish }: { id: string; dish?: string }) {
             </button>
           )}{' '}
           <a className="btn" href={href({ kind: 'mine' })}>
-            My recipes and meals
+            My recipes
           </a>
         </article>
       </div>

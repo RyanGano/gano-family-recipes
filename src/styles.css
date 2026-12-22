@@ -2766,15 +2766,19 @@ a.share-choice {
   justify-content: center;
   gap: 8px;
 }
-/* On a phone the pills keep their words and drop their icons, so all three share one line. */
+/* On phones the pills tighten up so all three share one line; the narrowest lose the icons, never the words. */
 @media (max-width: 430px) {
   .box-lid__pills {
     gap: 6px;
   }
   .box-lid__pills .pill {
     padding-inline: 0.7em;
-    font-size: 0.82rem;
     white-space: nowrap;
+  }
+}
+@media (max-width: 350px) {
+  .box-lid__pills .pill {
+    font-size: 0.82rem;
   }
   .box-lid__pills .pill > [aria-hidden] {
     display: none;

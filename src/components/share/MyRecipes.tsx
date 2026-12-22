@@ -45,7 +45,7 @@ export function MyRecipes() {
   if (!sharingEnabled) return <SharingOff />;
   return (
     <div className="share-page">
-      <ShareTop title="My recipes and meals" back={{ kind: 'box' }} />
+      <ShareTop title="My recipes" back={{ kind: 'box' }} />
       <article className="index-card share-card">
         {mine.kind === 'loading' && <p className="share-muted">Looking…</p>}
         {mine.kind === 'error' && <p className="share-error">{mine.error.message}</p>}

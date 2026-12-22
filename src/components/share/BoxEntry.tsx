@@ -61,7 +61,7 @@ export function MinePill() {
   const going = goingMeals.length + mine.value.filter((r) => r.stage !== 'withdrawn' && r.stage !== 'declined' && r.stage !== 'live' && !inMeals.has(r.id)).length;
   return (
     <a className="pill" href={href({ kind: 'mine' })}>
-      {meals.length > 0 ? 'My recipes & meals' : 'My recipes'}{going > 0 && ` · ${going}`}
+      My recipes{going > 0 && ` · ${going}`}
     </a>
   );
 }

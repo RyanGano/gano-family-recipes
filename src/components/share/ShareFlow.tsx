@@ -41,7 +41,7 @@ export function ShareFlow({ id }: { id: string }) {
             </button>
           )}{' '}
           <a className="btn" href={href({ kind: 'mine' })}>
-            My recipes and meals
+            My recipes
           </a>
         </article>
       </div>
