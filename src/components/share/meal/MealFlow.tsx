@@ -182,7 +182,7 @@ function Building({ meal, reload, dish }: StepProps & { dish?: string }) {
             );
             return (
               <li key={d.id}>
-                {status.to && !d.ready ? (
+                {status.to ? (
                   <a href={href(status.to)}>{inside}</a>
                 ) : (
                   <button onClick={() => setOpen(d.id)}>{inside}</button>

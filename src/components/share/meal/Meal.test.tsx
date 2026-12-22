@@ -89,6 +89,22 @@ describe('the checklist', () => {
     expect(window.location.pathname).toBe('/share/sub1');
   });
 
+  it("carries on with a recipe's questions when its dish is tapped, even with nothing to buy yet", async () => {
+    await show({ dishes: [dish({ name: 'Salsa', way: 'either', submission: sent('questions') }), chips] });
+    expect(screen.getByRole('link', { name: /Salsa.*Questions/ }).getAttribute('href')).toBe('/share/sub1');
+    expect(screen.getByRole('button', { name: /Answer our questions/ })).toBeTruthy();
+  });
+
+  it('asks what to buy once the recipe is with us, with a way on to the recipe', async () => {
+    await show({ dishes: [dish({ name: 'Salsa', way: 'either', submission: sent('thinking') }), chips] });
+    fireEvent.click(screen.getByRole('button', { name: /Say what to buy/ }));
+    const sheet = within(screen.getByRole('dialog', { name: 'Salsa' }));
+    fireEvent.change(sheet.getByLabelText('What should people pick up?'), { target: { value: '1 jar' } });
+    fireEvent.click(sheet.getByRole('button', { name: /See the recipe/ }));
+    await waitFor(() => expect(window.location.pathname).toBe('/share/sub1'));
+    expect(saved()[0]).toMatchObject({ way: 'either', buy: '1 jar', submission: 'sub1' });
+  });
+
   it('says there is nothing to do while the recipes are with us', async () => {
     await show({ dishes: [dish({ name: 'Salsa', way: 'make', submission: sent('thinking') }), chips] });
     expect(screen.getByText('Nothing for you right now')).toBeTruthy();

@@ -145,6 +145,14 @@ export interface DishStatus {
   to?: Route;
 }
 
+/** What a recipe sent in is waiting for its owner to do, if anything. */
+export const RECIPE_ASKS: Partial<Record<Stage, { badge: string; cta: string }>> = {
+  new: { badge: 'Not sent yet', cta: 'Send in the recipe' },
+  'check-reading': { badge: 'Check it', cta: 'Check our reading' },
+  questions: { badge: 'Questions', cta: 'Answer our questions' },
+  review: { badge: 'Check it', cta: 'Check the steps' },
+};
+
 /** Where a dish is, and the one thing to do next about it. `titleOf` names a recipe in the box. */
 export function dishStatus(dish: SentDish, titleOf: (slug: string) => string | undefined): DishStatus {
   if (!dish.way) return { badge: 'Sort it out', tone: 'need', line: 'Make it or buy it?', cta: 'Make it or buy it?' };
@@ -168,24 +176,16 @@ export function dishStatus(dish: SentDish, titleOf: (slug: string) => string | u
       urgent: true,
     };
   }
+  // Its recipe's next step comes before anything missing from the dish, so tapping it carries on.
+  const asks = s && RECIPE_ASKS[s.stage];
+  if (asks) return { ...asks, tone: 'need', line, urgent: s.stage !== 'new', to };
   if (makes && !dish.recipe && !s) return { badge: 'Needs a recipe', tone: 'need', line, cta: 'Add its recipe' };
   if (buys && !dish.buy) return { badge: 'What to buy?', tone: 'need', line, cta: 'Say what to buy' };
   if (dish.ready) {
     const badge = !s ? 'Ready ✓' : s.liveSlug ? 'In the box ✓' : s.stage === 'publishing' ? 'Going live ✓' : `With ${ADMIN_NAME} ✓`;
     return { badge, tone: 'live', line };
   }
-  switch (s?.stage) {
-    case 'new':
-      return { badge: 'Not sent yet', tone: 'need', line, cta: 'Send in the recipe', to };
-    case 'check-reading':
-      return { badge: 'Check it', tone: 'need', line, cta: 'Check our reading', urgent: true, to };
-    case 'questions':
-      return { badge: 'Questions', tone: 'need', line, cta: 'Answer our questions', urgent: true, to };
-    case 'review':
-      return { badge: 'Check it', tone: 'need', line, cta: 'Check the steps', urgent: true, to };
-    default:
-      return { badge: "We're on it", tone: 'wait', line, to };
-  }
+  return { badge: "We're on it", tone: 'wait', line, to };
 }
 
 /** The next dish that needs its owner: one with something waiting first, then in the order listed. */
