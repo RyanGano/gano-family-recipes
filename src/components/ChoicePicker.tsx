@@ -7,7 +7,7 @@ export function ChoicePicker({ recipe, picks, onChange }: { recipe: Recipe; pick
   const chosen = resolvePicks(recipe, picks);
   return (
     <>
-      {recipe.choices.map((choice) => (
+      {recipe.choices.filter((c) => c.id in chosen).map((choice) => (
         <div key={choice.id} className="choice">
           <span className="choice__label">{choice.label}</span>
           <div className="choice__options" role="radiogroup" aria-label={choice.label}>

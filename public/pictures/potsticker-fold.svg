@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 230" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#2b2118">
+  <rect width="360" height="230" rx="8" fill="#fffdf6"/>
+  <text x="90" y="28" text-anchor="middle">Wet the edge</text>
+  <circle cx="90" cy="112" r="66" fill="#f3e3bd" stroke="#2b2118" stroke-width="2"/>
+  <circle cx="90" cy="112" r="59" fill="none" stroke="#3f86bd" stroke-width="7" stroke-dasharray="10 6"/>
+  <ellipse cx="90" cy="112" rx="28" ry="20" fill="#c98a6a" stroke="#7a4a33" stroke-width="2"/>
+  <g fill="#6f8f5f"><circle cx="78" cy="107" r="3"/><circle cx="95" cy="118" r="3"/><circle cx="101" cy="105" r="3"/></g>
+  <path d="M166 112H194M186 103L196 112L186 121" fill="none" stroke="#2b2118" stroke-width="3"/>
+  <text x="270" y="28" text-anchor="middle">Fold and pinch</text>
+  <path d="M204 144A66 66 0 0 1 336 144Z" fill="#f3e3bd" stroke="#2b2118" stroke-width="2"/>
+  <path d="M236 142Q270 96 304 142Z" fill="#e3c69a"/>
+  <g stroke="#2b2118" stroke-width="2"><path d="M208 126L219 130M218 106L228 113M234 90L241 100M256 80L259 92M284 80L281 92M306 90L299 100M322 106L312 113M332 126L321 130"/></g>
+  <text x="180" y="212" text-anchor="middle">A half-moon, sealed all along the curve</text>
+</svg>

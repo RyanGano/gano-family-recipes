@@ -1,0 +1,101 @@
+import type { Recipe, Timer } from '../types';
+
+const SIMMER: Timer = { label: 'Simmer soup', seconds: 60, doneWhen: 'the egg is set in soft ribbons' };
+
+export const eggFlowerSoup: Recipe = {
+  slug: 'egg-flower-soup',
+  title: 'Egg Flower Soup',
+  from: 'Ryan & Lisa Gano',
+  category: 'Soups',
+  tags: ['soup', 'egg drop soup', 'egg', 'chicken broth', 'chinese', 'quick', 'dinner'],
+  yield: { amount: 4, unit: 'servings' },
+  prepMinutes: 5,
+  cookMinutes: 10,
+  sections: ['Soup'],
+  equipment: ['Small saucepan (at least 2 quarts, so there is room to swirl)', 'Spoon for stirring', 'Small bowl or measuring cup with a spout, and a fork (for the eggs)'],
+  ingredients: [
+    { id: 'broth', section: 'Soup', quantity: 4, unit: 'cup', name: 'chicken broth', note: 'one 32-ounce box per batch', buy: true },
+    {
+      id: 'seasoning',
+      section: 'Soup',
+      quantity: 1,
+      unit: 'teaspoon',
+      name: 'sweet soy ginger seasoning',
+      note: "such as Kinder's",
+      buy: "Sweet soy ginger seasoning (such as Kinder's)",
+    },
+    { id: 'chives', section: 'Soup', quantity: 1, unit: 'tablespoon', name: 'dried chives', buy: true },
+    {
+      id: 'color',
+      section: 'Soup',
+      name: 'yellow food coloring',
+      note: 'a drop or two, if you want it more yellow',
+      buy: 'Yellow food coloring (optional)',
+    },
+    { id: 'eggs', section: 'Soup', quantity: 2, name: 'large eggs', singular: 'large egg' },
+  ],
+  steps: [
+    {
+      id: 'heat',
+      section: 'Soup',
+      title: 'Heat the broth',
+      text: 'Pour the chicken broth into a small saucepan and set it over medium heat.',
+      uses: [{ ref: 'broth' }],
+    },
+    {
+      id: 'season',
+      section: 'Soup',
+      title: 'Season it',
+      text: 'Stir in the seasoning and dried chives. A drop or two of yellow food coloring will make it more yellow. You can tap each one as you add it.',
+      checklist: [{ use: { ref: 'seasoning' } }, { use: { ref: 'chives' } }, { use: { ref: 'color' } }],
+    },
+    {
+      id: 'beat',
+      section: 'Soup',
+      title: 'Beat the eggs',
+      text: 'While the broth heats, crack the eggs into a small bowl and beat them lightly with a fork until you see no streaks of white.',
+      uses: [{ ref: 'eggs' }],
+      whileWaiting: true,
+      tip: 'A measuring cup with a spout makes the pouring easier.',
+    },
+    {
+      id: 'almost-boil',
+      section: 'Soup',
+      title: 'Heat until almost boiling',
+      text: 'Keep heating the broth until just before it boils.',
+      tip: 'Look for steam and small bubbles around the edge. Taste it now, and add more seasoning if you like.',
+    },
+    {
+      id: 'swirl',
+      section: 'Soup',
+      title: 'Swirl and pour in the egg',
+      text: 'Stir the broth in one direction to get it moving around the pan. While it swirls, pour the egg in slowly, in a steady stream.',
+      uses: [{ ref: 'eggs' }],
+      tip: 'A thin stream makes soft ribbons. Pouring it all at once makes one big clump.',
+    },
+    {
+      id: 'simmer',
+      section: 'Soup',
+      title: 'Simmer and serve',
+      text: 'Let the soup simmer for 1 minute more, until the egg is set. Serve it hot.',
+      timers: [SIMMER],
+    },
+  ],
+  quickSteps: [
+    {
+      id: 'quick-heat',
+      section: 'Soup',
+      title: 'Heat and season',
+      text: 'Heat the broth over medium with the seasoning, chives and food coloring until just before boiling. Beat the eggs meanwhile.',
+      uses: [{ ref: 'broth' }, { ref: 'seasoning' }, { ref: 'chives' }, { ref: 'color' }, { ref: 'eggs' }],
+    },
+    {
+      id: 'quick-egg',
+      section: 'Soup',
+      title: 'Add the egg',
+      text: 'Stir the broth to get it swirling, pour the egg in slowly in a steady stream, simmer 1 minute, and serve.',
+      timers: [SIMMER],
+    },
+  ],
+  notes: ['Leftovers: refrigerate and eat within 3 days. Reheat gently.'],
+};

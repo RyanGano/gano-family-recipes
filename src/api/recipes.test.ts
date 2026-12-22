@@ -368,6 +368,20 @@ describe('quick steps and altitude', () => {
 });
 
 describe('recipe choices', () => {
+  it('hides the meat choice and the filling when potstickers come from the freezer', () => {
+    const potstickers = allRecipes.find((r) => r.slug === 'potstickers')!;
+    const cook = (picks: Record<string, string>) => {
+      const r = applyPicks(potstickers, picks);
+      return { ingredients: r.ingredients.map((i) => i.id), steps: r.steps.map((s) => s.id) };
+    };
+    expect(cook({ meat: 'chicken' }).ingredients).toContain('chicken');
+    expect(cook({ meat: 'chicken' }).ingredients).not.toContain('pork');
+    expect(cook({ from: 'freezer', meat: 'chicken' })).toEqual({
+      ingredients: ['frozen', 'oil', 'water', 'dip'],
+      steps: ['pan', 'water', 'cover-frozen', 'crisp'],
+    });
+  });
+
   it('only tags ingredients and steps with choices and options that exist', () => {
     for (const r of allRecipes) {
       for (const x of [...r.ingredients, ...r.steps]) {

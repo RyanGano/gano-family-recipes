@@ -12,14 +12,15 @@ export const parsePicks = (raw: unknown): Picks | undefined =>
 /** The cook's choices for a recipe (which frosting, ...); remembered per recipe. */
 export const usePicks = (slug: string) => useStored<Picks>(`picks.${slug}`, parsePicks, {});
 
-/** The option in effect for each of the recipe's choices. */
+/** The option in effect for each of the recipe's choices; one that isn't offered (`Choice.when`) is left out. */
 export function resolvePicks(recipe: Recipe, picks: Picks): Picks {
-  return Object.fromEntries(
-    (recipe.choices ?? []).map((c) => {
-      const has = (id: string | undefined) => id !== undefined && c.options.some((o) => o.id === id);
-      return [c.id, has(picks[c.id]) ? picks[c.id] : has(c.default) ? c.default! : c.options[0].id];
-    }),
-  );
+  const chosen: Picks = {};
+  for (const c of recipe.choices ?? []) {
+    if (c.when && chosen[c.when.choice] !== c.when.option) continue;
+    const has = (id: string | undefined) => id !== undefined && c.options.some((o) => o.id === id);
+    chosen[c.id] = has(picks[c.id]) ? picks[c.id] : has(c.default) ? c.default! : c.options[0].id;
+  }
+  return chosen;
 }
 
 /** The recipe as the cook will make it: only the ingredients and steps for the picked options. */

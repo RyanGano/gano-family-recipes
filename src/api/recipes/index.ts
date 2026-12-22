@@ -15,6 +15,7 @@ import { cranberryWhiteChocolateBars } from './cranberry-white-chocolate-bars';
 import { creamCheeseFrosting } from './cream-cheese-frosting';
 import { creamCheeseMints } from './cream-cheese-mints';
 import { firstSourdoughLoaf } from './first-sourdough-loaf';
+import { eggFlowerSoup } from './egg-flower-soup';
 import { friedRice } from './fried-rice';
 import { gingersnapCookies } from './gingersnap-cookies';
 import { gooeyCaramelPopcorn } from './gooey-caramel-popcorn';
@@ -27,6 +28,7 @@ import { orangeTwists } from './orange-twists';
 import { panFriedFish } from './pan-fried-fish';
 import { pancakes } from './pancakes';
 import { peppermintBars } from './peppermint-bars';
+import { potstickers } from './potstickers';
 import { redPastaSauce } from './red-pasta-sauce';
 import { sourdoughStarter } from './sourdough-starter';
 import { stirFry } from './stir-fry';
@@ -37,4 +39,4 @@ import { waffles } from './waffles';
 import { whiteButtercreamFrosting } from './white-buttercream-frosting';
 
 /** Every recipe in the box. Add new recipes here. */
-export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini];
+export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini, eggFlowerSoup, potstickers];

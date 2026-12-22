@@ -36,6 +36,11 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
       say(`Ingredient "${i.id}" has the same name and singular ("${i.name}"). The name is the plural, shown for every amount but 1: "2 ${i.name}" reads wrong.`);
     }
   }
+  (recipe.choices ?? []).forEach((c, n) => {
+    if (!c.when) return;
+    const on = recipe.choices!.slice(0, n).find((x) => x.id === c.when!.choice);
+    if (!on?.options.some((o) => o.id === c.when!.option)) say(`Choice "${c.id}" is only offered for "${c.when.choice}: ${c.when.option}", which isn't an option of an earlier choice.`);
+  });
   const quick = recipe.quickSteps ?? [];
   if (!quick.length) say('The recipe has no quick steps (quickSteps) for an experienced cook.');
   for (const id of duplicates(quick.map((s) => s.id))) say(`Two quick steps share the id "${id}".`);
