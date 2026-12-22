@@ -24,11 +24,11 @@ export const pushApi = {
  */
 const SENDER_OFF_KEY = 'share.senderPushOff';
 
-function isIos(): boolean {
+export function isIos(): boolean {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-function isInstalled(): boolean {
+export function isInstalled(): boolean {
   return window.matchMedia?.('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true);
 }
 
@@ -153,7 +153,7 @@ export interface AdminPush {
   unsubscribePush: (endpoint: string) => Promise<void>;
 }
 
-async function currentEndpoint(): Promise<string | undefined> {
+export async function currentEndpoint(): Promise<string | undefined> {
   const registration = await navigator.serviceWorker.getRegistration('/');
   return (await registration?.pushManager.getSubscription())?.endpoint;
 }

@@ -196,6 +196,19 @@ export function currentUser(): ShareUser | null {
   return null;
 }
 
+/** Keeps the identity another device's code gave this one. */
+export const saveUser = (user: ShareUser) => localStorage.setItem(USER_KEY, JSON.stringify(user));
+
+/**
+ * The API no longer knows this browser's token: another device signed it out. The identity is put
+ * aside, not deleted, so sending something starts a new one and a mistake could still be undone.
+ */
+function putUserAside(token: string): void {
+  if (currentUser()?.token !== token) return;
+  localStorage.setItem(`${USER_KEY}.signedOut`, localStorage.getItem(USER_KEY)!);
+  localStorage.removeItem(USER_KEY);
+}
+
 /** The user for this browser, made on first use with the name they gave, renamed if it changed. */
 export async function ensureUser(name: string): Promise<ShareUser> {
   const existing = currentUser();
@@ -257,6 +270,10 @@ export async function call<T>(method: string, path: string, body?: unknown, auth
       title = problem.title ?? title;
     } catch {
       if (response.status === 429) title = 'Too many tries. Wait a few minutes.';
+    }
+    if (user && response.status === 401 && reason === 'no-user') {
+      putUserAside(user.token);
+      title = 'This device was signed out from another one. To get your recipes back, open Settings and choose “I have a code”.';
     }
     throw new ApiError(response.status, reason, title);
   }
@@ -350,6 +367,10 @@ export const adminApi = (token: () => Promise<string>) => {
       unhide: (id: string) => call<void>('POST', `/api/admin/meals/${id}/unhide`, undefined, auth),
     },
     preapproved: () => call<PreapprovedSender[]>('GET', '/api/admin/recipe-senders/preapproved', undefined, auth),
+    /** Everyone who sent something in, the latest first. */
+    senders: () => call<RecipeSender[]>('GET', '/api/admin/recipe-senders', undefined, auth),
+    /** A code that puts this person's recipes on a new device, for when they don't have the old one. Good for a day. */
+    deviceCode: (ownerId: string) => call<{ code: string; expiresAt: string }>('POST', `/api/admin/recipe-senders/${ownerId}/device-code`, undefined, auth),
     /** Covers what they send from now on; anything already waiting still waits. */
     setPreapproved: (ownerId: string, on: boolean) =>
       call<void>(on ? 'PUT' : 'DELETE', `/api/admin/recipe-senders/${ownerId}/preapproved`, undefined, auth),
@@ -358,4 +379,13 @@ export const adminApi = (token: () => Promise<string>) => {
     unsubscribePush: (endpoint: string) => call<void>('DELETE', '/api/admin/push', { endpoint }, auth),
   };
 };
+/** Someone who sent something in, with what they sent, since names repeat. */
+export interface RecipeSender {
+  id: string;
+  name: string;
+  titles: string[];
+  photos: number;
+  lastSent: string;
+}
+
 export type AdminApi = ReturnType<typeof adminApi>;

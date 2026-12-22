@@ -16,6 +16,9 @@ import { useEffect, useState } from 'react';
  *   /share/<id>                a recipe sent in: whatever step it is at
  *   /share/<id>/cook/<n>       its draft in cook mode
  *   /settings                  this device's settings: notices about new recipes
+ *   /move                      "Bring your recipes here": type the code another device shows
+ *   /move/show                 show that code, on the device that has the recipes
+ *   /move/<code>               the same code, scanned: whose recipes they are, and add them
  *   /mine                      "My recipes": recipes and meals sent in
  *   /admin                     the admin's recipe inbox
  *   /admin/meal/<id>           the admin's review of one meal
@@ -37,6 +40,8 @@ export type Route =
   | { kind: 'share-cook'; id: string; step: number }
   | { kind: 'mine' }
   | { kind: 'settings' }
+  | { kind: 'move'; code?: string }
+  | { kind: 'move-show' }
   | { kind: 'admin' }
   | { kind: 'admin-item'; id: string }
   | { kind: 'admin-meal'; id: string }
@@ -91,6 +96,11 @@ export function parseRoute(path: string): Route {
   }
   if (parts[0] === 'mine') return { kind: 'mine' };
   if (parts[0] === 'settings') return { kind: 'settings' };
+  if (parts[0] === 'move') {
+    // Codes are 8 characters, so "show" is never one.
+    if (parts[1] === 'show') return { kind: 'move-show' };
+    return parts[1] ? { kind: 'move', code: parts[1] } : { kind: 'move' };
+  }
   if (parts[0] === 'admin') {
     if (!parts[1]) return { kind: 'admin' };
     if (parts[1] === 'meal' && parts[2]) return { kind: 'admin-meal', id: parts[2] };
@@ -130,6 +140,10 @@ export function href(route: Route): string {
       return '/mine';
     case 'settings':
       return '/settings';
+    case 'move':
+      return route.code ? `/move/${encodeURIComponent(route.code)}` : '/move';
+    case 'move-show':
+      return '/move/show';
     case 'admin':
       return '/admin';
     case 'admin-meal':

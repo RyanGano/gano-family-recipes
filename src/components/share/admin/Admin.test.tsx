@@ -78,6 +78,8 @@ function fakeApi(s: Submission, list: AdminSummary[] = [], photos: CookPhoto[] =
       unhide: vi.fn(async () => undefined),
     },
     preapproved: vi.fn(async () => [] as PreapprovedSender[]),
+    senders: vi.fn(async () => [{ id: 'u1', name: 'Jo', titles: ['Salsa', 'Pot Roast'], photos: 1, lastSent: '2026-12-01T00:00:00Z' }]),
+    deviceCode: vi.fn(async (_id: string) => ({ code: 'k7mp4xqd', expiresAt: '2026-12-02T00:00:00Z' })),
     setPreapproved: vi.fn(async (_id: string, _on: boolean) => undefined),
     unsubscribePush: vi.fn(async () => undefined),
   } satisfies AdminApi;

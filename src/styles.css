@@ -3942,3 +3942,56 @@ a.share-choice {
   margin: 6px 0 0;
   color: var(--ink-soft);
 }
+
+/* ---------- using another device ---------- */
+.move-about {
+  margin: 2px 0 0;
+}
+.move-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+.move-wide {
+  width: 100%;
+}
+.move-code {
+  font-family: var(--type);
+  font-size: 1.7rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.move-more > summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.move-more > * + * {
+  margin-top: 10px;
+}
+.move-list {
+  margin: 0;
+}
+.move-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--ink-soft);
+}
+.move-list dd {
+  margin: 0;
+  font-weight: 600;
+}
+.move-made {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+/* The Share pill is made for the wood; on a card it needs its own dark ground. */
+.share-card .share-pill {
+  background: var(--wood-dark);
+}
+.move-buttons .btn {
+  font-size: 1rem;
+}
