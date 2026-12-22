@@ -24,4 +24,5 @@ export const potstickersAndEggFlowerSoup: Meal = {
     'Fold the potstickers first. Start the broth, fry the potstickers while it heats, and add the egg to the soup last.',
     'With potstickers from the freezer, start the broth and the potstickers together.',
   ],
+  photos: [{ src: 'photos/potstickers-and-egg-flower-soup-meal.jpg', caption: 'Potstickers in soy sauce, with a bowl of egg flower soup' }],
 };
