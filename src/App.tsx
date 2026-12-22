@@ -21,6 +21,8 @@ import { AdminReview } from './components/share/admin/AdminReview';
 import { AdminMeal } from './components/share/admin/AdminMeal';
 import { AdminCook } from './components/share/admin/AdminCook';
 import { Settings } from './components/Settings';
+import { MoveHere } from './components/share/move/MoveHere';
+import { MoveShow } from './components/share/move/MoveShow';
 import { UpdateNotice } from './components/UpdateNotice';
 import { FavoriteNoticeBar } from './components/Favorites';
 import { useEffect } from 'react';
@@ -67,6 +69,8 @@ export function App() {
         {route.kind === 'share-cook' && <ShareCook id={route.id} step={route.step} />}
         {route.kind === 'mine' && <MyRecipes />}
         {route.kind === 'settings' && <Settings />}
+        {route.kind === 'move' && <MoveHere key={route.code} code={route.code} />}
+        {route.kind === 'move-show' && <MoveShow />}
         {route.kind === 'admin' && <AdminInbox />}
         {route.kind === 'admin-meal' && <AdminMeal id={route.id} />}
         {route.kind === 'admin-item' && <AdminReview id={route.id} />}

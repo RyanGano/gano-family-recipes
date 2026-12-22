@@ -5,6 +5,7 @@ import { useHandsFreeSetting } from '../lib/handsFree';
 import { href } from '../lib/route';
 import { askForMic, voiceSupported } from '../lib/voice';
 import { useWakeLock } from '../lib/wakeLock';
+import { AnotherDevice } from './share/move/AnotherDevice';
 import { ShareTop } from './share/ShareStart';
 
 /** On the lid. The word stays, on any screen: a gear alone is easy to miss. */
@@ -34,6 +35,12 @@ export function Settings() {
         <article className="index-card share-card">
           <p className="share-kicker">Notifications</p>
           <NewRecipeSwitch />
+        </article>
+      )}
+      {sharingEnabled && (
+        <article className="index-card share-card">
+          <p className="share-kicker">Your recipes</p>
+          <AnotherDevice />
         </article>
       )}
     </div>

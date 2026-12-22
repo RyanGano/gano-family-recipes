@@ -11,6 +11,7 @@ import { ShareTop } from '../ShareStart';
 import { AdminGate } from './AdminGate';
 import { MEAL_WAITING_ON } from './AdminMeal';
 import { AdminNotify } from './AdminNotify';
+import { LostDevice } from './LostDevice';
 import { PreapprovedPeople, PreapproveToggle, usePreapproved } from './Preapprove';
 
 /** What a recipe in progress is waiting on, for the inbox. */
@@ -147,6 +148,7 @@ export function Inbox({ api, name }: { api: AdminApi; name: string }) {
       </article>
       <PhotosUp api={api} />
       <PreapprovedPeople {...preapproved} />
+      <LostDevice api={api} />
     </div>
   );
 }

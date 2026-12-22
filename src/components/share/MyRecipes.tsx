@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { href } from '../../lib/route';
-import { sharingEnabled, type Stage, type SubmissionSummary } from '../../lib/share/api';
+import { currentUser, sharingEnabled, type Stage, type SubmissionSummary } from '../../lib/share/api';
 import { mealGoing, useMyMeals, type MealStage, type MealSummary } from '../../lib/share/meals';
 import { useMine } from '../../lib/share/useShare';
 import { ADMIN_NAME } from './names';
@@ -57,6 +57,15 @@ export function MyRecipes() {
         <a className="btn btn--primary btn--big" href={href({ kind: 'share-start' })}>
           ＋ Add a recipe or a meal
         </a>
+        {currentUser() ? (
+          <a className="btn" href={href({ kind: 'move-show' })}>
+            Use another device
+          </a>
+        ) : (
+          <a className="btn" href={href({ kind: 'move' })}>
+            Bring them from another device
+          </a>
+        )}
       </div>
     </div>
   );

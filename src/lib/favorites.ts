@@ -38,6 +38,11 @@ export function useFavorites(): string[] {
   return useSyncExternalStore(subscribe, () => current);
 }
 
+/** Adds the recipes hearted on another device after this one's own. */
+export function addFavorites(slugs: string[]): void {
+  save([...new Set([...current, ...slugs])]);
+}
+
 /** Save a recipe, or take it out, and say so with a notice that can undo a removal. */
 export function toggleFavorite({ slug, title }: { slug: string; title: string }): void {
   const at = current.indexOf(slug);
