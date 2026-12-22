@@ -98,4 +98,5 @@ export const eggFlowerSoup: Recipe = {
     },
   ],
   notes: ['Leftovers: refrigerate and eat within 3 days. Reheat gently.'],
+  photos: [{ src: 'photos/egg-flower-soup-bowl.jpg', caption: 'Hot and ready to eat' }],
 };
