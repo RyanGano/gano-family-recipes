@@ -51,7 +51,7 @@ export function ShareFlow({ id }: { id: string }) {
   const s = state.value;
   return (
     <div className="share-page">
-      <ShareTop title={s.title} sub={subtitle(s)} back={{ kind: 'mine' }} />
+      <ShareTop title={s.title} sub={subtitle(s)} back={s.meal ? { kind: 'share-meal', id: s.meal.id } : { kind: 'mine' }} />
       {s.stage !== 'new' && <Track submission={s} />}
       {s.meal && <ForMeal meal={s.meal} />}
       <Step submission={s} reload={reload} />

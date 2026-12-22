@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Recipe } from '../../../api/types';
-import { go, href } from '../../../lib/route';
-import { editOf, matchingRecipe, type DishEdit, type DishWay, type SentDish } from '../../../lib/share/meals';
+import { go, href, type Route } from '../../../lib/route';
+import { editOf, matchingRecipe, RECIPE_ASKS, type DishEdit, type DishWay, type SentDish } from '../../../lib/share/meals';
 import { useMine } from '../../../lib/share/useShare';
 import { Sheet } from '../../Sheet';
 import { STAGE_BADGE } from '../MyRecipes';
@@ -51,8 +51,9 @@ export function DishSheet({
     if (busy) return;
     if (!changed || (await onSave(next))) onClose();
   };
-  const addNew = async () => {
-    if (!changed || (await onSave(next))) go({ kind: 'share-dish', meal: mealId, dish: dish.id });
+  /** Saves the dish on the way to somewhere else. */
+  const leaveFor = async (route: Route) => {
+    if (!changed || (await onSave(next))) go(route);
   };
   const use = (patch: Partial<DishEdit>) => {
     setEdit({ ...edit, recipe: null, submission: null, ...patch });
@@ -66,6 +67,7 @@ export function DishSheet({
         ? { title: dish.submission.title, note: `You sent it in · ${STAGE_BADGE[dish.submission.stage].label}` }
         : { title: 'Your recipe', note: 'You sent it in' }
       : null;
+  const sent = edit.submission && !edit.recipe ? edit.submission : null;
   const done = edit.way && (!makes || chosen) && (!buys || edit.buy?.trim());
 
   return (
@@ -89,15 +91,22 @@ export function DishSheet({
           <>
             <p className="share-kicker">The recipe</p>
             {chosen ? (
-              <div className="dish-pick is-on">
-                <span>
-                  <b>{chosen.title}</b>
-                  <small>{chosen.note}</small>
-                </span>
-                <button className="link-btn" onClick={() => use({})}>
-                  Change
-                </button>
-              </div>
+              <>
+                <div className="dish-pick is-on">
+                  <span>
+                    <b>{chosen.title}</b>
+                    <small>{chosen.note}</small>
+                  </span>
+                  <button className="link-btn" onClick={() => use({})}>
+                    Change
+                  </button>
+                </div>
+                {sent && (
+                  <button className="btn" onClick={() => void leaveFor({ kind: 'share', id: sent })} disabled={busy}>
+                    {(dish.submission?.id === sent && RECIPE_ASKS[dish.submission.stage]?.cta) || 'See the recipe'} ›
+                  </button>
+                )}
+              </>
             ) : finding ? (
               <FindRecipe recipes={recipes} onPick={use} />
             ) : (
@@ -111,7 +120,7 @@ export function DishSheet({
                     <span aria-hidden>›</span>
                   </button>
                 )}
-                <button className="dish-pick" onClick={() => void addNew()} disabled={busy}>
+                <button className="dish-pick" onClick={() => void leaveFor({ kind: 'share-dish', meal: mealId, dish: dish.id })} disabled={busy}>
                   <span>
                     <b>{match ? 'Ours is different. Add it.' : 'Add our recipe'}</b>
                     <small>Photos of the card, or type it in</small>
