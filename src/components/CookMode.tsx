@@ -13,6 +13,7 @@ import { useTimers } from '../lib/timers';
 import { useCookSteps, useRecipe } from '../lib/useRecipes';
 import { liveHost, photoUrl, type RecipeHost } from '../lib/recipeHost';
 import { speak, speechSupported, stopSpeaking, useVoiceCommands, type VoiceCommand } from '../lib/voice';
+import { useHandsFree, useHandsFreeSetting } from '../lib/handsFree';
 import { isVoiceProblem, VoiceHelp } from './VoiceHelp';
 import { Amount } from './Amount';
 import { GlossaryText } from './GlossaryText';
@@ -23,7 +24,6 @@ import { applyPicks, noteText, usePicks, type Picks } from '../lib/choices';
 import { TimerTray } from './TimerTray';
 import { RoutinePanel } from './RoutinePanel';
 import { TimerNotice } from './TimerNotice';
-import { WakeToggle } from './WakeToggle';
 
 /**
  * Full-screen, one-step-at-a-time cooking.
@@ -54,6 +54,8 @@ export function DraftCookMode({ recipe, host, step, extra }: { recipe: Recipe; h
 function CookLoaded({ base, host, step, extra }: { base: Recipe; host: RecipeHost; step: number; extra?: Extra }) {
   const [picks, setPicks] = usePicks(host.key);
   const [level, setLevel] = useCookLevel();
+  // Kept here, above the steps, so tapping the mic off lasts until the cook leaves this recipe.
+  const [micOff, setMicOff] = useState(false);
   const quick = level === 'experienced' && base.quickSteps?.length ? base.quickSteps : undefined;
   const recipe = useMemo(() => applyPicks(quick ? { ...base, steps: quick } : base, picks), [base, quick, picks]);
   const screens = useCookSteps(recipe, !!quick);
@@ -68,7 +70,7 @@ function CookLoaded({ base, host, step, extra }: { base: Recipe; host: RecipeHos
         },
       }
     : undefined;
-  return <CookView recipe={recipe} host={host} screens={screens} requested={step} picks={picks} setPicks={setPicks} extra={extra} levels={levels} />;
+  return <CookView recipe={recipe} host={host} screens={screens} requested={step} picks={picks} setPicks={setPicks} extra={extra} levels={levels} micOff={micOff} setMicOff={setMicOff} />;
 }
 
 function CookView({
@@ -80,7 +82,9 @@ function CookView({
   picks,
   setPicks,
   levels,
-}: { recipe: Recipe; host: RecipeHost; screens: CookStep[]; requested: number; picks: Picks; setPicks: (p: Picks) => void; extra?: Extra; levels?: Levels }) {
+  micOff,
+  setMicOff,
+}: { recipe: Recipe; host: RecipeHost; screens: CookStep[]; requested: number; picks: Picks; setPicks: (p: Picks) => void; extra?: Extra; levels?: Levels; micOff: boolean; setMicOff: (off: boolean) => void }) {
   const total = screens.length;
   const last = total + 1;
   const index = Math.min(Math.max(requested, 0), last);
@@ -175,14 +179,21 @@ function CookView({
     [next, back, say, recipe, index, scale, startStepTimer, timers, flash],
   );
 
-  const voice = useVoiceCommands({ paused: speaking, onCommand: onVoice });
+  // Listening by itself is for cooking: not for looking over a draft, and not once it's all done.
+  const [handsFreeSetting] = useHandsFreeSetting();
+  const handsFree = handsFreeSetting && !host.draft && index <= total;
+  const voice = useVoiceCommands({ paused: speaking, onlyCommands: handsFree, onCommand: onVoice });
+  const { waiting: waitingForTap } = useHandsFree(voice, handsFree && !micOff, () => flash('Voice control couldn’t start. Tap 🎤 for help.'));
   const voiceOn = voice.status === 'listening' || voice.status === 'starting';
-  const [voiceHelpDismissed, setVoiceHelpDismissed] = useState(false);
+  const [voiceHelpDismissed, setVoiceHelpDismissed] = useState(true);
   const voiceProblem = isVoiceProblem(voice.status) && !voiceHelpDismissed ? voice.status : undefined;
 
   useEffect(() => {
-    if (voice.status === 'listening') flash('Listening. Say “next”, “back”, “repeat”, “start timer” or “stop”.');
-  }, [voice.status, flash]);
+    if (voice.status !== 'listening') return;
+    flash('Listening. Say “next”, “back”, “repeat”, “start timer” or “stop”.');
+    // Hands-free starts again by itself, so losing the mic later needs no help panel.
+    if (handsFree) setVoiceHelpDismissed(true);
+  }, [voice.status, handsFree, flash]);
 
   // Keyboard: → / space / enter = next, ← = back.
   useEffect(() => {
@@ -233,11 +244,14 @@ function CookView({
   // Called straight from the tap: phones only allow the microphone prompt during a tap.
   const toggleVoice = () => {
     if (voiceOn) {
+      setMicOff(true);
       voice.stop();
       return;
     }
     setVoiceHelpDismissed(false);
-    voice.start();
+    // Hands-free starts it as this clears, still within the tap.
+    if (handsFree && micOff) setMicOff(false);
+    else voice.start();
   };
   const toggleReadAloud = () => {
     if (readAloud) stopSpeaking();
@@ -310,6 +324,8 @@ function CookView({
           <span className="listening__dot" /> {speaking ? 'Reading…' : voice.lastHeard ? `Heard “${voice.lastHeard}”` : 'Listening…'}
         </div>
       )}
+
+      {waitingForTap && <div className="listening">Tap anywhere to start listening</div>}
 
       <div className="cook-body" ref={bodyRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="cook-card">
@@ -400,9 +416,6 @@ function CookView({
                 </li>
               ))}
             </ol>
-            <div className="sheet__foot">
-              <WakeToggle />
-            </div>
           </div>
         </div>
       )}
