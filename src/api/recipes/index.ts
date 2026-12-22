@@ -20,6 +20,7 @@ import { firstSourdoughLoaf } from './first-sourdough-loaf';
 import { eggFlowerSoup } from './egg-flower-soup';
 import { friedRice } from './fried-rice';
 import { gingersnapCookies } from './gingersnap-cookies';
+import { gnocchiChickenPotPie } from './gnocchi-chicken-pot-pie';
 import { gooeyCaramelPopcorn } from './gooey-caramel-popcorn';
 import { hamAndBaconCheesyPotatoes } from './ham-and-bacon-cheesy-potatoes';
 import { homemadeBread } from './homemade-bread';
@@ -41,4 +42,4 @@ import { waffles } from './waffles';
 import { whiteButtercreamFrosting } from './white-buttercream-frosting';
 
 /** Every recipe in the box. Add new recipes here. */
-export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini, eggFlowerSoup, potstickers, butteryRolls, creamyGarlicBaconChickenGnocchi];
+export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini, eggFlowerSoup, potstickers, butteryRolls, creamyGarlicBaconChickenGnocchi, gnocchiChickenPotPie];
