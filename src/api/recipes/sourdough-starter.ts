@@ -43,7 +43,7 @@ export const sourdoughStarter: Recipe = {
     readySigns: [
       'It doubles (twice as high as the rubber band) within about 4 to 8 hours of a feeding, three feedings in a row.',
       'It has bubbles all the way through, not just on top.',
-      'It smells pleasantly sour, yeasty or a little fruity, not rotten.',
+      'It smells pleasantly tangy like yogurt, yeasty like bread dough, or a little fruity, not rotten.',
     ],
     progress: {
       question: 'Since the last feeding, how much did it rise?',
@@ -115,9 +115,17 @@ export const sourdoughStarter: Recipe = {
     {
       id: 'look',
       section: 'Starter',
-      title: 'Look, check and sniff',
-      text: 'Before you feed it, look for bubbles, see whether it rose above the rubber band (or left a line on the glass where it rose and fell), and give it a sniff.',
+      title: 'Look for bubbles and rise',
+      text: 'Before you feed it, look for bubbles, and see whether it rose above the rubber band (or left a line on the glass where it rose and fell).',
       tip: 'A burst of bubbles on day 2 or 3, then a few quiet days, is normal: bacteria cause that first burst, and the yeast takes longer. Keep feeding. Gray liquid on top is hooch: pour it off. Fuzzy mold or pink or orange streaks mean throwing the whole starter out.',
+      when: FEED,
+    },
+    {
+      id: 'sniff',
+      section: 'Starter',
+      title: 'Give it a sniff',
+      text: 'Good smells are tangy like yogurt, yeasty like bread dough or beer, or a little fruity. In the first few days it may smell only of wet flour, or stink like old cheese or sour milk. That is normal and fades as you keep feeding it.',
+      tip: 'A sharp smell like vinegar, alcohol or nail polish remover means it is hungry: feed it as usual. If it still smells rotten after two weeks of daily feeding, start over.',
       when: FEED,
     },
     {
@@ -168,7 +176,7 @@ export const sourdoughStarter: Recipe = {
       id: 'quick-feed',
       section: 'Starter',
       title: 'Feed it',
-      text: 'Check for bubbles, rise and smell. Keep the starter shown and discard the rest, then stir in the water and flour until smooth. Scrape down, cover loosely, move the rubber band to the new level, and leave it at room temperature until tomorrow.',
+      text: 'Check for bubbles, rise and smell: tangy, yeasty or fruity is good, a stink in the first few days is normal, and sharp like vinegar or nail polish remover means it is hungry. Keep the starter shown and discard the rest, then stir in the water and flour until smooth. Scrape down, cover loosely, move the rubber band to the new level, and leave it at room temperature until tomorrow.',
       uses: [{ ref: 'keep' }, { ref: 'water' }, { ref: 'flour' }],
       timers: [RISE_CHECK],
       when: FEED,
