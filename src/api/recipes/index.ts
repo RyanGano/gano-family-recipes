@@ -20,6 +20,7 @@ import { creamyGarlicBaconChickenGnocchi } from './creamy-garlic-bacon-chicken-g
 import { firstSourdoughLoaf } from './first-sourdough-loaf';
 import { eggFlowerSoup } from './egg-flower-soup';
 import { friedRice } from './fried-rice';
+import { garlicParmesanButterRolls } from './garlic-parmesan-butter-rolls';
 import { gingersnapCookies } from './gingersnap-cookies';
 import { gnocchiChickenPotPie } from './gnocchi-chicken-pot-pie';
 import { gooeyCaramelPopcorn } from './gooey-caramel-popcorn';
@@ -44,4 +45,4 @@ import { waffles } from './waffles';
 import { whiteButtercreamFrosting } from './white-buttercream-frosting';
 
 /** Every recipe in the box. Add new recipes here. */
-export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini, eggFlowerSoup, potstickers, butteryRolls, creamyGarlicBaconChickenGnocchi, gnocchiChickenPotPie, breadsticks, spaghetti];
+export const allRecipes: Recipe[] = [breakfastPuffs, orangeTwists, cinnamonRolls, homemadeBread, creamCheeseFrosting, chocolateFrosting, creamCheeseMints, ooeyGooeyButterCake, chocolateChipScones, whiteButtercreamFrosting, sugarCookies, redPastaSauce, homemadePastaNoodles, tripleLayerBrownies, chocolateChipCookies, gooeyCaramelPopcorn, chocolateCrinkleCookies, chocolateFudge, gingersnapCookies, noBakeCookies, peppermintBars, caramelPopcorn, cranberryWhiteChocolateBars, hamAndBaconCheesyPotatoes, sourdoughStarter, firstSourdoughLoaf, waffles, pancakes, panFriedFish, stirFry, friedRice, tortillas, bananaBread, almondFrosting, baconWrappedShrimp, chickenBroccoliTortellini, eggFlowerSoup, potstickers, butteryRolls, creamyGarlicBaconChickenGnocchi, gnocchiChickenPotPie, breadsticks, spaghetti, garlicParmesanButterRolls];
