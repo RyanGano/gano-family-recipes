@@ -1,3 +1,4 @@
+import { same } from '../../api/basedOn';
 import type { Ingredient, Recipe, Step } from '../../api/types';
 
 export interface Pair<T> {
@@ -16,8 +17,6 @@ export interface RecipeChanges {
   /** The experienced cook's screens (`quickSteps`), compared the same way as `steps`. */
   quickSteps: Pair<Step>[];
 }
-
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Pairs items by id, in the new order with removed ones after, keeping only those that differ. */
 function pairs<T extends { id: string }>(before: T[], after: T[]): Pair<T>[] {

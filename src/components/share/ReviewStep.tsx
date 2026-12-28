@@ -1,29 +1,16 @@
 import { useState } from 'react';
-import type { Step } from '../../api/types';
 import { ADMIN_NAME } from './names';
-import { formatTimerLength } from '../../lib/format';
 import { href } from '../../lib/route';
 import { share, type Submission } from '../../lib/share/api';
 import { readNotes, writeNotes, type ReviewNotes } from '../../lib/share/drafts';
 import { useAction } from '../../lib/share/useShare';
 import { useLiveRecipes } from '../../api';
 import { WhatChanged } from './admin/WhatChanged';
+import { AlsoChanges } from './AlsoChanges';
+import { stepTags } from './stepTags';
 
 /** The newest draft's message id: notes made on an older draft don't carry over. */
 export const draftKey = (s: Submission) => String([...s.messages].reverse().find((m) => m.kind === 'draft')?.id ?? 0);
-
-/** Short tags for what a step does on the phone: heat, timers, checklist, tip. */
-export function stepTags(step: Step): string[] {
-  const tags: string[] = [];
-  if (step.temperature) tags.push(`🌡 ${step.temperature.degrees}°${step.temperature.unit}`);
-  for (const t of step.timers ?? []) tags.push(`⏱ ${formatTimerLength(t)}`);
-  if (step.checklist?.length) tags.push('✓ checklist');
-  if (step.whileWaiting) tags.push('while you wait');
-  if (step.nightBefore) tags.push('night before');
-  if (step.warning) tags.push('warning');
-  if (step.tip) tags.push('tip');
-  return tags;
-}
 
 /** Step 4: every cook-mode screen of the draft, to mark right or to note what's off. */
 export function ReviewStep({ submission: s, reload }: { submission: Submission; reload: () => Promise<void> }) {
@@ -78,6 +65,7 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
   return (
     <>
       {live && <WhatChanged before={live} after={recipe} screens={false} title="What's changing" />}
+      {live && box && <AlsoChanges before={live} after={recipe} box={box} />}
       <article className="index-card share-card">
         <a className="btn btn--sage btn--big" href={href({ kind: 'share-cook', id: s.id, step: 0 })}>
           ▶ Try it in cook mode

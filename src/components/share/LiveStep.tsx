@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { href } from '../../lib/route';
 import { share, type Submission } from '../../lib/share/api';
 import { useAction } from '../../lib/share/useShare';
+import { MayAlsoChange } from './AlsoChanges';
 import { ADMIN_NAME } from './names';
 
 /** It's in the box: open it, share it, add another, or ask for a change. */
@@ -52,6 +53,7 @@ export function LiveStep({ submission: s, reload }: { submission: Submission; re
               <span>What should change?</span>
               <textarea className="field__input" rows={3} maxLength={1000} value={change} onChange={(e) => setChange(e.target.value)} placeholder="It's 2 cans of soup, not 1." autoFocus />
             </label>
+            <MayAlsoChange slug={slug} />
             <p className="share-muted">
               We'll draft the fix, you check it, and {s.ownerPreapproved ? 'then it changes in the box.' : `it goes to ${ADMIN_NAME} again before it changes in the box.`}
             </p>

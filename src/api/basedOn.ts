@@ -143,7 +143,7 @@ function withoutEmpty(o: Record<string, unknown>): Record<string, unknown> {
 }
 
 /** Equal whatever order the fields are in, so a reordered draft doesn't count as a change. */
-function same(a: unknown, b: unknown): boolean {
+export function same(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
   const [x, y] = [a, b].map((o) => withUndefinedOut(o as Record<string, unknown>));

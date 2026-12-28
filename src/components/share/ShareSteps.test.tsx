@@ -30,6 +30,7 @@ const { ReadingStep } = await import('./ReadingStep');
 const { PhotoStep } = await import('./PhotoStep');
 const { ShareStart } = await import('./ShareStart');
 const { ReviewStep } = await import('./ReviewStep');
+const { LiveStep } = await import('./LiveStep');
 const { Stopped } = await import('./ShareFlow');
 const { allRecipes } = await import('../../api/recipes');
 const { setRecipeSource } = await import('../../api');
@@ -230,6 +231,28 @@ describe('review', () => {
     fireEvent.change(screen.getByPlaceholderText(/A note about the whole recipe/), { target: { value: 'Use butter instead.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Ask for changes' }));
     await waitFor(() => expect(review).toHaveBeenCalledWith('abc123', { send: false, notes: [{ step: '', note: 'Use butter instead.' }], filled: [] }));
+  });
+
+  it('shows what a change to Buttery Rolls does to the recipe based on it', async () => {
+    const rolls = structuredClone(allRecipes.find((r) => r.slug === 'buttery-rolls')!);
+    rolls.steps.find((x) => x.id === 'shape')!.text = 'Roll them tight.';
+    rolls.steps.find((x) => x.id === 'rise-1')!.text = 'Cover with plastic wrap for about 1 hour.';
+    render(<ReviewStep submission={submission({ stage: 'review', isChange: true, liveSlug: rolls.slug, draft: rolls, changed: ['shape', 'rise-1'] })} reload={reload} />);
+    const card = (await screen.findByRole('heading', { name: 'Also changes Garlic Parmesan Butter Rolls' })).closest('article')!;
+    expect([...card.querySelectorAll('.plain-list li')].map((li) => li.textContent)).toEqual(['Shape the rolls']);
+    expect(card.querySelector('.also-changes__keeps')!.textContent).toContain('1 to 1½ hours');
+  });
+
+  it('says nothing about other recipes when none is based on the one changing', async () => {
+    render(<ReviewStep submission={change} reload={reload} />);
+    await screen.findByRole('heading', { name: "What's changing" });
+    expect(document.querySelector('.also-changes')).toBeNull();
+  });
+
+  it('says which recipes a change may reach while it is being asked for', async () => {
+    render(<LiveStep submission={submission({ stage: 'live', liveSlug: 'buttery-rolls' })} reload={reload} />);
+    fireEvent.click(screen.getByRole('button', { name: /Ask for a change/ }));
+    expect(await screen.findByText('Garlic Parmesan Butter Rolls')).toBeTruthy();
   });
 
   it('puts a pre-approved sender\'s recipe or change in the box, with no stop at the admin', () => {

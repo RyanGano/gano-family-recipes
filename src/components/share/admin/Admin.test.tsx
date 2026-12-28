@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { allRecipes } from '../../../api/recipes';
 import type { Recipe } from '../../../api/types';
 import type { AdminApi, AdminSummary, CookPhoto, PreapprovedSender, Submission } from '../../../lib/share/api';
 import type { AdminMealSummary, SentMeal } from '../../../lib/share/meals';
@@ -212,6 +213,15 @@ describe('review desk', () => {
     expect(screen.getAllByText('Betty Crocker Cookbook').length).toBeGreaterThan(0);
   });
 
+  it('fails a check when a change takes away a step a recipe based on it needs', async () => {
+    const rolls = structuredClone(allRecipes.find((r) => r.slug === 'buttery-rolls')!);
+    rolls.steps = rolls.steps.filter((x) => x.id !== 'rise-1');
+    wrap(<Desk api={fakeApi(submission({ isChange: true, liveSlug: rolls.slug, draft: rolls }))} id="abc123" />);
+    expect(await screen.findByText(/Doesn't fit Garlic Parmesan Butter Rolls, which is based on this/)).toBeTruthy();
+    const why = screen.getByRole('heading', { name: "Doesn't fit Garlic Parmesan Butter Rolls" }).closest('article')!;
+    expect(why.textContent).toContain('"rise-1"');
+  });
+
   it('flags a title already in the box', async () => {
     wrap(<Desk api={fakeApi(submission({ draft: { ...draft, title: 'Breakfast Puffs' } }))} id="abc123" />);
     expect(await screen.findByText(/The box already has "Breakfast Puffs"/)).toBeTruthy();
@@ -347,7 +357,6 @@ describe('pre-approving a sender', () => {
 
 describe('what changed', () => {
   it('opens on the change, old beside new, for a change to a live recipe', async () => {
-    const { allRecipes } = await import('../../../api/recipes');
     const live = allRecipes.find((r) => r.slug === 'red-pasta-sauce')!;
     const fixed = { ...live, steps: live.steps.map((s, i) => (i === 0 ? { ...s, text: 'A brand new first step.' } : s)) };
     wrap(<Desk api={fakeApi(submission({ isChange: true, liveSlug: live.slug, draft: fixed, title: live.title }))} id="abc123" />);

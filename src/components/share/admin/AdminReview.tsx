@@ -13,6 +13,8 @@ import { STAGE_BADGE } from '../MyRecipes';
 import { AdminGate } from './AdminGate';
 import { WAITING_ON } from './AdminInbox';
 import { PreapproveToggle } from './Preapprove';
+import { reachOf } from '../../../lib/share/reach';
+import { AlsoChanges } from '../AlsoChanges';
 import { WhatChanged } from './WhatChanged';
 
 export const CATEGORIES: Category[] = ['Breakfast', 'Breads', 'Mains', 'Sides', 'Soups', 'Salads', 'Desserts', 'Cookies', 'Drinks', 'Snacks', 'Holiday'];
@@ -46,10 +48,17 @@ export function useAdminSubmission(api: AdminApi, id: string): [Remote<Submissio
 export function reviewChecks(recipe: Recipe, s: Submission, live: Recipe[]): { ok: boolean; text: string }[] {
   const box = live.filter((r) => r.slug !== s.liveSlug);
   const problems = validateRecipe(recipe, box);
+  const before = s.liveSlug ? live.find((r) => r.slug === s.liveSlug) : undefined;
+  const reach = before ? reachOf(before, recipe, live) : [];
   const sameTitle = box.find((r) => r.title.trim().toLowerCase() === recipe.title.trim().toLowerCase());
   return [
     problems.length ? { ok: false, text: `Recipe checks: ${problems.join(' ')}` } : { ok: true, text: 'Recipe checks pass (ingredients used, timers valid)' },
     sameTitle ? { ok: false, text: `The box already has "${sameTitle.title}".` } : { ok: true, text: 'Not a duplicate of a recipe in the box' },
+    ...reach.map((r) =>
+      r.problems.length
+        ? { ok: false, text: `Doesn't fit ${r.recipe.title}, which is based on this. The changes above say why.` }
+        : { ok: true, text: `Fits ${r.recipe.title}, which is based on this` },
+    ),
     s.flags.length ? { ok: false, text: `Food safety: ${s.flags.join(' ')}` } : { ok: true, text: 'Food safety: no concerns flagged' },
   ];
 }
@@ -173,7 +182,10 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
                 </button>
               </div>
               {view === 'changes' && live && s.draft ? (
-                <WhatChanged before={live} after={s.draft} />
+                <>
+                  <WhatChanged before={live} after={s.draft} />
+                  <AlsoChanges before={live} after={s.draft} box={box} details />
+                </>
               ) : view === 'card' ? (
                 <div className="admin-draft-card">
                   <DraftRecipeCard recipe={recipe} host={host} />
