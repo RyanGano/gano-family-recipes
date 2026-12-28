@@ -1,15 +1,22 @@
 import type { Ingredient, Recipe, Step } from '../../../api/types';
 import { recipeChanges, type Pair } from '../../../lib/share/diff';
 import { stepTags } from '../stepTags';
-import { formatAmount, formatUnit } from '../../../lib/format';
+import { ingredientLine } from '../../../lib/share/ingredientLine';
 import { noteText } from '../../../lib/choices';
+
+type Cols = [string, string];
+/** Fields about the recipe itself, which a version never shares. */
+const ABOUT = new Set(['slug', 'title', 'from', 'source', 'story', 'goesWith']);
 
 /**
  * A change to a live recipe, old beside new: the card's fields, the ingredients, and each screen that
- * differs. `screens={false}` leaves the screens out, for a page that lists them itself.
+ * differs. `screens={false}` leaves the screens out, for a page that lists them itself. `versionOf`
+ * is for a new recipe beside the one it's based on: its name and story aren't differences.
  */
-export function WhatChanged({ before, after, screens = true, title = 'What changed from the live recipe' }: { before: Recipe; after: Recipe; screens?: boolean; title?: string }) {
-  const all = recipeChanges(before, after);
+export function WhatChanged({ before, after, screens = true, title = 'What changed from the live recipe', versionOf }: { before: Recipe; after: Recipe; screens?: boolean; title?: string; versionOf?: string }) {
+  const every = recipeChanges(before, after);
+  const all = versionOf ? { ...every, fields: every.fields.filter((p) => !ABOUT.has(p.id)) } : every;
+  const cols: Cols = versionOf ? [versionOf, 'This version'] : ['Live now', 'After the change'];
   const changes = screens ? all : { ...all, steps: [], quickSteps: [] };
   if (!screens && !changes.fields.length && !changes.ingredients.length) return null;
   const none = !changes.fields.length && !changes.ingredients.length && !changes.steps.length && !changes.quickSteps.length;
@@ -18,30 +25,30 @@ export function WhatChanged({ before, after, screens = true, title = 'What chang
       <h2 className="admin-panel__head">{title}</h2>
       {none && <p className="share-muted">Nothing on the card or in the steps changed.</p>}
       {changes.fields.length > 0 && (
-        <Section title="On the card">
+        <Section cols={cols} title="On the card">
           {changes.fields.map((p) => (
             <Row key={p.id} label={p.id} pair={p} show={(v) => <span>{field(v)}</span>} />
           ))}
         </Section>
       )}
       {changes.ingredients.length > 0 && (
-        <Section title="Ingredients">
+        <Section cols={cols} title="Ingredients">
           {changes.ingredients.map((p) => (
             <Row key={p.id} label={(p.after ?? p.before)?.name ?? p.id} pair={p} show={(i: Ingredient) => <span>{ingredientLine(i)}</span>} />
           ))}
         </Section>
       )}
-      <Screens title="Screens" changes={changes.steps} before={before.steps} after={after.steps} />
-      <Screens title="Quick screens (I know my way around)" changes={changes.quickSteps} before={before.quickSteps ?? []} after={after.quickSteps ?? []} />
+      <Screens cols={cols} title="Screens" changes={changes.steps} before={before.steps} after={after.steps} />
+      <Screens cols={cols} title="Quick screens (I know my way around)" changes={changes.quickSteps} before={before.quickSteps ?? []} after={after.quickSteps ?? []} />
     </article>
   );
 }
 
-function Screens({ title, changes, before, after }: { title: string; changes: Pair<Step>[]; before: Step[]; after: Step[] }) {
+function Screens({ cols, title, changes, before, after }: { cols: Cols; title: string; changes: Pair<Step>[]; before: Step[]; after: Step[] }) {
   if (!changes.length) return null;
   const number = (list: Step[], id: string) => list.findIndex((x) => x.id === id) + 1;
   return (
-    <Section title={title}>
+    <Section cols={cols} title={title}>
       {changes.map((p) => (
         <Row
           key={p.id}
@@ -61,13 +68,13 @@ function Screens({ title, changes, before, after }: { title: string; changes: Pa
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ cols, title, children }: { cols: Cols; title: string; children: React.ReactNode }) {
   return (
     <section className="admin-changes__section">
       <h3>{title}</h3>
       <div className="admin-changes__grid">
-        <span className="admin-changes__col">Live now</span>
-        <span className="admin-changes__col">After the change</span>
+        <span className="admin-changes__col">{cols[0]}</span>
+        <span className="admin-changes__col">{cols[1]}</span>
         {children}
       </div>
     </section>
@@ -82,12 +89,6 @@ function Row<T>({ label, pair, show }: { label: string; pair: Pair<T>; show: (v:
       <div className={`admin-changes__new ${pair.after ? '' : 'is-empty'}`}>{pair.after ? show(pair.after) : 'Removed'}</div>
     </>
   );
-}
-
-export function ingredientLine(i: Ingredient): string {
-  const amount = i.quantity === undefined ? '' : `${formatAmount(i.quantity)}${i.maxQuantity ? `–${formatAmount(i.maxQuantity)}` : ''} `;
-  const unit = i.unit ? `${formatUnit(i.unit, i.maxQuantity ?? i.quantity ?? 1)} ` : '';
-  return `${amount}${unit}${i.name}${i.note ? `, ${i.note}` : ''}`;
 }
 
 function field(v: unknown): string {

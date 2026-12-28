@@ -208,6 +208,36 @@ node scripts/validate-draft.mjs draft.json --replaces <liveSlug>   # a change to
 Then `node agent/api.mjs draft <id> draft.json`. A `409 slug-taken` means another recipe sent
 in has that slug: pick another.
 
+## Versions of a recipe in the box
+
+A submission with `basedOn` is the sender's own version of that recipe. `sourceText` says only
+what's different: their own words, ingredients swapped, added or left out, and notes on steps.
+Everything they don't mention stays as it is in the first recipe.
+
+- **Start from** `node scripts/live-recipe.mjs <basedOn> --new-version > recipe.json`. It has all
+  the shared parts and `baseThen`, the first recipe as it is now. Fill in `slug` and `title`, add
+  `story` when they sent one, and make the changes.
+- **Leave every other step, ingredient and quick step word for word, with its id.** Those keep
+  following the first recipe, so its later fixes reach this one. Don't improve them here: suggest
+  it in `notes`. A changed step keeps its id; a new one gets a new id.
+- **Follow a change all the way through**: `uses`, `choices`, timers, times, equipment, yield,
+  tags and `quickSteps`. The starter copies the first recipe's `notes`: keep the ones that are
+  still true, since notes don't follow the first recipe.
+- **Ask only about the changes**, and only what you can't work out: how much garlic, when it goes
+  in, whether the rise takes longer. Usually none, at most 3. `filled` lists only answers about
+  the changes.
+- **A whole recipe pasted in** is what they make: compare it with the first recipe and change only
+  what really differs. Different words for the same thing aren't a difference.
+- **Not really a version** (another dish, or hardly a step the same): write it all the same, and
+  say so in `notes` for Ryan.
+- **`basedOn` missing from the box, or itself based on another**: say so in `notes`, and `ask` the
+  sender which recipe they meant.
+- **On `revising`, keep the draft's `baseThen` exactly as it is**, and edit that draft. It is how
+  the publish step tells the sender's words from old words of the first recipe. If Ryan sends it
+  back because it no longer fits, start again from `--new-version` and make the changes anew.
+
+`validate-draft.mjs` checks that the version fits the first recipe.
+
 ## revising: apply the notes
 
 Read the newest messages after your last `draft`:
@@ -225,7 +255,7 @@ Read the newest messages after your last `draft`:
   it's really a different recipe (another dish, or most of the steps rewritten), `decline`
   kindly and point them to "Add your family's recipe" on the box; the live recipe stays as it
   was. Check the draft with `--replaces <liveSlug>`.
-  - **Recipes based on another** (`basedOn` in live.json): keep `basedOn` and post the whole recipe
+  - **Recipes based on another** (`basedOn` in live.json): keep `basedOn` and `baseThen` and post the whole recipe
     as usual. The importer saves only what differs from the first recipe, so leave every step you
     weren't asked about word for word.
   - **Recipes others are based on** (`grep -l "basedOn(" src/api/recipes/*.ts` finds them): the

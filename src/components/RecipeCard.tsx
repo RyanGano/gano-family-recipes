@@ -11,6 +11,7 @@ import { hasPlanAhead, PlanAhead } from './PlanAhead';
 import { RecipeLink } from './RecipeLink';
 import { ownLines } from '../api/basedOn';
 import { BasedOn } from './BasedOn';
+import { sharingEnabled } from '../lib/share/api';
 import { GoesWith } from './GoesWith';
 import { PartOfMeals } from './MealCard';
 import { SubstituteButton } from './SubstituteButton';
@@ -167,6 +168,11 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
             <button type="button" className="btn btn--ghost" onClick={() => setShowingQr(true)}>
               ▦ Show QR code
             </button>
+            {sharingEnabled && !recipe.basedOn && (
+              <a className="btn btn--ghost" href={href({ kind: 'share-version', base: recipe.slug })}>
+                ✎ Make your own version
+              </a>
+            )}
           </div>
         )}
 

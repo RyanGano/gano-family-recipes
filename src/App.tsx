@@ -9,6 +9,7 @@ import { TimersProvider } from './lib/timers';
 import { TimerNoticeSync } from './lib/timerNotices';
 import { WakeLockProvider } from './lib/wakeLock';
 import { ShareStart } from './components/share/ShareStart';
+import { VersionStart } from './components/share/VersionStart';
 import { AddChoice } from './components/share/meal/AddChoice';
 import { DishRecipe } from './components/share/meal/DishRecipe';
 import { MealFlow } from './components/share/meal/MealFlow';
@@ -62,6 +63,7 @@ export function App() {
         {route.kind === 'cook' && <CookMode slug={route.slug} step={route.step} />}
         {route.kind === 'share-start' && <AddChoice />}
         {route.kind === 'share-recipe' && <ShareStart />}
+        {route.kind === 'share-version' && <VersionStart base={route.base} />}
         {route.kind === 'share-meal-start' && <MealStart />}
         {route.kind === 'share-meal' && <MealFlow key={route.id} id={route.id} dish={route.dish} />}
         {route.kind === 'share-dish' && <DishRecipe key={route.dish} mealId={route.meal} dishId={route.dish} />}

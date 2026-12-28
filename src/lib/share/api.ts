@@ -1,4 +1,4 @@
-import type { AlsoChange } from '../../api/basedOn';
+import type { AlsoChange, Drafted } from '../../api/basedOn';
 import type { Meal, Recipe } from '../../api/types';
 import type { AdminMealSummary, SentMeal } from './meals';
 
@@ -84,7 +84,7 @@ export interface Submission {
   transcript?: { text: string; unclear: { text: string; guesses: string[] }[] } | null;
   openQuestions: Question[];
   /** `alsoChange` is on a change that also rewrites what a recipe based on this one words its own way. */
-  draft?: (Recipe & { alsoChange?: AlsoChange }) | null;
+  draft?: (Drafted & { alsoChange?: AlsoChange }) | null;
   filled: { text: string; where: string }[];
   changed: string[];
   flags: string[];
@@ -95,6 +95,8 @@ export interface Submission {
   ownerPreapproved?: boolean;
   /** Only the admin sees this. */
   ownerId?: string | null;
+  /** The slug of the recipe in the box this is the sender's version of. */
+  basedOn?: string | null;
   /** The meal it was sent in for. */
   meal?: { id: string; title: string } | null;
 }
@@ -288,7 +290,7 @@ export const photoAddress = (url: string) => (url.startsWith('/') ? `${apiBase}$
 export const share = {
   mine: () => call<SubmissionSummary[]>('GET', '/api/recipes/mine'),
   get: (id: string) => call<Submission>('GET', `/api/recipes/submissions/${id}`),
-  create: (body: { title: string; from?: string; story?: string; text?: string; hold?: boolean; meal?: string; dish?: string }) =>
+  create: (body: { title: string; from?: string; story?: string; text?: string; hold?: boolean; meal?: string; dish?: string; basedOn?: string }) =>
     call<{ id: string }>('POST', '/api/recipes/submissions', body),
   addPhoto: (id: string, role: 'card' | 'dish', photo: Blob) =>
     call<SubmissionPhoto>('POST', `/api/recipes/submissions/${id}/photos?role=${role}`, photo),

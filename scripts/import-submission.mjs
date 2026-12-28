@@ -17,6 +17,8 @@
 // recipe checks in npm test still have to pass on the result.
 // A recipe based on another (src/api/basedOn.ts) is written as only what differs from it. A change
 // to one stays based on the same recipe, even if the draft lost its `basedOn`.
+// `baseThen` on its draft is the first recipe as it was when the draft was written: the differences are
+// counted from that, so an update to the first recipe since then isn't undone.
 // A change can also rewrite what such a recipe words its own way (`alsoChange` on the draft): that
 // recipe's file is written again beside this one, with its photos and sharer as they were.
 // Build My App's publish-recipe.yml runs this, then npm test and npm run build.
@@ -82,7 +84,7 @@ for (const p of ordered) {
 const ORDER = ['slug', 'title', 'from', 'sharedBy', 'story', 'category', 'tags', 'yield', 'prepMinutes', 'cookMinutes', 'waitTime', 'stamps', 'sections', 'equipment', 'choices', 'ingredients', 'steps', 'quickSteps', 'goesWith', 'notes', 'photos']
 const MEAL_ORDER = ['slug', 'title', 'cuisine', 'from', 'sharedBy', 'story', 'dishes', 'notes', 'photos']
 const order = isMeal ? MEAL_ORDER : ORDER
-const { photos: _drop, alsoChange, ...rest } = draft
+const { photos: _drop, alsoChange, baseThen, ...rest } = draft
 const load = async (path) => (await runnerImport(path, { configFile: false, logLevel: 'silent' })).module
 let live
 if (!isMeal && exists) {
@@ -116,8 +118,15 @@ if (first) {
   const firstName = exportName(readFileSync(firstPath, 'utf8'))
   const base = (await load(firstPath))[firstName]
   if (base.basedOn) fail(`It is based on ${first}, which is itself based on ${base.basedOn}.`)
-  const { variationOf } = await load(join(root, 'src', 'api', 'basedOn.ts'))
-  writeVariation({ path: filePath, name, by: sharedBy, variation: variationOf(base, page) }, first, firstName)
+  const { basedOn, variationOf } = await load(join(root, 'src', 'api', 'basedOn.ts'))
+  if (baseThen && baseThen.slug !== first) fail(`It is based on ${first}, but was drafted from ${baseThen.slug}.`)
+  const variation = variationOf(baseThen ?? base, page)
+  try {
+    basedOn(base, variation)
+  } catch (error) {
+    fail(error.message)
+  }
+  writeVariation({ path: filePath, name, by: sharedBy, variation }, first, firstName)
 } else {
   writeFileSync(filePath, `import type { ${type} } from '../types';\n\n${header(sharedBy)}\nexport const ${name}: ${type} = ${literal(page, 0)};\n`)
 }

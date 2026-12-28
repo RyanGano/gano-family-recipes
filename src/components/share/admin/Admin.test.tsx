@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { versionOf } from '../../../api/basedOn';
 import { allRecipes } from '../../../api/recipes';
 import type { Recipe } from '../../../api/types';
 import type { AdminApi, AdminSummary, CookPhoto, PreapprovedSender, Submission } from '../../../lib/share/api';
@@ -220,6 +221,17 @@ describe('review desk', () => {
     expect(await screen.findByText(/Doesn't fit Garlic Parmesan Butter Rolls, which is based on this/)).toBeTruthy();
     const why = screen.getByRole('heading', { name: "Doesn't fit Garlic Parmesan Butter Rolls" }).closest('article')!;
     expect(why.textContent).toContain('"rise-1"');
+  });
+
+  it("opens a version of a recipe on what's different, and says it follows the first one", async () => {
+    const rolls = allRecipes.find((r) => r.slug === 'buttery-rolls')!;
+    const version = structuredClone({ ...versionOf(rolls), slug: 'honey-rolls', title: 'Honey Rolls' });
+    version.steps.find((x) => x.id === 'rise-1')!.text = 'Let it rise for 2 hours.';
+    wrap(<Desk api={fakeApi(submission({ basedOn: rolls.slug, draft: version }))} id="abc123" />);
+    const card = (await screen.findByRole('heading', { name: "What's different from Buttery Rolls" })).closest('article')!;
+    expect(card.textContent).toContain('Let it rise for 2 hours.');
+    expect(card.querySelectorAll('.admin-changes__label')).toHaveLength(1);
+    expect(screen.getByText(/Based on Buttery Rolls\. It gets later updates/)).toBeTruthy();
   });
 
   it('flags a title already in the box', async () => {

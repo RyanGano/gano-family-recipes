@@ -34,12 +34,14 @@ const parseForm = (raw: unknown): StartForm | undefined => {
 
 /** The three screens of adding a recipe, before it's sent. */
 export const WIZARD = ['About it', 'The recipe', 'The finished dish'] as const;
+/** The same for a version of a recipe in the box. */
+export const VERSION_WIZARD = ['About it', "What's different", 'The finished dish'] as const;
 
 /** Where the sender is in adding a recipe: 0 about it, 1 the recipe, 2 the finished dish. */
-export function WizardSteps({ at }: { at: 0 | 1 | 2 }) {
+export function WizardSteps({ at, labels = WIZARD }: { at: 0 | 1 | 2; labels?: readonly string[] }) {
   return (
     <ol className="share-track share-track--wizard" aria-label="Adding a recipe">
-      {WIZARD.map((label, i) => (
+      {labels.map((label, i) => (
         <li key={label} className={i < at ? 'is-done' : i === at ? 'is-now' : ''} aria-current={i === at ? 'step' : undefined}>
           <i aria-hidden>{i < at ? '✓' : i + 1}</i>
           {label}

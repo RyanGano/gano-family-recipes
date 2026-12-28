@@ -6,6 +6,7 @@ import { readNotes, writeNotes, type ReviewNotes } from '../../lib/share/drafts'
 import { useAction } from '../../lib/share/useShare';
 import { useLiveRecipes } from '../../api';
 import { WhatChanged } from './admin/WhatChanged';
+import { reviewVersion } from '../../lib/share/version';
 import { reachOf } from '../../lib/share/reach';
 import { AlsoChanges, alsoNotes, type AlsoPick } from './AlsoChanges';
 import { stepTags } from './stepTags';
@@ -19,11 +20,12 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
   const key = draftKey(s);
   const [notes, setNotesState] = useState<ReviewNotes>(() => readNotes(s.id, key));
   const [editing, setEditing] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(!s.isChange || s.changed.length === 0);
+  const [showAll, setShowAll] = useState(false);
   const action = useAction();
   const box = useLiveRecipes();
   const live = s.isChange && s.liveSlug ? box?.find((r) => r.slug === s.liveSlug) : undefined;
   const reaches = useMemo(() => (live && recipe && box ? reachOf(live, recipe, box) : []), [live, recipe, box]);
+  const version = useMemo(() => (recipe && !s.isChange ? reviewVersion(recipe, box) : undefined), [s.isChange, recipe, box]);
   if (!recipe) return null;
 
   const setNotes = (next: ReviewNotes) => {
@@ -68,22 +70,38 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
       await reload();
     });
 
-  const steps = recipe.steps.map((step, i) => ({ step, num: i + 1 })).filter(({ step }) => showAll || s.changed.includes(step.id));
+  // A change, or a version of a recipe in the box, starts with only the screens that differ.
+  const differ = version ? version.steps : new Set(s.isChange ? s.changed : []);
+  const short = differ.size > 0 && !showAll;
+  const steps = recipe.steps.map((step, i) => ({ step, num: i + 1 })).filter(({ step }) => !short || differ.has(step.id));
+  const tag = (id: string) => (s.changed.includes(id) ? 'Changed' : !version || !differ.has(id) ? '' : version.base.steps.some((x) => x.id === id) ? 'Different' : 'New');
+  const leftOut = version?.changes.steps.filter((p) => !p.after).map((p) => p.before!.title) ?? [];
 
   return (
     <>
       {live && <WhatChanged before={live} after={recipe} screens={false} title="What's changing" />}
+      {version && (
+        <>
+          <article className="index-card share-card">
+            <p>
+              Based on <b>{version.base.title}</b>. {recipe.steps.length - version.steps.size} of {recipe.steps.length} steps are the same.
+            </p>
+            {leftOut.length > 0 && <p className="share-muted">Left out: {leftOut.join(', ')}.</p>}
+          </article>
+          <WhatChanged before={version.base} after={recipe} screens={false} title="What's different" versionOf={version.base.title} />
+        </>
+      )}
       <AlsoChanges reaches={reaches} first={recipe.title} picks={notes.also} onPick={pickAlso} mayPick={(r) => !s.ownerPreapproved || r.recipe.sharedBy === s.ownerName} />
       <article className="index-card share-card">
         <a className="btn btn--sage btn--big" href={href({ kind: 'share-cook', id: s.id, step: 0 })}>
           ▶ Try it in cook mode
         </a>
         <p className="share-kicker">
-          {s.isChange && !showAll ? `${steps.length} changed ${steps.length === 1 ? 'screen' : 'screens'}` : `${recipe.steps.length} screens`} · tap one to check it
+          {short ? `${steps.length} ${version ? 'different' : 'changed'} ${steps.length === 1 ? 'screen' : 'screens'}` : `${recipe.steps.length} screens`} · tap one to check it
         </p>
-        {s.isChange && s.changed.length > 0 && (
+        {differ.size > 0 && (
           <button className="link-btn" onClick={() => setShowAll(!showAll)}>
-            {showAll ? 'Show only what changed' : 'Show every screen'}
+            {showAll ? version ? "Show only what's different" : 'Show only what changed' : 'Show every screen'}
           </button>
         )}
         <ol className="share-steps">
@@ -97,7 +115,7 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
                   <div className="share-step__body">
                     <b className="share-step__title">
                       {step.title}
-                      {s.changed.includes(step.id) && <span className="share-tag share-tag--changed">Changed</span>}
+                      {tag(step.id) && <span className="share-tag share-tag--changed">{tag(step.id)}</span>}
                     </b>
                     <p className="share-step__text">{step.text}</p>
                     <div className="share-tags">
