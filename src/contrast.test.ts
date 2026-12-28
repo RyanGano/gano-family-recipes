@@ -18,6 +18,7 @@ const SURFACES: Record<string, string[]> = {
   paper: ['--paper'],
   'paper-shade': ['--paper-shade'],
   field: ['--field'],
+  own: ['--own'],
   white: ['#ffffff'],
   'box-inside': ['--box-inside', '--box-inside-deep'],
   divider: ['--divider'],
@@ -33,7 +34,7 @@ const SURFACES: Record<string, string[]> = {
   ink: ['--ink'],
 };
 
-const LIGHT = ['paper', 'paper-shade', 'field', 'white', 'box-inside', 'divider', 'error-bg', 'temp-bg', 'hint-bg'];
+const LIGHT = ['paper', 'paper-shade', 'field', 'own', 'white', 'box-inside', 'divider', 'error-bg', 'temp-bg', 'hint-bg'];
 
 /** Each text token, and the surfaces it may be used on. */
 const TEXT_ON: Record<string, string[]> = {

@@ -120,6 +120,14 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
     if (!(ing?.recipe ?? ing?.recipeFrom)) say(`Step "${s.id}" makes "${s.makesRecipe}", which isn't a linked-recipe ingredient.`);
   }
 
+  if (recipe.basedOn) {
+    const first = box.find((r) => r.slug === recipe.basedOn);
+    if (recipe.basedOn === recipe.slug) say('The recipe is based on itself.');
+    else if (!first) say(`It is based on "${recipe.basedOn}", which isn't in the box.`);
+    else if (first.basedOn) say(`It is based on "${recipe.basedOn}", which is itself based on "${first.basedOn}". Base it on "${first.basedOn}".`);
+    if (box.some((r) => r.basedOn === recipe.slug)) say('Another recipe is based on this one, so it can\'t be based on a third.');
+  }
+
   for (const g of recipe.goesWith ?? []) {
     const other = box.find((r) => r.slug === g.slug);
     if (g.slug === recipe.slug) say('The recipe "goes with" itself.');
