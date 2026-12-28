@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ADMIN_NAME } from './names';
 import { href } from '../../lib/route';
 import { share, type Submission } from '../../lib/share/api';
@@ -6,7 +6,8 @@ import { readNotes, writeNotes, type ReviewNotes } from '../../lib/share/drafts'
 import { useAction } from '../../lib/share/useShare';
 import { useLiveRecipes } from '../../api';
 import { WhatChanged } from './admin/WhatChanged';
-import { AlsoChanges } from './AlsoChanges';
+import { reachOf } from '../../lib/share/reach';
+import { AlsoChanges, alsoNotes, type AlsoPick } from './AlsoChanges';
 import { stepTags } from './stepTags';
 
 /** The newest draft's message id: notes made on an older draft don't carry over. */
@@ -21,6 +22,8 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
   const [showAll, setShowAll] = useState(!s.isChange || s.changed.length === 0);
   const action = useAction();
   const box = useLiveRecipes();
+  const live = s.isChange && s.liveSlug ? box?.find((r) => r.slug === s.liveSlug) : undefined;
+  const reaches = useMemo(() => (live && recipe && box ? reachOf(live, recipe, box) : []), [live, recipe, box]);
   if (!recipe) return null;
 
   const setNotes = (next: ReviewNotes) => {
@@ -50,22 +53,27 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
   // The "Anything else?" note (step "") goes with either button; notes on screens and answers
   // marked wrong can only go back as changes.
   const wholeNote = noteFor('').trim();
-  const hasChanges = stepNotes.some((n) => n.step !== '') || filledChecks.some((f) => !f.ok);
+  const also = alsoNotes(reaches, notes.also, recipe.title);
+  const pickAlso = (key: string, pick: AlsoPick | undefined) => {
+    const next = { ...notes.also };
+    if (pick) next[key] = pick;
+    else delete next[key];
+    setNotes({ ...notes, also: next });
+  };
+  const hasChanges = also.length > 0 || stepNotes.some((n) => n.step !== '') || filledChecks.some((f) => !f.ok);
 
   const submit = (send: boolean) =>
     void action.run(async () => {
-      await share.review(s.id, send ? { send, notes: [], filled: filledChecks, note: wholeNote || undefined } : { send, notes: stepNotes, filled: filledChecks });
+      await share.review(s.id, send ? { send, notes: [], filled: filledChecks, note: wholeNote || undefined } : { send, notes: [...stepNotes, ...also.map((note) => ({ step: '', note }))], filled: filledChecks });
       await reload();
     });
-
-  const live = s.isChange && s.liveSlug ? box?.find((r) => r.slug === s.liveSlug) : undefined;
 
   const steps = recipe.steps.map((step, i) => ({ step, num: i + 1 })).filter(({ step }) => showAll || s.changed.includes(step.id));
 
   return (
     <>
       {live && <WhatChanged before={live} after={recipe} screens={false} title="What's changing" />}
-      {live && box && <AlsoChanges before={live} after={recipe} box={box} />}
+      <AlsoChanges reaches={reaches} first={recipe.title} picks={notes.also} onPick={pickAlso} mayPick={(r) => !s.ownerPreapproved || r.recipe.sharedBy === s.ownerName} />
       <article className="index-card share-card">
         <a className="btn btn--sage btn--big" href={href({ kind: 'share-cook', id: s.id, step: 0 })}>
           ▶ Try it in cook mode
@@ -167,7 +175,7 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
           <textarea className="field__input" rows={2} maxLength={1000} value={noteFor('')} onChange={(e) => setNote('', e.target.value)} placeholder="A note about the whole recipe (optional)" />
           <small className="share-muted">Goes with either button: as a change to make, or as a note for {ADMIN_NAME}.</small>
         </label>
-        {hasChanges && <p className="share-muted">Your notes on screens go back as changes. Clear them to {s.ownerPreapproved ? 'finish' : `send it to ${ADMIN_NAME}`}.</p>}
+        {hasChanges && <p className="share-muted">{also.length > 0 ? 'Your notes and picks go back as changes, and you check them next. Clear them to' : 'Your notes on screens go back as changes. Clear them to'} {s.ownerPreapproved ? 'finish' : `send it to ${ADMIN_NAME}`}.</p>}
         {action.error && <p className="share-error">{action.error}</p>}
       </article>
       <nav className="share-bottom share-bottom--two">

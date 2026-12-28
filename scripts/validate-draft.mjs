@@ -4,7 +4,8 @@
 //   node scripts/validate-draft.mjs <draft.json> [--replaces <slug>]
 //
 // <draft.json> is either the body for `agent/api.mjs draft` ({ recipe, ... }) or a bare Recipe.
-// --replaces names the live recipe a change replaces, so its own slug doesn't count as a clash.
+// --replaces names the live recipe a change replaces, so its own slug doesn't count as a clash. It
+// also checks the change against every recipe based on that one, with the draft's `alsoChange`.
 //
 //   node scripts/validate-draft.mjs <meal-draft.json> [--replaces <slug>] [--sent <slug>,<slug>]
 //
@@ -47,6 +48,13 @@ if (!problems.length && meal) {
   const { validateRecipe } = await load('src/lib/validate.ts')
   const box = allRecipes.filter((r) => r.slug !== replaces)
   problems.push(...validateRecipe(recipe, box))
+  const before = allRecipes.find((r) => r.slug === replaces)
+  if (before) {
+    const { reachOf, variationsOf } = await load('src/lib/share/reach.ts')
+    for (const r of reachOf(before, recipe, allRecipes)) problems.push(...r.problems.map((p) => `${r.recipe.slug}: ${p}`))
+    const based = variationsOf(replaces, allRecipes).map((r) => r.slug)
+    for (const slug of Object.keys(recipe.alsoChange ?? {})) if (!based.includes(slug)) problems.push(`"alsoChange" names "${slug}", which isn't based on ${replaces}.`)
+  } else if (recipe.alsoChange) problems.push('"alsoChange" is only for a change to a live recipe (--replaces).')
 }
 
 if (problems.length) {

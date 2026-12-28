@@ -184,7 +184,7 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
               {view === 'changes' && live && s.draft ? (
                 <>
                   <WhatChanged before={live} after={s.draft} />
-                  <AlsoChanges before={live} after={s.draft} box={box} details />
+                  <AlsoChanges reaches={reachOf(live, s.draft, box)} first={live.title} details />
                 </>
               ) : view === 'card' ? (
                 <div className="admin-draft-card">

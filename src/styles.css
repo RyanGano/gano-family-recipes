@@ -3162,21 +3162,28 @@ a.share-choice {
 }
 
 /* What a change does to the recipes based on the one being changed. */
-.also-changes__keeps {
+.also-changes__list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.also-changes__keeps li {
-  background: var(--own);
+.also-changes__list li {
+  background: var(--field);
   border-radius: 6px;
   padding: 8px 10px;
 }
-.also-changes__keeps li + li {
+.also-changes__list li + li {
   margin-top: 8px;
 }
-.also-changes__keeps p {
+.also-changes__list p {
   margin: 4px 0 0;
+}
+
+.also-changes__list--own li {
+  background: var(--own);
+}
+.also-changes__list .share-options {
+  margin-top: 8px;
 }
 
 /* ---------- update notice ---------- */

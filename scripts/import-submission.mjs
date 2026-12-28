@@ -17,6 +17,8 @@
 // recipe checks in npm test still have to pass on the result.
 // A recipe based on another (src/api/basedOn.ts) is written as only what differs from it. A change
 // to one stays based on the same recipe, even if the draft lost its `basedOn`.
+// A change can also rewrite what such a recipe words its own way (`alsoChange` on the draft): that
+// recipe's file is written again beside this one, with its photos and sharer as they were.
 // Build My App's publish-recipe.yml runs this, then npm test and npm run build.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -80,10 +82,11 @@ for (const p of ordered) {
 const ORDER = ['slug', 'title', 'from', 'sharedBy', 'story', 'category', 'tags', 'yield', 'prepMinutes', 'cookMinutes', 'waitTime', 'stamps', 'sections', 'equipment', 'choices', 'ingredients', 'steps', 'quickSteps', 'goesWith', 'notes', 'photos']
 const MEAL_ORDER = ['slug', 'title', 'cuisine', 'from', 'sharedBy', 'story', 'dishes', 'notes', 'photos']
 const order = isMeal ? MEAL_ORDER : ORDER
-const { photos: _drop, ...rest } = draft
+const { photos: _drop, alsoChange, ...rest } = draft
 const load = async (path) => (await runnerImport(path, { configFile: false, logLevel: 'silent' })).module
+let live
 if (!isMeal && exists) {
-  const live = Object.values(await load(filePath)).find((v) => v && typeof v === 'object' && v.slug === slug)
+  live = Object.values(await load(filePath)).find((v) => v && typeof v === 'object' && v.slug === slug)
   if (!draft.quickSteps?.length && live?.quickSteps?.length) rest.quickSteps = live.quickSteps
   if (live?.basedOn) rest.basedOn = live.basedOn
 }
@@ -92,18 +95,33 @@ const first = isMeal ? undefined : merged.basedOn
 if (first != null && (typeof first !== 'string' || !SLUG.test(first) || !existsSync(join(dir, `${first}.ts`)))) fail(`It is based on ${JSON.stringify(first)}, which isn't in the box.`)
 const page = Object.fromEntries([...order.filter((k) => k in merged).map((k) => [k, merged[k]]), ...Object.entries(merged).filter(([k]) => !order.includes(k))])
 
-const shared = `/** Shared by ${oneLine(sharedBy)} through "Share a recipe". */`
+const header = (by) => `/** Shared by ${oneLine(by)} through "Share a recipe". */`
+// Worked out before anything is written, from the recipes as they are now.
+const others = []
+for (const [other, words] of Object.entries(alsoChange ?? {})) {
+  const path = join(dir, `${other}.ts`)
+  if (!live || !SLUG.test(other) || !existsSync(path)) fail(`The change can't also change ${JSON.stringify(other)}.`)
+  const source = readFileSync(path, 'utf8')
+  const recipe = (await load(path))[exportName(source)]
+  if (recipe.basedOn !== slug) fail(`The change can't also change ${other}, which isn't based on ${slug}.`)
+  const { variationAfter } = await load(join(root, 'src', 'api', 'basedOn.ts'))
+  try {
+    others.push({ path, name: exportName(source), by: recipe.sharedBy, variation: variationAfter(live, page, recipe, words) })
+  } catch (error) {
+    fail(error.message)
+  }
+}
 if (first) {
   const firstPath = join(dir, `${first}.ts`)
   const firstName = exportName(readFileSync(firstPath, 'utf8'))
   const base = (await load(firstPath))[firstName]
   if (base.basedOn) fail(`It is based on ${first}, which is itself based on ${base.basedOn}.`)
   const { variationOf } = await load(join(root, 'src', 'api', 'basedOn.ts'))
-  const imports = [`import { basedOn } from '../basedOn';`, `import type { Recipe } from '../types';`, `import { ${firstName} } from './${first}';`]
-  writeFileSync(filePath, `${imports.join('\n')}\n\n${shared}\nexport const ${name}: Recipe = basedOn(${firstName}, ${literal(variationOf(base, page), 0)});\n`)
+  writeVariation({ path: filePath, name, by: sharedBy, variation: variationOf(base, page) }, first, firstName)
 } else {
-  writeFileSync(filePath, `import type { ${type} } from '../types';\n\n${shared}\nexport const ${name}: ${type} = ${literal(page, 0)};\n`)
+  writeFileSync(filePath, `import type { ${type} } from '../types';\n\n${header(sharedBy)}\nexport const ${name}: ${type} = ${literal(page, 0)};\n`)
 }
+for (const other of others) writeVariation(other, slug, name)
 
 if (!exists) {
   const imports = index.match(/^import \{ \w+ \} from '\.\/[\w-]+';(?=\r?$)/gm) ?? []
@@ -118,6 +136,13 @@ if (!exists) {
 }
 
 console.log(`${exists ? 'Updated' : 'Added'} ${slug} (${name}) with ${saved.length} photo${saved.length === 1 ? '' : 's'}.`)
+
+/** The file of a recipe based on another: only what differs. */
+function writeVariation({ path, name, by, variation }, baseSlug, baseName) {
+  const imports = [`import { basedOn } from '../basedOn';`, `import type { Recipe } from '../types';`, `import { ${baseName} } from './${baseSlug}';`]
+  const top = by ? `${header(by)}\n` : ''
+  writeFileSync(path, `${imports.join('\n')}\n\n${top}export const ${name}: Recipe = basedOn(${baseName}, ${literal(variation, 0)});\n`)
+}
 
 /** A value as TypeScript source in the style of the hand-written recipes: short values on one line. */
 function literal(value, indent, lead = 0) {

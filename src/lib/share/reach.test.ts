@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { allRecipes } from '../../api/recipes';
 import { butteryRolls } from '../../api/recipes/buttery-rolls';
-import type { Recipe } from '../../api/types';
+import type { AlsoChange, OwnWords } from '../../api/basedOn';
+import type { Recipe, Step } from '../../api/types';
 import { reachOf } from './reach';
 
 const reach = (change: (r: Recipe) => void) => {
@@ -47,6 +48,26 @@ describe('what a change to Buttery Rolls does to Garlic Parmesan Butter Rolls', 
     });
     expect(garlic.changes).toEqual(['cook time', 'granulated sugar', 'Rest (new)', 'Cut into 16 pieces (taken out)']);
     expect(garlic.keeps.map((k) => k.label)).toEqual(['prep time']);
+  });
+
+  describe('when the change also rewrites what the garlic rolls word their own way', () => {
+    const garlicRise = step(allRecipes.find((r) => r.slug === 'garlic-parmesan-butter-rolls')!, 'rise-1');
+    const both = (words: OwnWords) => {
+      const after: Recipe & { alsoChange?: AlsoChange } = structuredClone(butteryRolls);
+      step(after, 'rise-1').text = 'Cover with plastic wrap for about 1 hour.';
+      after.alsoChange = { 'garlic-parmesan-butter-rolls': words };
+      return reachOf(butteryRolls, after, allRecipes)[0];
+    };
+
+    it('shows the step before and after, and no longer as kept', () => {
+      const garlic = both({ steps: [{ ...garlicRise, text: 'Cover with plastic wrap for 1 to 1½ hours.' }] });
+      expect(garlic.rewrites.map((r) => [r.label, (r.after as Step).text])).toEqual([['Let the dough rise', 'Cover with plastic wrap for 1 to 1½ hours.']]);
+      expect([garlic.changes, garlic.keeps, garlic.problems]).toEqual([[], [], []]);
+    });
+
+    it('refuses a step the garlic rolls do not have', () => {
+      expect(both({ steps: [{ ...garlicRise, id: 'nope' }] }).problems.join()).toContain('"nope" isn\'t in garlic-parmesan-butter-rolls');
+    });
   });
 
   it('reports a change it cannot take', () => {
