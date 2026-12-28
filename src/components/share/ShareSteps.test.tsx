@@ -7,6 +7,7 @@ const create = vi.fn(async (_body: unknown) => ({ id: 'new1' }));
 const send = vi.fn(async (_id: string, _note?: string) => undefined);
 const mine = vi.fn(async () => [] as { id: string; title: string; stage: string }[]);
 const review = vi.fn(async (_id: string, _body: unknown) => undefined);
+const preapproved = vi.fn(async () => false);
 const reconsider = vi.fn(async (_id: string, _note?: string) => undefined);
 
 vi.mock('../../lib/share/api', async (real) => ({
@@ -14,6 +15,7 @@ vi.mock('../../lib/share/api', async (real) => ({
   sharingEnabled: true,
   currentUser: () => ({ name: 'Jenny' }),
   ensureUser: async () => ({ name: 'Jenny' }),
+  isPreapproved: () => preapproved(),
   share: {
     create: (body: unknown) => create(body),
     send: (id: string, note?: string) => send(id, note),
@@ -294,6 +296,22 @@ describe('review', () => {
     render(<ReviewStep submission={{ ...change, ownerPreapproved: true, isChange: false, liveSlug: null }} reload={reload} />);
     expect(screen.getByRole('button', { name: 'Put it in the box ›' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Send to/ })).toBeNull();
+    expect(screen.getByText('Your recipe goes straight to the site.')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('Ryan');
+  });
+
+  it('tells a pre-approved sender when one draft still goes to the admin first', async () => {
+    preapproved.mockResolvedValueOnce(true);
+    render(<ReviewStep submission={{ ...change, ownerPreapproved: false }} reload={reload} />);
+    expect(await screen.findByText(/Ryan needs to look at this one first/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Send to Ryan/ })).toBeTruthy();
+  });
+
+  it('says nothing about going straight to the site to someone not pre-approved', async () => {
+    preapproved.mockClear();
+    render(<ReviewStep submission={change} reload={reload} />);
+    await waitFor(() => expect(preapproved).toHaveBeenCalled());
+    expect(screen.queryByText(/straight to the site/)).toBeNull();
   });
 
   it('holds back the send while a screen has a note', () => {

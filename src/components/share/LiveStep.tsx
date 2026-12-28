@@ -55,7 +55,7 @@ export function LiveStep({ submission: s, reload }: { submission: Submission; re
             </label>
             <MayAlsoChange slug={slug} />
             <p className="share-muted">
-              We'll draft the fix, you check it, and {s.ownerPreapproved ? 'then it changes in the box.' : `it goes to ${ADMIN_NAME} again before it changes in the box.`}
+              We'll draft the fix, you check it, and {s.ownerPreapproved ? 'then it goes straight to the site.' : `it goes to ${ADMIN_NAME} again before it changes in the box.`}
             </p>
             {action.error && <p className="share-error">{action.error}</p>}
             <div className="share-row">
