@@ -9,6 +9,7 @@ import { WhatChanged } from './admin/WhatChanged';
 import { reachOf } from '../../lib/share/reach';
 import { AlsoChanges, alsoNotes, type AlsoPick } from './AlsoChanges';
 import { stepTags } from './stepTags';
+import { NoteHint, WhereItGoes } from './WhereItGoes';
 
 /** The newest draft's message id: notes made on an older draft don't carry over. */
 export const draftKey = (s: Submission) => String([...s.messages].reverse().find((m) => m.kind === 'draft')?.id ?? 0);
@@ -173,9 +174,10 @@ export function ReviewStep({ submission: s, reload }: { submission: Submission; 
         <label className="field">
           <span>Anything else?</span>
           <textarea className="field__input" rows={2} maxLength={1000} value={noteFor('')} onChange={(e) => setNote('', e.target.value)} placeholder="A note about the whole recipe (optional)" />
-          <small className="share-muted">Goes with either button: as a change to make, or as a note for {ADMIN_NAME}.</small>
+          <NoteHint straightIn={s.ownerPreapproved} />
         </label>
         {hasChanges && <p className="share-muted">{also.length > 0 ? 'Your notes and picks go back as changes, and you check them next. Clear them to' : 'Your notes on screens go back as changes. Clear them to'} {s.ownerPreapproved ? 'finish' : `send it to ${ADMIN_NAME}`}.</p>}
+        {!hasChanges && <WhereItGoes straightIn={s.ownerPreapproved} what={s.isChange ? 'change' : 'recipe'} />}
         {action.error && <p className="share-error">{action.error}</p>}
       </article>
       <nav className="share-bottom share-bottom--two">

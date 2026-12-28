@@ -12,6 +12,7 @@ import { ADMIN_NAME } from '../names';
 import { NotifyMe } from '../NotifyMe';
 import { QuestionForm } from '../QuestionsStep';
 import { ShareTop, SharingOff } from '../ShareStart';
+import { NoteHint, WhereItGoes } from '../WhereItGoes';
 import { AddDish } from './AddDish';
 import { DishSheet } from './DishSheet';
 
@@ -415,8 +416,9 @@ function Review({ meal, reload }: StepProps) {
         <label className="field">
           <span>Anything off? Say it in your own words.</span>
           <textarea className="field__input" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="We always warm the tortillas last." />
-          <small className="share-muted">Goes with either button: as a change to make, or as a note for {ADMIN_NAME}.</small>
+          <NoteHint straightIn={meal.ownerPreapproved} />
         </label>
+        <WhereItGoes straightIn={meal.ownerPreapproved} what={meal.isChange ? 'change' : 'meal'} waits={meal.dishes.some((d) => d.submission && !d.submission.liveSlug)} />
         {action.error && <p className="share-error">{action.error}</p>}
         <button className="link-btn" disabled={action.busy} onClick={() => void action.run(async () => (await mealShare.reopen(meal.id), await reload()))}>
           Change its dishes or photos

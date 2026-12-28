@@ -12,6 +12,7 @@ vi.mock('../../../lib/share/api', async (real) => ({
   sharingEnabled: true,
   currentUser: () => ({ name: 'Jo' }),
   ensureUser: async () => ({ name: 'Jo' }),
+  isPreapproved: async () => false,
   share: { create: api.createRecipe, mine: api.myRecipes },
   call: async (method: string, path: string, body?: unknown) => {
     const [, id, move] = /^\/api\/recipes\/meals(?:\/(\w+))?(?:\/(\w+))?$/.exec(path) ?? [];
@@ -170,6 +171,18 @@ it('shows the draft meal, naming recipes not in the box yet, and sends it on', a
   expect(screen.getByText('Make the salsa first.')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: /Send to Ryan/ }));
   await waitFor(() => expect(api.review).toHaveBeenCalledWith('meal1', { send: true, note: undefined }));
+});
+
+it("says a pre-approved sender's meal goes to the site by itself, once its recipes are in", async () => {
+  await show({
+    stage: 'review',
+    ownerPreapproved: true,
+    dishes: [dish({ name: 'Salsa', way: 'make', submission: sent('publishing', { slug: 'salsa' }), ready: true }), chips],
+    draft: { slug: 'taco-night', title: 'Taco Night', cuisine: 'Mexican', dishes: [{ id: 'chips', name: 'Chips', storeBought: { buy: '1 big bag' } }] },
+  });
+  expect(screen.getByText('Your meal goes straight to the site.').parentElement!.textContent).toContain('once the last of its recipes is in the box');
+  expect(screen.getByRole('button', { name: /Put it in the box/ })).toBeTruthy();
+  expect(document.body.textContent).not.toContain('Ryan');
 });
 
 it("lists a meal's recipes under it, and the others on their own", () => {
