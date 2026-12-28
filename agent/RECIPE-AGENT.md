@@ -225,6 +225,13 @@ Read the newest messages after your last `draft`:
   it's really a different recipe (another dish, or most of the steps rewritten), `decline`
   kindly and point them to "Add your family's recipe" on the box; the live recipe stays as it
   was. Check the draft with `--replaces <liveSlug>`.
+  - **Recipes based on another** (`basedOn` in live.json): keep `basedOn` and post the whole recipe
+    as usual. The importer saves only what differs from the first recipe, so leave every step you
+    weren't asked about word for word.
+  - **Recipes others are based on** (`grep -l "basedOn(" src/api/recipes/*.ts` finds them): the
+    change reaches those recipes too, except where they have their own words. Keep the ids of steps
+    and ingredients. In the private `notes`, tell Ryan which recipes it reaches, and quote any part
+    you changed that one of them words its own way.
 - **`answers`** to questions you asked during a change or revision.
 
 Post the whole recipe again with `draft`. List every step id you added or changed in `changed`

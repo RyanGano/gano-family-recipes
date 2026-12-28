@@ -19,6 +19,7 @@
   --butter: #f6d77a;
   /* Surfaces text sits on, beyond wood and paper. */
   --field: #fffdf6;
+  --own: #fcf0c0;
   --box-inside: #f6e7b0;
   --box-inside-deep: #eedc9e;
   --divider: #e9dcbc;
@@ -498,6 +499,18 @@ button {
 .from-line .hand {
   font-size: 1.5rem;
   color: var(--ink);
+}
+
+/* What a recipe based on another does its own way (Recipe.basedOn). */
+.own-line {
+  background: var(--own);
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px var(--own);
+}
+
+.from-line .own-line {
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--own);
 }
 
 .story {

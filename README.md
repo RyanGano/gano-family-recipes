@@ -42,6 +42,10 @@ In Claude Code, run `/add-recipe` (or just say "add a recipe") and give it a pho
 
 The recipes live in `src/api/recipes/`, but they aren't bundled into the app: the build writes them to `/recipes.json`, and the page fetches that file. A page that's already open picks up a new or changed recipe the next time it comes back into view, with no refresh. `/version.json` names the live app code, so the refresh prompt only appears when the code changes. Everything else gets recipes through `src/api/index.ts`, so swapping in a real database later means changing only that file.
 
+### A recipe based on another
+
+Garlic Parmesan Butter Rolls is Buttery Rolls with a few changes, so its file holds only the changes: `basedOn(butteryRolls, { ... })` (`src/api/basedOn.ts`). A fix to a shared step in Buttery Rolls shows in both. Where the variation has its own words, it keeps them. Each card links to the other, and the variation's card marks what's different. If a change to the first recipe removes something a variation needs, the tests fail with the name of both recipes.
+
 ## Development
 
 ```

@@ -126,6 +126,27 @@ describe('import-submission', { timeout: 60_000 }, () => {
     expect(validateRecipe(updated, allRecipes)).toEqual([])
   })
 
+  it('keeps a based-on recipe linked on a change, and passes a change to the first recipe on to it', async () => {
+    const root = sandbox()
+    const { allRecipes: before } = await load(join(root, 'src/api/recipes/index.ts'))
+    const body = (slug, edit) => {
+      const { photos: _photos, basedOn: _basedOn, ...recipe } = structuredClone(before.find((r) => r.slug === slug))
+      edit(recipe)
+      return { ...submission, slug, replaces: slug, recipe, photos: [] }
+    }
+    const text = (r, id) => r.steps.find((s) => s.id === id)
+    expect((await importInto(root, body('garlic-parmesan-butter-rolls', (r) => (text(r, 'flavor').text = 'Add the garlic.')))).code).toBe(0)
+    expect((await importInto(root, body('buttery-rolls', (r) => (text(r, 'shape').text = 'Roll them tight.')))).code).toBe(0)
+
+    const source = readFileSync(join(root, 'src/api/recipes/garlic-parmesan-butter-rolls.ts'), 'utf8')
+    expect(source).toContain('basedOn(butteryRolls, {')
+    expect(source).not.toContain("id: 'shape'")
+    const { allRecipes } = await load(join(root, 'src/api/recipes/index.ts'))
+    const garlic = allRecipes.find((r) => r.slug === 'garlic-parmesan-butter-rolls')
+    expect(text(garlic, 'flavor').text).toBe('Add the garlic.')
+    expect(text(garlic, 'shape').text).toBe('Roll them tight.')
+  })
+
   it('refuses a change to a recipe that is not in the box', async () => {
     const root = sandbox()
     expect((await importInto(root, { ...submission, replaces: 'sunday-pot-roast' })).code).toBe(1)

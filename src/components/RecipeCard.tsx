@@ -5,10 +5,12 @@ import { formatMinutes, formatTimerLength, nightBeforeNotice, scaleIngredient } 
 import { toggle, useChecked, useLastStep, useScale } from '../lib/prefs';
 import { href } from '../lib/route';
 import { cookSteps, screenOf } from '../lib/cookSteps';
-import { useCookSteps, useRecipe } from '../lib/useRecipes';
+import { useCookSteps, useRecipe, useRecipeList } from '../lib/useRecipes';
 import { Amount } from './Amount';
 import { hasPlanAhead, PlanAhead } from './PlanAhead';
 import { RecipeLink } from './RecipeLink';
+import { ownLines } from '../api/basedOn';
+import { BasedOn } from './BasedOn';
 import { GoesWith } from './GoesWith';
 import { PartOfMeals } from './MealCard';
 import { SubstituteButton } from './SubstituteButton';
@@ -62,6 +64,10 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
     const picked = applyPicks(base, picks);
     return host.draft ? picked : withCookPhotos(picked, familyPhotos);
   }, [base, picks, host.draft, familyPhotos]);
+  // On a recipe based on another, the lines that differ from it are marked.
+  const list = useRecipeList();
+  const first = recipe.basedOn && list.kind === 'ready' ? list.value.find((r) => r.slug === recipe.basedOn) : undefined;
+  const own = useMemo(() => (first ? ownLines(first, recipe) : undefined), [first, recipe]);
   const [scale, setScale] = useScale(host.key);
   const [checked, setChecked] = useChecked(host.key);
   const [lastStep] = useLastStep(host.key);
@@ -119,6 +125,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
           {recipe.from && <p className="from-line">From the kitchen of <span className="hand">{recipe.from}</span></p>}
           {recipe.sharedBy && <p className="from-line">Shared by <span className="hand">{recipe.sharedBy}</span></p>}
           {recipe.source && <p className="from-line">Adapted from <span className="hand">{recipe.source}</span></p>}
+          <BasedOn recipe={recipe} />
           {recipe.story && <p className="story">{recipe.story}</p>}
           {!host.draft && <PartOfMeals slug={recipe.slug} />}
           <div className="badges">
@@ -179,7 +186,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
                     const id = `ing:${ing.id}`;
                     const done = checked.includes(id);
                     return (
-                      <li key={ing.id}>
+                      <li key={ing.id} className={own?.ingredients.has(ing.id) ? 'own-line' : undefined}>
                         <button className={`check-row ${done ? 'is-done' : ''}`} onClick={() => setChecked(toggle(checked, id))} aria-pressed={done}>
                           <span className="box" aria-hidden>{done ? '✓' : ''}</span>
                           <span>
@@ -225,7 +232,7 @@ function RecipeCardView({ recipe: base, host }: { recipe: Recipe; host: RecipeHo
                   {steps.map((s) => {
                     const stepNumber = recipe.steps.indexOf(s) + 1;
                     return (
-                      <li key={s.id} value={stepNumber}>
+                      <li key={s.id} value={stepNumber} className={own?.steps.has(s.id) ? 'own-line' : undefined}>
                         <a className="direction" href={href(host.cook(screenOf(screens, s)))}>
                           {s.nightBefore && <span className="badge badge--night">🌙 Night before</span>}
                           {s.text}

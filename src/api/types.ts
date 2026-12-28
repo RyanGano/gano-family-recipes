@@ -24,6 +24,11 @@ export interface Recipe {
    * the site's own words, none of the source's story, and no photos of the page or screen.
    */
   source?: string;
+  /**
+   * Slug of the recipe this one is a variation of. Set by `basedOn` (src/api/basedOn.ts), which
+   * a based-on recipe's file calls with only what's different. Both cards link to each other.
+   */
+  basedOn?: string;
   /** One or two sentences of family history shown on the card. */
   story?: string;
   category: Category;

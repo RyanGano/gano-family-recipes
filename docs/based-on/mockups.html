@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Based-on recipe mockup</title>
+<meta name="claude:search" content="A clickable phone mockup of adding a recipe based on another one in a family recipe box: pick the recipe, tap what's different, review only the changes, then see an update to the first recipe reach both. Wooden box and index card look." />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
+<style>
+:root{color-scheme:light;--wood-dark:#4a2e1a;--wood:#6b4226;--wood-light:#8a5a36;--paper:#fdf8ec;--shade:#f3ead3;--ink:#2b2118;--soft:#5c4a3a;--red:#d9534f;--tomato:#b8432f;--tomato-dark:#8f2f20;--sage:#44603a;--butter:#f6d77a;--field:#fffdf6;--line:#d8c9a3;--hand:'Caveat','Segoe Print',cursive;--type:'Special Elite','Courier New',monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2a1c12;color:var(--paper);font:16px/1.45 'Lora',Georgia,serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#1b110a}
+.bar select{flex:1;height:44px;border-radius:8px;background:#3a281a;color:var(--paper);border:1px solid #7a5b42;padding:0 8px;font-size:16px}
+.bar button{height:44px;border-radius:8px;background:var(--butter);color:var(--ink);border:0;padding:0 12px;font-weight:600;white-space:nowrap}
+.bar button:disabled{background:#3a281a;color:#cdb99f;cursor:default}
+main{display:grid;justify-content:center;grid-template-columns:minmax(0,1fr)}
+.phone{position:relative;height:calc(100dvh - 60px);overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--wood-light),var(--wood) 40%,var(--wood-dark))}
+.why{padding:18px 16px 30px;max-width:46ch}
+.why h2{font:700 30px/1.05 var(--hand);margin:0 0 8px}
+.why p{margin:0 0 10px;color:var(--shade)}
+@media(min-width:820px){main{grid-template-columns:390px minmax(0,46ch);gap:40px;padding:24px}.phone{height:800px;border-radius:26px;box-shadow:0 0 0 8px #120b06}.why{padding-top:30px}}
+.scroll{flex:1;overflow-y:auto;padding:0 12px 18px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;gap:12px;align-items:center;padding:12px 12px 10px}
+.top button{width:44px;height:44px;flex:none;border-radius:10px;border:0;background:rgba(0,0,0,.3);color:var(--paper);font-size:24px}
+.top h1{font:700 30px/1 var(--hand);margin:0}
+.top small{color:var(--shade)}
+.card{background:var(--paper);color:var(--ink);border-radius:8px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.3);flex:none}
+.card>*{margin:0}.card>*+*{margin-top:12px}
+.card h2,.sheet h2{font:700 30px/1.05 var(--hand)}
+.center{text-align:center}
+.k{font:13px/1.4 var(--type);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.m{color:var(--soft);font-size:15px}
+.btn{display:block;width:100%;min-height:50px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600;padding:10px 12px;text-align:center}
+.btn small{display:block;font-weight:400;font-size:13px}
+.p{background:var(--tomato);border-color:var(--tomato-dark);color:#fff;box-shadow:0 3px 0 var(--tomato-dark)}
+.g{background:var(--sage);border-color:#33492b;color:#fff}
+.btn:disabled{opacity:.6;cursor:default}
+.link{background:none;border:0;color:var(--tomato-dark);text-decoration:underline;padding:10px 0;min-height:44px}
+.onwood{color:var(--paper)}
+.foot{padding:10px 12px 14px;background:var(--wood-dark);display:flex;gap:10px;flex:none}
+.foot p{margin:0;flex:1;text-align:center;color:var(--shade);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{border:2px solid var(--ink);border-radius:12px;background:var(--field);padding:14px 8px;color:var(--ink);text-align:center}
+.pick i{font-size:32px;display:block;font-style:normal;line-height:1.2}.pick small{display:block;color:var(--soft);font-size:14px}
+label{display:block}label span{display:block;font-size:14px;color:var(--soft);margin-bottom:3px}
+input,textarea{width:100%;border:2px solid #c9b994;border-radius:8px;background:var(--field);padding:9px 11px;min-height:48px;font-size:17px;color:var(--ink)}
+input.h{font:500 26px/1.2 var(--hand)}
+.adder{display:flex;gap:8px}.adder input{flex:1}.adder button{flex:none;width:auto}
+.names{list-style:none;padding:0}.names li{display:flex;align-items:center;gap:8px;border-bottom:1px dashed var(--line);font:700 25px/1 var(--hand);padding:2px 0}.names span{flex:1}
+.x{width:44px;height:44px;border:0;background:none;color:var(--soft);font:18px 'Lora',serif}
+.dish{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:11px 0;color:var(--ink);margin:0!important}
+.dish b{font:700 25px/1 var(--hand);display:block}.dish small{color:var(--soft);font-size:14px;display:block;margin-top:3px}
+.dish>span:first-child{flex:1}
+.badge{flex:none;border-radius:99px;font-size:13px;font-weight:700;padding:3px 10px}
+.need{background:var(--tomato);color:#fff}.wait{background:var(--line);color:var(--ink)}.ok{background:var(--sage);color:#fff}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--sage)}
+.next{border:3px solid var(--butter)}
+.for{background:var(--butter);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:15px;flex:none}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
+.sheet{background:var(--paper);color:var(--ink);width:100%;max-height:92%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px 20px}
+.sheet>*{margin:0}.sheet>*+*{margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button,.chips button{min-height:46px;border-radius:99px;border:2px solid var(--soft);background:none;font-weight:700;color:var(--ink);padding:0 8px}
+.seg .on,.chips .on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:0 14px}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid #c9b994;border-radius:10px;background:var(--field);padding:10px 12px;min-height:52px;color:var(--ink);margin-top:8px}
+.opt.on{border-color:var(--sage);background:#eef4ea}.opt span{flex:1}.opt small{display:block;color:var(--soft)}
+.step{border-bottom:1px dashed var(--line);padding-bottom:10px}.step b{font:700 23px/1.1 var(--hand);display:block}
+.nest{padding-left:16px}.nest .dish b{font-size:21px}
+.row{display:flex;width:100%;gap:10px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:9px 0;min-height:46px;color:var(--ink);margin:0!important}
+.row>span:first-child{flex:1}.row small{display:block;color:var(--soft);font-size:14px}
+.row .ed{flex:none;color:var(--soft);font-size:14px;text-decoration:underline}
+.gone{text-decoration:line-through;color:var(--soft)}
+.tag{display:inline-block;background:var(--butter);color:var(--ink);border-radius:99px;font:700 13px/1.3 'Lora',serif;padding:2px 9px;margin-left:4px;vertical-align:middle}
+.mine{background:#fdf1c4;margin-inline:-8px!important;padding-inline:8px;border-radius:6px}
+.based{background:var(--shade);border-radius:8px;padding:9px 12px;font-size:15px}
+.based button{background:none;border:0;padding:0;color:var(--tomato-dark);text-decoration:underline;font-weight:700}
+.sec{font:700 24px/1 var(--hand);margin-top:16px!important}
+.old{color:var(--soft);font-size:15px}.old b{display:inline!important;font:700 15px 'Lora',serif!important}
+.stepno{color:var(--soft);font:15px var(--type);margin-right:6px}
+</style>
+</head>
+<body>
+<div class="bar"><select id="jump" aria-label="Jump to a screen"></select><button id="next">Next ›</button></div>
+<main><div class="phone" id="phone"></div><aside class="why" id="why"></aside></main>
+<script>
+{
+/* The words below are the real recipes in the box. In G, a step with no title or text of its own follows Buttery Rolls. */
+const B={"ingredients":[{"id":"yeast","amt":"2¼ teaspoons","name":"active dry yeast"},
+{"id":"water","amt":"¼ cup","name":"very warm water","note":"105 to 115°F"},
+{"id":"milk","amt":"1 cup","name":"milk","note":"any kind, heated"},
+{"id":"sugar","amt":"⅓ cup","name":"granulated sugar"},
+{"id":"butter","amt":"¼ cup","name":"butter","note":"softened, salted or unsalted"},
+{"id":"salt","amt":"1 teaspoon","name":"salt"},
+{"id":"egg","amt":"1","name":"large egg","note":"lightly beaten"},
+{"id":"flour","amt":"4½ cups","name":"all-purpose flour","note":"sifted, then measured"},
+{"id":"melted-butter","amt":"2 tablespoons","name":"butter","note":"melted, for brushing the rolls"}],"steps":[{"id":"soften-butter","title":"Set out the butter","text":"Set the butter for the dough on the counter to soften."},
+{"id":"yeast","title":"Wake up the yeast","text":"Pour the very warm water into the large mixer bowl. Sprinkle in the yeast, stir until it dissolves, and leave it alone until foamy, about 10 minutes."},
+{"id":"heat-milk","title":"Heat the milk","text":"Heat the milk until it steams, but stop before it boils."},
+{"id":"milk-mixture","title":"Melt in the butter and sugar","text":"Stir the sugar, softened butter and salt into the hot milk until the butter melts and you can no longer feel sugar on the bottom."},
+{"id":"cool-milk","title":"Let the milk cool","text":"Let the milk mixture cool to between 105 and 115°F before it goes near the yeast."},
+{"id":"sift","title":"Sift the flour, then measure","text":"Sift the flour into a big bowl, then spoon it lightly into the measuring cup and level off the top."},
+{"id":"wet","title":"Mix in the milk and egg","text":"Pour the cooled milk mixture into the foamy yeast. Add the beaten egg and mix on low speed until blended."},
+{"id":"flour","title":"Beat in the flour, a cup at a time","text":"With the mixer on low, beat in one part of the flour at a time, letting each disappear before the next. Save the rest for kneading. You can tap each one as you add it."},
+{"id":"knead-1","title":"Knead by hand","text":"Sprinkle a little of the saved flour on the counter, turn the dough out onto it, and knead gently for 5 minutes."},
+{"id":"rise-1","title":"Let the dough rise","text":"Put the dough in a warm, greased bowl and turn it over once so the greased side is on top. Cover with a clean towel and leave it in a warm place until doubled in size, about 1 hour."},
+{"id":"grease-pan","title":"Grease the pan","text":"Grease a 13×9×2-inch baking pan well, including the sides and corners."},
+{"id":"knead-2","title":"Punch down and knead again","text":"Punch the dough down. Knead it for 4 to 5 minutes on a lightly floured counter, using as little flour as you can."},
+{"id":"divide","title":"Cut into 16 pieces","text":"Cut the dough into 4 equal pieces, then cut each of those into 4, to make 16."},
+{"id":"shape","title":"Shape the rolls","text":"Shape each piece into a ball by pulling its sides down and tucking them underneath, so the top is smooth. Set the rolls in the greased pan, tucked side down, in 4 rows of 4."},
+{"id":"rise-2","title":"Let the rolls rise","text":"Cover the pan with the towel and leave it in a warm place until the rolls double in size, 30 to 45 minutes."},
+{"id":"preheat","title":"Heat the oven","text":"When the rolls have been rising about 20 minutes, set a rack in the middle of the oven and heat it to 375°F."},
+{"id":"melt-butter","title":"Melt the butter for brushing","text":"Melt the butter for the tops in a small bowl."},
+{"id":"brush-1","title":"Butter the tops","text":"Uncover the risen rolls and gently brush the tops with about half of the melted butter."},
+{"id":"bake","title":"Bake","text":"Bake at 375°F for 18 to 20 minutes, until nicely browned."},
+{"id":"brush-2","title":"Butter them again","text":"As soon as the rolls come out of the oven, brush the tops with the rest of the melted butter."}]};
+const G={"ingredients":[{"id":"yeast","amt":"2¼ teaspoons","name":"active dry yeast"},
+{"id":"water","amt":"¼ cup","name":"very warm water","note":"105 to 115°F"},
+{"id":"milk","amt":"1 cup","name":"milk","note":"any kind, heated"},
+{"id":"sugar","amt":"⅓ cup","name":"granulated sugar"},
+{"id":"butter","amt":"¼ cup","name":"butter","note":"softened, salted or unsalted"},
+{"id":"salt","amt":"1 teaspoon","name":"salt"},
+{"id":"egg","amt":"1","name":"large egg","note":"lightly beaten"},
+{"id":"flour","amt":"4½ cups","name":"all-purpose flour","note":"sifted, then measured"},
+{"id":"dough-garlic-powder","amt":"1 teaspoon","name":"garlic powder","own":1},
+{"id":"dough-parmesan","amt":"½ cup","name":"Parmesan cheese","note":"finely grated","own":1},
+{"id":"italian-seasoning","amt":"1 teaspoon","name":"Italian seasoning","note":"optional","own":1},
+{"id":"topping-butter","amt":"6 tablespoons","name":"unsalted butter","note":"melted","own":1},
+{"id":"topping-garlic-powder","amt":"1½ teaspoons","name":"garlic powder","own":1},
+{"id":"garlic","amt":"2 cloves","name":"garlic","note":"minced","own":1},
+{"id":"topping-parmesan","amt":"¼ cup","name":"Parmesan cheese","note":"finely grated","own":1},
+{"id":"parsley","amt":"1 tablespoon","name":"dried parsley","own":1},
+{"id":"topping-salt","amt":"¼ teaspoon","name":"salt","own":1},
+{"id":"extra-parmesan","amt":"","name":"extra Parmesan cheese","note":"optional, for the top","own":1},
+{"id":"extra-parsley","amt":"","name":"extra dried parsley","note":"optional, for the top","own":1}],"steps":[{"id":"soften-butter"},
+{"id":"yeast"},
+{"id":"heat-milk"},
+{"id":"milk-mixture"},
+{"id":"cool-milk"},
+{"id":"sift"},
+{"id":"grate-cheese","title":"Grate the Parmesan","text":"Grate the Parmesan on the small holes of a grater. Keep the cheese for the dough and the cheese for the garlic butter in separate bowls."},
+{"id":"wet"},
+{"id":"flavor","title":"Add the garlic and cheese","text":"Add the garlic powder, the Parmesan for the dough and the Italian seasoning, if you are using it. Mix on low speed until they are spread evenly through."},
+{"id":"flour"},
+{"id":"knead-1"},
+{"id":"rise-1","title":"Let the dough rise","text":"Put the dough in a warm, greased bowl and turn it over once so the greased side is on top. Cover with a clean towel and leave it in a warm place until doubled in size, 1 to 1½ hours."},
+{"id":"grease-pan"},
+{"id":"knead-2"},
+{"id":"divide"},
+{"id":"shape"},
+{"id":"rise-2","title":"Let the rolls rise","text":"Cover the pan with the towel and leave it in a warm place until the rolls double in size, 30 to 60 minutes."},
+{"id":"preheat"},
+{"id":"melt-butter","title":"Melt the butter","text":"Melt the unsalted butter in a small microwave-safe bowl."},
+{"id":"garlic-butter","title":"Mix the garlic Parmesan butter","text":"Peel and mince the garlic. Stir it into the melted butter with the garlic powder, Parmesan, parsley and salt. Spoon half into a second small bowl to save for after baking."},
+{"id":"brush-1","title":"Brush the tops","text":"Uncover the risen rolls and lightly brush the tops with the first half of the garlic butter. Keep big bits of garlic off the tops, because they can burn in the oven."},
+{"id":"bake","title":"Bake","text":"Bake at 375°F for 15 to 20 minutes, until golden brown."},
+{"id":"brush-2","title":"Brush them again","text":"As soon as the rolls come out of the oven, brush them generously with the saved half of the garlic butter. Sprinkle on extra Parmesan and parsley if you like."},
+{"id":"cool","title":"Let them cool a little","text":"Let the rolls cool in the pan for 5 to 10 minutes, then pull them apart and serve warm."}]};
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const BOX=['Buttery Rolls','Banana Bread','Breadsticks','Chocolate Chip Cookies','Cinnamon Rolls','Homemade Bread','Pancakes','Peppermint Bars','Potstickers','Red Pasta Sauce','Sugar Cookies','Tortillas','Waffles'];
+const DEMO={ing:{'melted-butter':{kind:'swap',text:'6 tablespoons butter, melted with garlic, Parmesan and parsley'}},added:['1 teaspoon garlic powder, in the dough','½ cup Parmesan, finely grated, in the dough','1 teaspoon Italian seasoning, in the dough'],step:{'brush-2':'Sprinkle extra Parmesan and parsley on top at the end.'},say:''};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const blank=()=>({at:'add',back:[],q:'',title:'',name:'Kristen',story:'',ch:{ing:{},added:[],step:{},say:''},sheet:null,tab:'ing',all:false,rise:0,edit:'shape',text:'',own:'keep',applied:null,sel:null});
+const NEWSHAPE='Shape each piece into a ball by pulling its sides down and tucking them underneath. Then cup your hand over it and roll it in small circles on a bare counter until the top is tight and smooth. Set the rolls in the greased pan, tucked side down, in 4 rows of 4.';
+const NEWRISE='Put the dough in a warm, greased bowl and turn it over once so the greased side is on top. Cover with plastic wrap, not a towel, and leave it in a warm place until doubled in size, about 1 hour.';
+const demo=()=>({title:'Garlic Parmesan Butter Rolls',ch:clone(DEMO)});
+const seeds={
+ add:()=>({}),card:()=>({}),pick:()=>({}),about:()=>({title:'Garlic Parmesan Butter Rolls'}),
+ diff:demo,ask:demo,review:demo,sent:demo,twist:demo,mine:demo,admin:demo,
+ fix:()=>({...demo(),edit:'shape',text:NEWSHAPE}),both:()=>({...demo(),edit:'shape',text:NEWSHAPE}),
+ clash:()=>({...demo(),edit:'rise-1',text:NEWRISE,at:'both'}),
+ after:()=>({...demo(),edit:'shape',text:NEWSHAPE,applied:{id:'shape',text:NEWSHAPE,g:true}}),
+};
+const JUMP=[['add','1. What are you adding?'],['card','2. Or start from its card'],['pick','3. Pick the recipe'],['about','4. Name it'],['diff','5. Say what’s different'],['ask','6. A quick question'],['review','7. Check just the changes'],['twist','8. In the box, linked'],['fix','9. Later: improve Buttery Rolls'],['both','10. One change, both recipes'],['clash','11. When the other has its own words'],['after','12. Both are updated'],['admin','13. Ryan’s inbox']];
+const WHY={
+ add:['One new choice','“Like one in the box” sits beside the two choices there today.'],
+ card:['Or start where they are','Someone looking at Buttery Rolls can start from its card. The recipe is already picked, so they go straight to the name.'],
+ pick:['Pick the recipe','Every recipe in the box, with search. A recipe that is itself based on another isn’t offered: they’re pointed to the first one, so there is never a chain to untangle.'],
+ about:['Just a name','Everything else, such as the category, pan and times, comes from Buttery Rolls.'],
+ diff:['Tap only what’s different','The whole recipe is already there. Change an amount, swap something, leave it out, add something, or put a note on a step. Or they can describe it, or paste a recipe, in the box at the top. Either way we write up the steps.'],
+ ask:['Only questions about the changes','We don’t ask about anything that comes from Buttery Rolls. Often there will be nothing to ask.'],
+ review:['Check the changes, not the recipe','Fourteen of the 24 steps read exactly like Buttery Rolls, so they’re folded away. “Show every step” brings them back.'],
+ sent:['Same as today','It goes to Ryan, or straight in for someone he has pre-approved.'],
+ twist:['A full recipe, with a link','It opens, cooks, scales and prints like any other card. The yellow lines are its own; the rest comes from Buttery Rolls. Tap “Buttery Rolls” to see the link from the other side.'],
+ fix:['Changing the first recipe','This is today’s “Ask for a change”, with a line saying who else it reaches. Edit the words here to try your own.'],
+ both:['You see everything it touches','Before anything is saved, the review shows each recipe that will change.'],
+ clash:['No silent surprises','Garlic Parmesan has its own words for the first rise (1 to 1½ hours), so the new words can’t just replace them. The person making the change picks. If they don’t, the garlic rolls keep their own words.'],
+ after:['Both updated','Switch between the two cards. The step reads the same in both because it is stored once.'],
+ admin:['Smaller reviews for Ryan','He sees what’s different and what it’s based on. A change to a first recipe lists every recipe it reaches.'],
+};
+const top=(t,s,b=true)=>`<div class="top">${b?'<button data-a="back" aria-label="Back">‹</button>':''}<div><h1>${esc(t)}</h1>${s?`<small>${esc(s)}</small>`:''}</div></div>`;
+const btn=(l,a,c='',x='')=>`<button class="btn ${c}" data-a="${a}" ${x}>${l}</button>`;
+const count=()=>Object.keys(S.ch.ing).length+S.ch.added.length+Object.values(S.ch.step).filter(Boolean).length+(S.ch.say.trim()?1:0);
+const name=()=>S.title.trim()||'your version';
+const bstep=id=>B.steps.find(s=>s.id===id);
+const baseText=id=>S.applied?.id===id?S.applied.text:bstep(id).text;
+const gText=s=>S.applied?.id===s.id&&S.applied.merged?S.applied.merged:s.text&&!(S.applied?.id===s.id&&S.applied.g)?s.text:baseText(s.id);
+const gOwns=id=>!!G.steps.find(s=>s.id===id)?.text;
+const line=i=>`${i.amt?`<b>${esc(i.amt)}</b> `:''}${esc(i.name)}${i.note?`<small>${esc(i.note)}</small>`:''}`;
+const based=()=>`<div class="based">Based on <button data-a="base">Buttery Rolls</button>, from Lisa Gano</div>`;
+const steps=(list,txt,own)=>list.map((s,n)=>`<div class="step ${own(s)?'mine':''}"><b><span class="stepno">${n+1}</span>${esc(s.title||bstep(s.id).title)}${s.id===S.applied?.id&&txt(s)!==(s.text||bstep(s.id).text)?'<span class="tag">Just updated</span>':''}</b>${esc(txt(s))}</div>`).join('');
+const cardB=()=>`<div class="card"><p class="k">Breads</p><h2>Buttery Rolls</h2><p class="m">From the kitchen of Lisa Gano<br>Shared by Kristen</p><div class="based">Also made as <button data-a="twist">Garlic Parmesan Butter Rolls</button></div>${btn('Start cooking','noop','p')}${btn('Make your own version','own')}${B.ingredients.map(i=>`<div class="row"><span>${line(i)}</span></div>`).join('')}<p class="sec">Directions</p>${steps(B.steps,s=>baseText(s.id),()=>false)}</div>`;
+const cardG=()=>`<div class="card"><p class="k">Breads</p><h2>Garlic Parmesan Butter Rolls</h2><p class="m">Shared by Kristen</p>${based()}${btn('Start cooking','noop','p')}<p class="m">Yellow marks what’s different from Buttery Rolls.</p>${G.ingredients.map(i=>`<div class="row ${i.own?'mine':''}"><span>${line(i)}</span></div>`).join('')}<p class="sec">Directions</p>${steps(G.steps,gText,s=>s.text&&!(S.applied?.id===s.id&&S.applied.g))}</div>`;
+const V={
+ add:()=>top('Add to the box','')+`<div class="scroll"><div class="card"><h2>What are you adding?</h2><div class="two"><button class="pick" data-a="noop"><i>📇</i><b>One recipe</b><small>From a card, a photo or typed in</small></button><button class="pick" data-a="noop"><i>🍽️</i><b>A whole meal</b><small>Dishes you serve together</small></button></div><button class="opt" data-a="pick"><span><b>Like one in the box, with changes</b><small>Pick a recipe and just say what’s different</small></span>›</button></div></div>`,
+ card:()=>top('Recipe box','')+`<div class="scroll">${cardB()}</div>`,
+ pick:()=>{const l=BOX.filter(b=>b.toLowerCase().includes(S.q.trim().toLowerCase()));return top('Which recipe is it like?','Step 1 of 3')+`<div class="scroll"><div class="card"><input id="q" data-f="q" value="${esc(S.q)}" placeholder="Search the box" aria-label="Search the box"><div id="hits">${hits(l)}</div></div></div>`},
+ about:()=>top('Your version','Step 2 of 3')+`<div class="scroll"><div class="for">Based on <b>Buttery Rolls</b></div><div class="card"><label><span>What’s it called?</span><input class="h" id="title" data-f="title" maxlength="40" value="${esc(S.title)}" placeholder="Garlic Parmesan Butter Rolls"></label><label><span>Your name (shown as “Shared by”)</span><input id="name" data-f="name" value="${esc(S.name)}"></label><label><span>A line of family story (optional)</span><textarea id="story" data-f="story" rows="2">${esc(S.story)}</textarea></label></div></div><div class="foot">${btn('Next: what’s different ›','diff','p',S.title.trim()?'':'disabled')}</div>`,
+ diff:()=>top(name(),'Step 3 of 3')+`<div class="scroll"><div class="card"><h2>What’s different from Buttery Rolls?</h2><label><span>Say it in your own words, or paste a recipe</span><textarea id="say" data-f="say" rows="2" placeholder="Garlic and Parmesan in the dough, and garlic butter on top.">${esc(S.ch.say)}</textarea></label><p class="m">Or tap anything below to change it. Do as much or as little as you like.</p></div><div class="card"><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="tab" data-v="ing" class="${S.tab==='ing'?'on':''}">Ingredients</button><button data-a="tab" data-v="step" class="${S.tab==='step'?'on':''}">Steps</button></div>${S.tab==='ing'?ingEdit():stepEdit()}</div></div><div class="foot">${btn(sendLabel(),'ask','p',count()?'':'disabled')}</div>`,
+ ask:()=>top(name(),'One question')+`<div class="scroll"><div class="card"><b>Does the dough still double in about an hour with the cheese in it?</b>${['It can take longer, up to 1½ hours','Yes, about an hour','I don’t know, keep it like Buttery Rolls'].map((o,i)=>`<button class="opt ${S.rise===i?'on':''}" data-a="rise" data-i="${i}"><span>${o}${i?'':'<small>Our best guess</small>'}</span></button>`).join('')}</div></div><div class="foot">${btn('Send answer ›','review','p')}</div>`,
+ review:()=>{const g=G.steps,own=g.filter(s=>s.text);return top(name(),'Check the changes')+`<div class="scroll"><div class="for">Based on <b>Buttery Rolls</b>. ${g.length-own.length} of ${g.length} steps are the same.</div><div class="card">${btn('▶ Try it in cook mode','noop','g')}<p class="k">Different ingredients</p>${G.ingredients.filter(i=>i.own).map(i=>`<div class="row"><span>${line(i)}</span></div>`).join('')}<div class="row"><span class="gone">2 tablespoons butter, for brushing</span></div></div><div class="card"><p class="k">${S.all?'Every step':'New and changed steps'}</p>${g.map((s,n)=>({s,n})).filter(x=>S.all||x.s.text).map(({s,n})=>`<div class="step ${S.all&&s.text?'mine':''}"><b><span class="stepno">${n+1}</span>${esc(s.title||bstep(s.id).title)}<span class="tag" ${s.text?'':'hidden'}>${bstep(s.id)?'Changed':'New'}</span></b>${esc(gText(s))}</div>`).join('')}<button class="link" data-a="all">${S.all?'Show only what’s different':'Show every step'}</button><label><span>Anything off? Say it in your own words.</span><textarea id="off" rows="2"></textarea></label></div></div><div class="foot">${btn('Ask for changes','noop')}${btn('Send to Ryan ›','sent','p')}</div>`},
+ sent:()=>top(name(),'')+`<div class="scroll"><div class="card center"><h2>Sent to Ryan!</h2><p class="m">You’ll see it here when it’s in the box.</p></div>${btn('Skip ahead: it’s in the box ›','twist','p')}</div>`,
+ twist:()=>top('Recipe box','')+`<div class="scroll">${cardG()}${btn('Later: improve Buttery Rolls ›','fix','g')}</div>`,
+ fix:()=>top('Buttery Rolls','Ask for a change')+`<div class="scroll"><div class="for">This also changes <b>Garlic Parmesan Butter Rolls</b>, which is based on it.</div><div class="card"><p class="k">Which step?</p><div class="chips">${[['shape','Shape the rolls'],['rise-1','Let the dough rise'],['knead-1','Knead by hand'],['bake','Bake']].map(c=>`<button data-a="edit" data-v="${c[0]}" class="${S.edit===c[0]?'on':''}">${c[1]}</button>`).join('')}</div><label><span>How it should read</span><textarea id="text" data-f="text" rows="8">${esc(S.text)}</textarea></label><p class="m">Now: ${esc(bstep(S.edit).text)}</p></div></div><div class="foot">${btn('See what changes ›','both','p')}</div>`,
+ both:()=>{const s=bstep(S.edit),own=gOwns(S.edit),g=G.steps.find(x=>x.id===S.edit);return top('Buttery Rolls','Check the change')+`<div class="scroll"><div class="card"><p class="k">Buttery Rolls</p><div class="step"><b>${esc(s.title)}</b>${esc(S.text)}</div><p class="old"><b>Was:</b> ${esc(s.text)}</p></div>${own?`<div class="card next"><p class="k">Garlic Parmesan Butter Rolls</p><h2>This step has its own words there</h2><p>${esc(g.text)}</p><p class="m">What should the garlic rolls say?</p>${[['keep','Keep its own words','Nothing changes there'],['both','Work the change into it','We add your change and keep what’s different. You check it.'],['use','Use the new words there too','It follows Buttery Rolls from now on']].map(o=>`<button class="opt ${S.own===o[0]?'on':''}" data-a="own2" data-v="${o[0]}"><span>${o[1]}<small>${o[2]}</small></span></button>`).join('')}</div>`:`<div class="card"><p class="k">Garlic Parmesan Butter Rolls</p><p><span class="badge ok">Gets the same change ✓</span></p><p class="m">This step comes from Buttery Rolls, so there’s nothing else to do.</p></div>`}</div><div class="foot">${btn('Send to Ryan ›','apply','p')}</div>`},
+ after:()=>top(S.sel==='g'?'Garlic Parmesan Butter Rolls':'Buttery Rolls','After the change')+`<div class="scroll"><div class="card"><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="sel" data-v="b" class="${S.sel==='g'?'':'on'}">Buttery</button><button data-a="sel" data-v="g" class="${S.sel==='g'?'on':''}">Garlic Parmesan</button></div>${afterStep()}</div></div>`,
+ admin:()=>top('Recipe inbox','/admin',false)+`<div class="scroll"><div class="card"><p class="k">Ready for you</p><button class="dish" data-a="review"><span><b>Garlic Parmesan Butter Rolls</b><small>From Kristen. Based on Buttery Rolls.</small></span><span class="badge need">Review</span></button><button class="dish" data-a="both"><span><b>Buttery Rolls</b><small>A change from Kristen. Also reaches Garlic Parmesan Butter Rolls.</small></span><span class="badge need">Review</span></button></div></div>`,
+};
+function hits(l){return l.map(b=>`<button class="row" data-a="${b==='Buttery Rolls'?'about':'noop'}"><span>${esc(b)}</span>›</button>`).join('')||'<p class="m">Nothing in the box matches that.</p>'}
+function sendLabel(){const n=count();return n?`Send ${n} ${n===1?'change':'changes'} ›`:'Change something first'}
+function afterStep(){const g=S.sel==='g',a=S.applied,gs=G.steps.find(s=>s.id===a.id),upd=!g||a.g||!gs.text;const t=g?gText(gs):a.text;return `<div class="step ${upd?'mine':''}"><b>${esc((g&&gs.title)||bstep(a.id).title)}<span class="tag">${upd?'Updated':a.merged?'Change worked in':'Its own words'}</span></b>${esc(t)}</div>`+btn('See the whole card','whole')}
+function ingEdit(){return B.ingredients.map(i=>{const c=S.ch.ing[i.id];return `<button class="row ${c?'mine':''}" data-a="ing" data-v="${i.id}"><span>${c?`<span class="gone">${esc(i.amt)} ${esc(i.name)}</span><br>${c.kind==='out'?'<b>Left out</b>':esc(c.text)}`:line(i)}</span><span class="ed">Change</span></button>`}).join('')+S.ch.added.map((t,n)=>`<div class="row mine"><span>${esc(t)}<span class="tag">New</span></span><button class="x" data-a="unadd" data-i="${n}" aria-label="Remove ${esc(t)}">✕</button></div>`).join('')+`<div class="adder"><input id="newing" placeholder="Add an ingredient" aria-label="Add an ingredient" enterkeyhint="done"><button class="btn" data-a="adding">Add</button></div>`}
+function stepEdit(){return B.steps.map((s,n)=>{const c=S.ch.step[s.id];return `<button class="row ${c?'mine':''}" data-a="stepsheet" data-v="${s.id}"><span><b>${n+1}. ${esc(s.title)}</b>${c?`<br>${esc(c)}`:`<small>${esc(s.text)}</small>`}</span><span class="ed">Change</span></button>`}).join('')}
+function sheet(){const {t,id}=S.sheet;
+ if(t==='ing'){const i=B.ingredients.find(x=>x.id===id),c=S.ch.ing[id];return wrap(i.name,`<p class="m">Buttery Rolls uses ${esc(i.amt)}${i.note?`, ${esc(i.note)}`:''}.</p><label><span>What do you use?</span><input id="val" value="${esc(c?.text??`${i.amt} ${i.name}`)}"></label>${btn('Save','saveing','p')}${btn('Leave it out','outing')}${c?'<button class="link" data-a="undoing">Put it back like Buttery Rolls</button>':''}`)}
+ const s=bstep(id),c=S.ch.step[id];return wrap(s.title,`<p>${esc(s.text)}</p><label><span>What do you do differently?</span><textarea id="val" rows="3" placeholder="Say it in your own words.">${esc(c||'')}</textarea></label>${btn('Save','savestep','p')}${c?'<button class="link" data-a="undostep">Put it back like Buttery Rolls</button>':''}`)}
+const wrap=(t,h)=>`<div class="shade" data-a="shade"><div class="sheet" role="dialog" aria-label="${esc(t)}"><div class="head"><h2>${esc(t)}</h2><button class="x" data-a="close" aria-label="Close">✕</button></div>${h}</div></div>`;
+let S;
+function render(keep){
+ const y=keep?document.querySelector('.scroll')?.scrollTop:0;
+ $('phone').innerHTML=V[S.at]()+(S.sheet?sheet():'');
+ const sc=document.querySelector('.scroll');if(sc&&y)sc.scrollTop=y;
+ const k=S.at==='both'&&gOwns(S.edit)?'clash':S.at,w=WHY[k];
+ $('why').innerHTML=`<h2>${w[0]}</h2><p>${w[1]}</p><p>Tap through it, or use the menu at the top. Nothing is sent. Buttons that belong to today’s site do nothing here.</p>`;
+ if(JUMP.some(j=>j[0]===k))$('jump').value=k;
+}
+const go=at=>{S.back.push(S.at);S.at=at;S.sheet=null;render()};
+const setEdit=id=>{S.edit=id;S.own='keep';S.text=id==='shape'?NEWSHAPE:id==='rise-1'?NEWRISE:bstep(id).text};
+const A={
+ noop(){},back(){S.at=S.back.pop()||'add';S.sheet=null;render()},
+ pick(){S.q='';go('pick')},about(){go('about')},own(){go('about')},diff(){go('diff')},ask(){go('ask')},review(){go('review')},sent(){go('sent')},twist(){go('twist')},base(){go('card')},
+ fix(){if(!S.text)setEdit('shape');go('fix')},both(){if(!S.text)setEdit('shape');go('both')},
+ tab(e){S.tab=e.dataset.v;render(true)},rise(e){S.rise=+e.dataset.i;render(true)},all(){S.all=!S.all;render(true)},
+ edit(e){setEdit(e.dataset.v);render(true)},own2(e){S.own=e.dataset.v;render(true)},
+ apply(){const own=gOwns(S.edit),g=!own||S.own==='use';S.applied={id:S.edit,text:S.text,g};if(own&&S.own==='both')S.applied.merged=S.edit==='rise-1'?S.text.replace('about 1 hour','1 to 1½ hours'):'(We’d write this step with your change worked in, for you to check.)';S.sel='b';go('after')},
+ sel(e){S.sel=e.dataset.v;render()},whole(){go(S.sel==='g'?'twist':'card')},
+ ing(e){S.sheet={t:'ing',id:e.dataset.v};render(true)},stepsheet(e){S.sheet={t:'step',id:e.dataset.v};render(true)},
+ close(){S.sheet=null;render(true)},shade(e,ev){if(ev.target===e)A.close()},
+ saveing(){const v=$('val').value.trim(),i=B.ingredients.find(x=>x.id===S.sheet.id);if(v&&v!==`${i.amt} ${i.name}`)S.ch.ing[i.id]={kind:'swap',text:v};A.close()},
+ outing(){S.ch.ing[S.sheet.id]={kind:'out'};A.close()},undoing(){delete S.ch.ing[S.sheet.id];A.close()},
+ savestep(){const v=$('val').value.trim();if(v)S.ch.step[S.sheet.id]=v;else delete S.ch.step[S.sheet.id];A.close()},undostep(){delete S.ch.step[S.sheet.id];A.close()},
+ adding(){const v=$('newing').value.trim();if(v)S.ch.added.push(v);render(true);$('newing').focus()},unadd(e){S.ch.added.splice(+e.dataset.i,1);render(true)},
+};
+$('phone').addEventListener('click',ev=>{const e=ev.target.closest('[data-a]');if(e)A[e.dataset.a](e,ev)});
+$('phone').addEventListener('input',ev=>{const f=ev.target.dataset.f,v=ev.target.value;if(!f)return;if(f==='say')S.ch.say=v;else S[f]=v;
+ if(f==='q')$('hits').innerHTML=hits(BOX.filter(b=>b.toLowerCase().includes(v.trim().toLowerCase())));
+ const b=document.querySelector('.foot .p');if(f==='title')b.disabled=!v.trim();if(f==='say'){b.disabled=!count();b.textContent=sendLabel()}});
+$('phone').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='newing'){ev.preventDefault();A.adding()}if(ev.key==='Escape'&&S.sheet)A.close()});
+const load=k=>{S={...blank(),at:k,...seeds[k]()};render()};
+$('jump').innerHTML=JUMP.map(j=>`<option value="${j[0]}">${j[1]}</option>`).join('');
+$('jump').addEventListener('change',e=>load(e.target.value));
+$('next').addEventListener('click',()=>{const i=JUMP.findIndex(j=>j[0]===$('jump').value);const k=JUMP[(i+1)%JUMP.length][0];load(k);$('jump').value=k});
+load('add');
+}
+</script>
+</body>
+</html>

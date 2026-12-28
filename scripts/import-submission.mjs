@@ -15,6 +15,8 @@
 // in which case the file and its imported photos are replaced and the index is left alone.
 // A change drafted before recipes had quickSteps keeps the live recipe's quick steps; the
 // recipe checks in npm test still have to pass on the result.
+// A recipe based on another (src/api/basedOn.ts) is written as only what differs from it. A change
+// to one stays based on the same recipe, even if the draft lost its `basedOn`.
 // Build My App's publish-recipe.yml runs this, then npm test and npm run build.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -79,14 +81,29 @@ const ORDER = ['slug', 'title', 'from', 'sharedBy', 'story', 'category', 'tags',
 const MEAL_ORDER = ['slug', 'title', 'cuisine', 'from', 'sharedBy', 'story', 'dishes', 'notes', 'photos']
 const order = isMeal ? MEAL_ORDER : ORDER
 const { photos: _drop, ...rest } = draft
-if (!isMeal && exists && !draft.quickSteps?.length) {
-  const live = Object.values((await runnerImport(filePath, { configFile: false, logLevel: 'silent' })).module).find((v) => v && typeof v === 'object' && v.slug === slug)
-  if (live?.quickSteps?.length) rest.quickSteps = live.quickSteps
+const load = async (path) => (await runnerImport(path, { configFile: false, logLevel: 'silent' })).module
+if (!isMeal && exists) {
+  const live = Object.values(await load(filePath)).find((v) => v && typeof v === 'object' && v.slug === slug)
+  if (!draft.quickSteps?.length && live?.quickSteps?.length) rest.quickSteps = live.quickSteps
+  if (live?.basedOn) rest.basedOn = live.basedOn
 }
 const merged = { ...rest, slug, sharedBy: sharedBy.trim(), ...(saved.length ? { photos: saved } : {}) }
+const first = isMeal ? undefined : merged.basedOn
+if (first != null && (typeof first !== 'string' || !SLUG.test(first) || !existsSync(join(dir, `${first}.ts`)))) fail(`It is based on ${JSON.stringify(first)}, which isn't in the box.`)
 const page = Object.fromEntries([...order.filter((k) => k in merged).map((k) => [k, merged[k]]), ...Object.entries(merged).filter(([k]) => !order.includes(k))])
 
-writeFileSync(filePath, `import type { ${type} } from '../types';\n\n/** Shared by ${oneLine(sharedBy)} through "Share a recipe". */\nexport const ${name}: ${type} = ${literal(page, 0)};\n`)
+const shared = `/** Shared by ${oneLine(sharedBy)} through "Share a recipe". */`
+if (first) {
+  const firstPath = join(dir, `${first}.ts`)
+  const firstName = exportName(readFileSync(firstPath, 'utf8'))
+  const base = (await load(firstPath))[firstName]
+  if (base.basedOn) fail(`It is based on ${first}, which is itself based on ${base.basedOn}.`)
+  const { variationOf } = await load(join(root, 'src', 'api', 'basedOn.ts'))
+  const imports = [`import { basedOn } from '../basedOn';`, `import type { Recipe } from '../types';`, `import { ${firstName} } from './${first}';`]
+  writeFileSync(filePath, `${imports.join('\n')}\n\n${shared}\nexport const ${name}: Recipe = basedOn(${firstName}, ${literal(variationOf(base, page), 0)});\n`)
+} else {
+  writeFileSync(filePath, `import type { ${type} } from '../types';\n\n${shared}\nexport const ${name}: ${type} = ${literal(page, 0)};\n`)
+}
 
 if (!exists) {
   const imports = index.match(/^import \{ \w+ \} from '\.\/[\w-]+';(?=\r?$)/gm) ?? []
