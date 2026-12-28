@@ -11,9 +11,11 @@ export interface ReviewNotes {
   filled: Record<number, { ok: boolean; note?: string }>;
   /** Steps the owner has marked "Looks right". */
   ok: string[];
+  /** Parts of recipes based on this one that the change should reach too (see AlsoChanges). */
+  also: Record<string, 'work' | 'use'>;
 }
 
-const empty = (): ReviewNotes => ({ steps: {}, filled: {}, ok: [] });
+const empty = (): ReviewNotes => ({ steps: {}, filled: {}, ok: [], also: {} });
 
 const parse = (raw: unknown): ReviewNotes | undefined => {
   if (!raw || typeof raw !== 'object') return undefined;
@@ -22,6 +24,7 @@ const parse = (raw: unknown): ReviewNotes | undefined => {
     steps: r.steps && typeof r.steps === 'object' ? (r.steps as Record<string, string>) : {},
     filled: r.filled && typeof r.filled === 'object' ? (r.filled as ReviewNotes['filled']) : {},
     ok: Array.isArray(r.ok) ? r.ok.filter((x): x is string => typeof x === 'string') : [],
+    also: r.also && typeof r.also === 'object' ? (r.also as ReviewNotes['also']) : {},
   };
 };
 

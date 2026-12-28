@@ -147,6 +147,35 @@ describe('import-submission', { timeout: 60_000 }, () => {
     expect(text(garlic, 'shape').text).toBe('Roll them tight.')
   })
 
+  it('changes both recipes at once: one step worked in, one made the same', async () => {
+    const root = sandbox()
+    const { allRecipes: before } = await load(join(root, 'src/api/recipes/index.ts'))
+    const [rolls, garlic] = ['buttery-rolls', 'garlic-parmesan-butter-rolls'].map((slug) => before.find((r) => r.slug === slug))
+    const { photos: _photos, ...recipe } = structuredClone(rolls)
+    const step = (r, id) => r.steps.find((s) => s.id === id)
+    step(recipe, 'rise-1').text = 'Cover with plastic wrap for about 1 hour.'
+    step(recipe, 'rise-2').text = 'Cover with plastic wrap for 45 minutes.'
+    const words = { steps: [{ ...step(garlic, 'rise-1'), text: 'Cover with plastic wrap for 1 to 1½ hours.' }, step(recipe, 'rise-2')] }
+    const body = { ...submission, slug: 'buttery-rolls', replaces: 'buttery-rolls', sharedBy: 'Lisa', recipe: { ...recipe, alsoChange: { 'garlic-parmesan-butter-rolls': words } }, photos: [] }
+    expect(await importInto(root, body)).toEqual({ code: 0, out: 'Updated buttery-rolls (butteryRolls) with 0 photos.' })
+
+    const { allRecipes } = await load(join(root, 'src/api/recipes/index.ts'))
+    const [first, after] = ['buttery-rolls', 'garlic-parmesan-butter-rolls'].map((slug) => allRecipes.find((r) => r.slug === slug))
+    expect(first.alsoChange).toBeUndefined()
+    // Only those two steps differ from before; its photo, sharer and notes are as they were.
+    const expected = structuredClone(garlic)
+    step(expected, 'rise-1').text = 'Cover with plastic wrap for 1 to 1½ hours.'
+    expected.steps = expected.steps.map((s) => (s.id === 'rise-2' ? step(recipe, 'rise-2') : s))
+    expect(after).toEqual(expected)
+    const source = readFileSync(join(root, 'src/api/recipes/garlic-parmesan-butter-rolls.ts'), 'utf8')
+    expect(source).toContain('Shared by Kristen')
+    // The step made the same follows Buttery Rolls again.
+    expect(source).not.toContain("id: 'rise-2'")
+
+    const wrong = { ...body, recipe: { ...recipe, alsoChange: { 'cinnamon-rolls': words } } }
+    expect((await importInto(root, wrong)).out).toContain("cinnamon-rolls, which isn't based on buttery-rolls")
+  })
+
   it('refuses a change to a recipe that is not in the box', async () => {
     const root = sandbox()
     expect((await importInto(root, { ...submission, replaces: 'sunday-pot-roast' })).code).toBe(1)

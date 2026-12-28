@@ -240,7 +240,39 @@ describe('review', () => {
     render(<ReviewStep submission={submission({ stage: 'review', isChange: true, liveSlug: rolls.slug, draft: rolls, changed: ['shape', 'rise-1'] })} reload={reload} />);
     const card = (await screen.findByRole('heading', { name: 'Also changes Garlic Parmesan Butter Rolls' })).closest('article')!;
     expect([...card.querySelectorAll('.plain-list li')].map((li) => li.textContent)).toEqual(['Shape the rolls']);
-    expect(card.querySelector('.also-changes__keeps')!.textContent).toContain('1 to 1½ hours');
+    expect(card.querySelector('.also-changes__list--own')!.textContent).toContain('1 to 1½ hours');
+  });
+
+  const risen = () => {
+    const rolls = structuredClone(allRecipes.find((r) => r.slug === 'buttery-rolls')!);
+    rolls.steps.find((x) => x.id === 'rise-1')!.text = 'Cover with plastic wrap for about 1 hour.';
+    return submission({ stage: 'review', isChange: true, liveSlug: rolls.slug, draft: rolls, changed: ['rise-1'] });
+  };
+
+  it('sends a pick to work the change into the other recipe back to the agent', async () => {
+    review.mockClear();
+    render(<ReviewStep submission={risen()} reload={reload} />);
+    fireEvent.click(await screen.findByRole('radio', { name: /Work my change in/ }));
+    expect((screen.getByRole('button', { name: /Send to/ }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Ask for changes' }));
+    const note = "Also change Garlic Parmesan Butter Rolls, “Let the dough rise”: work this change in, and keep what's different there.";
+    await waitFor(() => expect(review).toHaveBeenCalledWith('abc123', { send: false, notes: [{ step: '', note }], filled: [] }));
+  });
+
+  it('lets the change go ahead when the pick is put back', async () => {
+    render(<ReviewStep submission={risen()} reload={reload} />);
+    fireEvent.click(await screen.findByRole('radio', { name: /Make it the same as Buttery Rolls/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Leave it as it is/ }));
+    expect((screen.getByRole('button', { name: /Send to/ }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("offers no picks to a pre-approved sender on someone else's recipe, which the admin would not see first", async () => {
+    render(<ReviewStep submission={{ ...risen(), ownerPreapproved: true, ownerName: 'Jenny' }} reload={reload} />);
+    await screen.findByText('Keeps its own version');
+    expect(screen.queryByRole('radio', { name: /Work my change in/ })).toBeNull();
+    cleanup();
+    render(<ReviewStep submission={{ ...risen(), ownerPreapproved: true, ownerName: 'Kristen' }} reload={reload} />);
+    expect(await screen.findByRole('radio', { name: /Work my change in/ })).toBeTruthy();
   });
 
   it('says nothing about other recipes when none is based on the one changing', async () => {

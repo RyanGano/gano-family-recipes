@@ -80,6 +80,41 @@ export function variationOf(base: Recipe, recipe: Recipe): Variation {
 }
 
 /**
+ * How a recipe based on the one being changed should read afterwards, where it has its own words.
+ * Items are whole, by the ids it already has. One that matches the first recipe follows it again.
+ */
+export interface OwnWords {
+  ingredients?: Ingredient[];
+  steps?: Step[];
+  quickSteps?: Step[];
+  /** Card fields it has its own value for, such as `waitTime`. */
+  card?: { [K in Shared]?: Recipe[K] };
+}
+
+/** On the draft of a change (`alsoChange`), by the slug of the recipe based on it. Never in the box. */
+export type AlsoChange = Record<string, OwnWords>;
+
+/** What `recipe` keeps as its own once the recipe it's based on goes from `before` to `after`. */
+export function variationAfter(before: Recipe, after: Recipe, recipe: Recipe, also?: OwnWords): Variation {
+  const own = variationOf(before, recipe);
+  if (!also) return own;
+  const next = basedOn(after, own);
+  const rewrite = <T extends { id: string }>(items: T[], words: T[] = []) => {
+    const missing = words.find((w) => !items.some((x) => x.id === w.id));
+    if (missing) throw new Error(`"${missing.id}" isn't in ${recipe.slug}, so it can't be changed there.`);
+    return items.map((x) => words.find((w) => w.id === x.id) ?? x);
+  };
+  for (const k of Object.keys(also.card ?? {})) if (!(SHARED as readonly string[]).includes(k)) throw new Error(`"${k}" can't be changed in ${recipe.slug} along with this recipe.`);
+  return variationOf(after, {
+    ...next,
+    ...also.card,
+    ingredients: rewrite(next.ingredients, also.ingredients),
+    steps: rewrite(next.steps, also.steps),
+    quickSteps: rewrite(next.quickSteps ?? [], also.quickSteps),
+  });
+}
+
+/**
  * The lines on a recipe's card that read differently from the recipe it's based on, by id.
  * Fields the card doesn't show, such as a cook-mode tip, don't count.
  */

@@ -1,3 +1,4 @@
+import type { AlsoChange } from '../../api/basedOn';
 import type { Meal, Recipe } from '../../api/types';
 import type { AdminMealSummary, SentMeal } from './meals';
 
@@ -82,7 +83,8 @@ export interface Submission {
   photos: SubmissionPhoto[];
   transcript?: { text: string; unclear: { text: string; guesses: string[] }[] } | null;
   openQuestions: Question[];
-  draft?: Recipe | null;
+  /** `alsoChange` is on a change that also rewrites what a recipe based on this one words its own way. */
+  draft?: (Recipe & { alsoChange?: AlsoChange }) | null;
   filled: { text: string; where: string }[];
   changed: string[];
   flags: string[];

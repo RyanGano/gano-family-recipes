@@ -67,7 +67,7 @@ a first recipe changes. The importer writes the differences, never a full copy.
 ## Build order
 
 1. **Done.** Site: store the differences, put the full recipe together, link the two rolls, and show the link on both cards.
-2. **Done.** Changes to a first recipe: the sender's and Ryan's reviews name every recipe the change reaches, what stays in its own words, and whether it fits. Picking "work it in" or "use the new words there too" isn't built: for now that's a separate change to the other recipe.
+2. **Done.** Changes to a first recipe: the sender's and Ryan's reviews name every recipe the change reaches, what stays in its own words, and whether it fits. For each part with its own words, the sender can leave it, work the change in, or make it the same. The pick goes to the agent as a note, the next draft carries both recipes' changes (`alsoChange`), and they publish together. A pre-approved sender can pick only for recipes they shared, since Ryan wouldn't see it first.
 3. API: remember the first recipe and the changes.
 4. Agent and importer, for new based-on recipes. A change drafted before the first recipe was updated must not bring the old words back.
 5. Site: the picker, the "What's different" page and the shorter review. The way in stays hidden until this works from start to finish.

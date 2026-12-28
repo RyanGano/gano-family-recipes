@@ -232,6 +232,24 @@ Read the newest messages after your last `draft`:
     change reaches those recipes too, except where they have their own words. Keep the ids of steps
     and ingredients. In the private `notes`, tell Ryan which recipes it reaches, and quote any part
     you changed that one of them words its own way.
+  - **"Also change <recipe>, “<step>”"** in `review-notes` is the sender's pick to change such a part
+    too (or they asked for both recipes in their `change`). Put it on the draft, inside `recipe`, by the
+    other recipe's slug, starting from `node scripts/live-recipe.mjs <other slug>`:
+
+    ```json
+    "alsoChange": { "garlic-parmesan-butter-rolls": {
+      "steps": [{ "id": "rise-1", "...": "the whole step as that recipe should now read" }] } }
+    ```
+
+    `ingredients` and `quickSteps` work the same way, and `card` holds card fields (`waitTime`,
+    `prepMinutes`). Give whole items with the ids they have there.
+    - *Work this change in*: that recipe's own step with the change added. Keep its times, amounts,
+      `section` and ingredients. Do the same to the quick step that covers it.
+    - *Make it the same*: this draft's step, word for word. Keep that recipe's `section` and its own
+      ingredients in `uses`, if it has others. A step that matches follows this recipe from then on.
+    - Post every earlier `alsoChange` again with each new draft, unless they changed their mind.
+    - Never add one they didn't ask for. If `ownerPreapproved` is true and the other recipe's
+      `sharedBy` isn't `ownerName`, leave it out and say so in `notes`: Ryan wouldn't see it first.
 - **`answers`** to questions you asked during a change or revision.
 
 Post the whole recipe again with `draft`. List every step id you added or changed in `changed`
