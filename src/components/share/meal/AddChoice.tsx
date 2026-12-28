@@ -51,6 +51,13 @@ export function AddChoice() {
             <small>Dishes you serve together, homemade or bought</small>
           </a>
         </div>
+        <a className="version-row version-row--choice" href={href({ kind: 'share-version' })}>
+          <span>
+            <b>Like one in the box, with changes</b>
+            <small>Pick a recipe and just say what's different</small>
+          </span>
+          <span aria-hidden>›</span>
+        </a>
         <p className="share-muted">Not sure? Start with a recipe. You can put it in a meal later.</p>
       </article>
     </div>

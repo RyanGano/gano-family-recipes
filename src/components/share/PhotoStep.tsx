@@ -3,7 +3,7 @@ import { photoAddress, share, type Submission } from '../../lib/share/api';
 import { shrinkPhoto } from '../../lib/share/photos';
 import { useAction } from '../../lib/share/useShare';
 import { useStored, writeStored } from '../../lib/storage';
-import { WizardSteps } from './ShareStart';
+import { VERSION_WIZARD, WizardSteps } from './ShareStart';
 
 const MAX_PHOTOS = 8;
 /** Matches the API's limit on a note. */
@@ -67,7 +67,7 @@ export function PhotoStep({ submission: s, reload }: { submission: Submission; r
 
   return (
     <>
-      <WizardSteps at={onDish ? 2 : 1} />
+      <WizardSteps at={onDish ? 2 : 1} labels={s.basedOn ? VERSION_WIZARD : undefined} />
       <article className="index-card share-card">
         {!onDish && (
           <>

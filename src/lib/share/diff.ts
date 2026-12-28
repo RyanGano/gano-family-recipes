@@ -31,7 +31,7 @@ function pairs<T extends { id: string }>(before: T[], after: T[]): Pair<T>[] {
 
 /** What a change to a live recipe alters: the card's fields, ingredients, screens and quick screens. Photos aren't compared. */
 export function recipeChanges(before: Recipe, after: Recipe): RecipeChanges {
-  const skip = new Set(['ingredients', 'steps', 'quickSteps', 'photos', 'sharedBy', 'alsoChange']);
+  const skip = new Set(['ingredients', 'steps', 'quickSteps', 'photos', 'sharedBy', 'alsoChange', 'basedOn', 'baseThen']);
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => !skip.has(k)) as (keyof Recipe)[];
   return {
     fields: keys.filter((k) => !same(before[k], after[k])).map((k) => ({ id: k, before: before[k], after: after[k] })),

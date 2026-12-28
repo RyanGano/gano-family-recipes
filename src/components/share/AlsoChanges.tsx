@@ -1,7 +1,7 @@
 import type { Ingredient, Step } from '../../api/types';
 import { useLiveRecipes } from '../../api';
 import { variationsOf, type Kept, type Reach } from '../../lib/share/reach';
-import { ingredientLine } from './admin/WhatChanged';
+import { ingredientLine } from '../../lib/share/ingredientLine';
 import { OptionList } from './OptionList';
 import { stepTags } from './stepTags';
 

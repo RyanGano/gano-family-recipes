@@ -13,6 +13,7 @@ import { STAGE_BADGE } from '../MyRecipes';
 import { AdminGate } from './AdminGate';
 import { WAITING_ON } from './AdminInbox';
 import { PreapproveToggle } from './Preapprove';
+import { reviewVersion } from '../../../lib/share/version';
 import { reachOf } from '../../../lib/share/reach';
 import { AlsoChanges } from '../AlsoChanges';
 import { WhatChanged } from './WhatChanged';
@@ -50,6 +51,8 @@ export function reviewChecks(recipe: Recipe, s: Submission, live: Recipe[]): { o
   const problems = validateRecipe(recipe, box);
   const before = s.liveSlug ? live.find((r) => r.slug === s.liveSlug) : undefined;
   const reach = before ? reachOf(before, recipe, live) : [];
+  const version = s.draft && !s.isChange ? reviewVersion(s.draft, live) : undefined;
+  const first = version && live.find((r) => r.slug === s.draft?.basedOn)?.title;
   const sameTitle = box.find((r) => r.title.trim().toLowerCase() === recipe.title.trim().toLowerCase());
   return [
     problems.length ? { ok: false, text: `Recipe checks: ${problems.join(' ')}` } : { ok: true, text: 'Recipe checks pass (ingredients used, timers valid)' },
@@ -59,6 +62,13 @@ export function reviewChecks(recipe: Recipe, s: Submission, live: Recipe[]): { o
         ? { ok: false, text: `Doesn't fit ${r.recipe.title}, which is based on this. The changes above say why.` }
         : { ok: true, text: `Fits ${r.recipe.title}, which is based on this` },
     ),
+    ...(version
+      ? [
+          version.problem
+            ? { ok: false, text: `Doesn't fit ${first} as it is now, so it can't go in. Send it back to be written again. ${version.problem}` }
+            : { ok: true, text: `Based on ${first}. ${version.updated ? `That recipe changed since this was written, and those updates will show here too.` : 'It gets later updates to that recipe.'}` },
+        ]
+      : []),
     s.flags.length ? { ok: false, text: `Food safety: ${s.flags.join(' ')}` } : { ok: true, text: 'Food safety: no concerns flagged' },
   ];
 }
@@ -92,7 +102,8 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
   const [cardPhotos, setCardPhotos] = useState(s.cardPhotosOnRecipe);
   const [dishPhoto, setDishPhoto] = useState(s.dishPhotoOnRecipe);
   const live = s.isChange && s.liveSlug ? box.find((r) => r.slug === s.liveSlug) : undefined;
-  const [view, setView] = useState<'changes' | 'card' | 'box'>(live ? 'changes' : 'card');
+  const version = useMemo(() => (s.draft && !s.isChange ? reviewVersion(s.draft, box) : undefined), [s, box]);
+  const [view, setView] = useState<'changes' | 'card' | 'box'>(live || version ? 'changes' : 'card');
   const recipe = useMemo(() => previewRecipe(s, { cardPhotos, dishPhoto }), [s, cardPhotos, dishPhoto]);
   const host = useMemo<RecipeHost>(
     () => ({
@@ -169,9 +180,9 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
                 <a className="btn btn--small" href={href({ kind: 'admin-cook', id: s.id, step: 0 })}>
                   ▶ Cook mode
                 </a>
-                {live && (
+                {(live || version) && (
                   <button className={`btn btn--small ${view === 'changes' ? 'is-on' : ''}`} aria-pressed={view === 'changes'} onClick={() => setView('changes')}>
-                    What changed
+                    {version ? "What's different" : 'What changed'}
                   </button>
                 )}
                 <button className={`btn btn--small ${view === 'card' ? 'is-on' : ''}`} aria-pressed={view === 'card'} onClick={() => setView('card')}>
@@ -186,6 +197,8 @@ function DeskView({ api, s, box, reload }: { api: AdminApi; s: Submission; box: 
                   <WhatChanged before={live} after={s.draft} />
                   <AlsoChanges reaches={reachOf(live, s.draft, box)} first={live.title} details />
                 </>
+              ) : view === 'changes' && version && s.draft ? (
+                <WhatChanged before={version.base} after={s.draft} title={`What's different from ${version.base.title}`} versionOf={version.base.title} />
               ) : view === 'card' ? (
                 <div className="admin-draft-card">
                   <DraftRecipeCard recipe={recipe} host={host} />

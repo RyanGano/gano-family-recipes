@@ -48,6 +48,14 @@ describe('validate-draft', { timeout: 60_000 }, () => {
     expect((await check({ recipe: wrong }, '--replaces', 'buttery-rolls')).out).toContain('"cinnamon-rolls", which isn\'t based on buttery-rolls')
   })
 
+  it('checks a new version of a recipe, started from the first one', async () => {
+    const { stdout } = await run(process.execPath, [new URL('./live-recipe.mjs', import.meta.url).pathname.replace(/^\/(\w:)/, '$1'), 'buttery-rolls', '--new-version'])
+    const recipe = { ...JSON.parse(stdout), slug: 'honey-rolls', title: 'Honey Rolls' }
+    expect(await check({ recipe })).toEqual({ code: 0, out: 'ok' })
+    const { baseThen: _baseThen, ...without } = recipe
+    expect((await check({ recipe: without })).out).toContain('"baseThen" is missing')
+  })
+
   it('fails a slug already in the box, unless the draft replaces that recipe', async () => {
     const clash = structuredClone(good)
     clash.recipe.slug = 'breakfast-puffs'

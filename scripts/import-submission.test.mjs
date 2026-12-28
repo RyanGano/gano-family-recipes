@@ -147,6 +147,28 @@ describe('import-submission', { timeout: 60_000 }, () => {
     expect(text(garlic, 'shape').text).toBe('Roll them tight.')
   })
 
+  it('adds a version of a recipe, without undoing an update made since it was drafted', async () => {
+    const root = sandbox()
+    const { allRecipes: before } = await load(join(root, 'src/api/recipes/index.ts'))
+    const { versionOf } = await load(join(root, 'src/api/basedOn.ts'))
+    const draft = versionOf(before.find((r) => r.slug === 'buttery-rolls'))
+    // Drafted when the shaping step still had its old words.
+    const then = draft.baseThen.steps.find((s) => s.id === 'shape')
+    const now = then.text
+    for (const r of [draft, draft.baseThen]) r.steps = r.steps.map((s) => (s.id === 'shape' ? { ...s, text: 'The old way to shape them.' } : s))
+    Object.assign(draft, { slug: 'honey-rolls', title: 'Honey Rolls' })
+    draft.steps = draft.steps.map((s) => (s.id === 'rise-1' ? { ...s, text: 'Let it rise for 2 hours.' } : s))
+    const body = { ...submission, slug: 'honey-rolls', sharedBy: 'Kristen', recipe: draft, photos: [] }
+    expect(await importInto(root, body)).toEqual({ code: 0, out: 'Added honey-rolls (honeyRolls) with 0 photos.' })
+
+    const { allRecipes } = await load(join(root, 'src/api/recipes/index.ts'))
+    const added = allRecipes.find((r) => r.slug === 'honey-rolls')
+    expect([added.basedOn, added.sharedBy, added.baseThen]).toEqual(['buttery-rolls', 'Kristen', undefined])
+    expect(added.steps.find((s) => s.id === 'shape').text).toBe(now)
+    expect(added.steps.find((s) => s.id === 'rise-1').text).toBe('Let it rise for 2 hours.')
+    expect(readFileSync(join(root, 'src/api/recipes/honey-rolls.ts'), 'utf8')).not.toContain('old way')
+  })
+
   it('changes both recipes at once: one step worked in, one made the same', async () => {
     const root = sandbox()
     const { allRecipes: before } = await load(join(root, 'src/api/recipes/index.ts'))

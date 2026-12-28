@@ -3186,6 +3186,50 @@ a.share-choice {
   margin-top: 8px;
 }
 
+/* ---------- your own version ---------- */
+.version-list {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+}
+.version-list li {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.version-list li.is-own {
+  background: var(--own);
+}
+.version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.version-row b,
+.version-row small {
+  display: block;
+}
+.version-row small {
+  color: var(--ink-soft);
+}
+.version-row--choice {
+  margin-top: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+.version-edit {
+  padding: 0 8px 12px;
+}
+
 /* ---------- update notice ---------- */
 .update-notice {
   position: fixed;

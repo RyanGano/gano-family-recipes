@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
  *   /print/<slug>[~<n>]/...    printable recipe cards for one or more recipes, n copies each
  *   /share                     "Add to the box": one recipe or a whole meal?
  *   /share/recipe              start a recipe
+ *   /share/version[/<slug>]    start your own version of a recipe in the box
  *   /share/meal                start a meal
  *   /share/meal/<id>[/<dish>]  a meal sent in: whatever step it is at, with that dish open
  *   /share/meal/<id>/<dish>/recipe  a new recipe for one of its dishes
@@ -33,6 +34,7 @@ export type Route =
   | { kind: 'print'; recipes: PrintItem[] }
   | { kind: 'share-start' }
   | { kind: 'share-recipe' }
+  | { kind: 'share-version'; base?: string }
   | { kind: 'share-meal-start' }
   | { kind: 'share-meal'; id: string; dish?: string }
   | { kind: 'share-dish'; meal: string; dish: string }
@@ -86,6 +88,7 @@ export function parseRoute(path: string): Route {
     if (!parts[1]) return { kind: 'share-start' };
     // Ids are 10 characters, so these words are never one.
     if (parts[1] === 'recipe') return { kind: 'share-recipe' };
+    if (parts[1] === 'version') return parts[2] ? { kind: 'share-version', base: parts[2] } : { kind: 'share-version' };
     if (parts[1] === 'meal') {
       if (!parts[2]) return { kind: 'share-meal-start' };
       if (parts[3] && parts[4] === 'recipe') return { kind: 'share-dish', meal: parts[2], dish: parts[3] };
@@ -126,6 +129,8 @@ export function href(route: Route): string {
       return '/share';
     case 'share-recipe':
       return '/share/recipe';
+    case 'share-version':
+      return route.base ? `/share/version/${encodeURIComponent(route.base)}` : '/share/version';
     case 'share-meal-start':
       return '/share/meal';
     case 'share-meal':

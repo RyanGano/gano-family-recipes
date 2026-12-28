@@ -48,6 +48,16 @@ if (!problems.length && meal) {
   const { validateRecipe } = await load('src/lib/validate.ts')
   const box = allRecipes.filter((r) => r.slug !== replaces)
   problems.push(...validateRecipe(recipe, box))
+  const first = allRecipes.find((r) => r.slug === recipe.basedOn)
+  if (first && !recipe.baseThen) problems.push('"baseThen" is missing. Start from scripts/live-recipe.mjs, or put back the one the draft had.')
+  else if (first) {
+    const { basedOn, variationOf } = await load('src/api/basedOn.ts')
+    try {
+      basedOn(first, variationOf(recipe.baseThen, recipe))
+    } catch (error) {
+      problems.push(error.message)
+    }
+  }
   const before = allRecipes.find((r) => r.slug === replaces)
   if (before) {
     const { reachOf, variationsOf } = await load('src/lib/share/reach.ts')

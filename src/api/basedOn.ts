@@ -80,6 +80,19 @@ export function variationOf(base: Recipe, recipe: Recipe): Variation {
 }
 
 /**
+ * A draft of a recipe based on another. `baseThen` is the first recipe as it was when the draft was
+ * written, so its old words aren't taken for this recipe's own if it changes before this goes in.
+ */
+export type Drafted = Recipe & { baseThen?: Recipe };
+
+/** The start of a new version: everything the two share, and a copy of the notes to keep or drop. */
+export function versionOf(base: Recipe): Drafted {
+  const card = Object.fromEntries(Object.entries(base).filter(([k]) => k === 'notes' || !(OWN as readonly string[]).includes(k)));
+  const { photos: _photos, ...baseThen } = structuredClone(base);
+  return { slug: '', title: '', ...card, basedOn: base.slug, baseThen } as Drafted;
+}
+
+/**
  * How a recipe based on the one being changed should read afterwards, where it has its own words.
  * Items are whole, by the ids it already has. One that matches the first recipe follows it again.
  */

@@ -44,6 +44,8 @@ The recipes live in `src/api/recipes/`, but they aren't bundled into the app: th
 
 ### A recipe based on another
 
+Anyone can add one from "Make your own version" on a recipe's card, or at `/share/version`: they pick the recipe, tap or write what's different, and the agent drafts it (`src/components/share/VersionStart.tsx`, `src/lib/share/version.ts`).
+
 Garlic Parmesan Butter Rolls is Buttery Rolls with a few changes, so its file holds only the changes: `basedOn(butteryRolls, { ... })` (`src/api/basedOn.ts`). A fix to a shared step in Buttery Rolls shows in both. Where the variation has its own words, it keeps them. Each card links to the other, and the variation's card marks what's different. When someone asks for a change to the first recipe, their review and Ryan's both show what it does to each variation: what changes there too, and what stays in its own words (`src/lib/share/reach.ts`). The sender can have the change worked into those parts as well; the agent drafts it (`alsoChange`), they check it, and both recipes are published together. A change that removes something a variation needs fails the review's checks and the tests.
 
 ## Development
