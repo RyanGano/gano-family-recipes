@@ -3161,6 +3161,24 @@ a.share-choice {
   color: var(--ink-soft);
 }
 
+/* What a change does to the recipes based on the one being changed. */
+.also-changes__keeps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.also-changes__keeps li {
+  background: var(--own);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.also-changes__keeps li + li {
+  margin-top: 8px;
+}
+.also-changes__keeps p {
+  margin: 4px 0 0;
+}
+
 /* ---------- update notice ---------- */
 .update-notice {
   position: fixed;

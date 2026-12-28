@@ -1,6 +1,6 @@
 import type { Ingredient, Recipe, Step } from '../../../api/types';
 import { recipeChanges, type Pair } from '../../../lib/share/diff';
-import { stepTags } from '../ReviewStep';
+import { stepTags } from '../stepTags';
 import { formatAmount, formatUnit } from '../../../lib/format';
 import { noteText } from '../../../lib/choices';
 
@@ -27,7 +27,7 @@ export function WhatChanged({ before, after, screens = true, title = 'What chang
       {changes.ingredients.length > 0 && (
         <Section title="Ingredients">
           {changes.ingredients.map((p) => (
-            <Row key={p.id} label={(p.after ?? p.before)?.name ?? p.id} pair={p} show={(i: Ingredient) => <span>{ingredient(i)}</span>} />
+            <Row key={p.id} label={(p.after ?? p.before)?.name ?? p.id} pair={p} show={(i: Ingredient) => <span>{ingredientLine(i)}</span>} />
           ))}
         </Section>
       )}
@@ -84,7 +84,7 @@ function Row<T>({ label, pair, show }: { label: string; pair: Pair<T>; show: (v:
   );
 }
 
-function ingredient(i: Ingredient): string {
+export function ingredientLine(i: Ingredient): string {
   const amount = i.quantity === undefined ? '' : `${formatAmount(i.quantity)}${i.maxQuantity ? `–${formatAmount(i.maxQuantity)}` : ''} `;
   const unit = i.unit ? `${formatUnit(i.unit, i.maxQuantity ?? i.quantity ?? 1)} ` : '';
   return `${amount}${unit}${i.name}${i.note ? `, ${i.note}` : ''}`;
