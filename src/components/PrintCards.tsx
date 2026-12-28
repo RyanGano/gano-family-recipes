@@ -300,6 +300,7 @@ function blocksOf(recipe: Recipe, scale: number): { node: ReactNode; keepWithNex
         node: (
           <p className="pcard__step">
             <span className="pcard__num">{recipe.steps.indexOf(step) + 1}.</span> {step.text}
+            {step.warning && <strong> Warning: {step.warning}</strong>}
           </p>
         ),
       });

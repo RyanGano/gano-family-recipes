@@ -100,7 +100,7 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
   const atNormal = (x: { when?: When }) => !(x.when?.choice === 'altitude' && x.when.option !== 'normal');
   const shown = [
     ...[...recipe.steps, ...quick].filter(atNormal).flatMap((s) => [
-      [`Step "${s.id}"`, [s.title, s.text, s.tip, ...(s.checklist ?? []).map((c) => c.text), ...(s.timers ?? []).flatMap((t) => [t.label, t.doneWhen])]] as const,
+      [`Step "${s.id}"`, [s.title, s.text, s.warning, s.tip, ...(s.checklist ?? []).map((c) => c.text), ...(s.timers ?? []).flatMap((t) => [t.label, t.doneWhen])]] as const,
     ]),
     ...recipe.ingredients.filter(atNormal).map((i) => [`Ingredient "${i.id}"`, [i.name, i.note]] as const),
     ...(recipe.notes ?? []).filter((n) => typeof n === 'string' || atNormal(n)).map((n, k) => [`Note ${k + 1}`, [typeof n === 'string' ? n : n.text]] as const),

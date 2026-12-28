@@ -58,6 +58,7 @@ export const firstSourdoughLoaf: Recipe = withHighAltitude(
         section: 'Loaf',
         title: 'Feed your starter first',
         text: 'Feed your starter 4 to 8 hours before you mix, and use it when it has about doubled and is full of bubbles.',
+        warning: 'Extra starter goes in the trash or compost, never down the sink. Wipe the starter or dough off bowls and spoons with a paper towel before you wash them, or it can clog the pipes.',
         timers: [STARTER_RISE],
         tip: 'The starter recipe makes only 75 g, and the loaf needs 100 g. For this feeding, keep 50 g of starter and feed it 50 g water and 50 g flour. That makes 150 g: enough for the loaf, with some left to keep going.',
       },
@@ -188,6 +189,7 @@ export const firstSourdoughLoaf: Recipe = withHighAltitude(
         section: 'Loaf',
         title: 'Get the starter ready',
         text: 'Feed the starter 4 to 8 hours ahead (50 g each of starter, water and flour makes enough) and use it when it has about doubled and is bubbly.',
+        warning: 'Extra starter goes in the trash or compost, never down the sink. Wipe the starter or dough off bowls and spoons with a paper towel before you wash them, or it can clog the pipes.',
         timers: [STARTER_RISE],
       },
       {

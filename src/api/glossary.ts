@@ -143,7 +143,7 @@ export const glossary: GlossaryTerm[] = [
     term: 'Discard',
     forms: ['discard', 'discarding'],
     definition:
-      'The starter you take out of the jar before each feeding, so it doesn\'t grow forever. In the first two weeks it goes in the trash or compost.',
+      'The starter you take out of the jar before each feeding, so it doesn\'t grow forever. In the first two weeks it goes in the trash or compost. It never goes down the sink, where it clogs the pipes.',
   },
   {
     term: 'Hooch',

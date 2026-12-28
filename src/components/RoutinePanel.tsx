@@ -164,7 +164,7 @@ export function RoutinePanel({
 
       <details className="routine__over">
         <summary>Mold, or starting again?</summary>
-        <p className="cook-text">Fuzzy mold, or pink or orange streaks, mean throwing out the whole starter. Wash the jar and start over from day 1.</p>
+        <p className="cook-text">Fuzzy mold, or pink or orange streaks, mean throwing out the whole starter. Scrape it into the trash, never the sink. Wipe the jar out with a paper towel, then wash it and start over from day 1.</p>
         <button
           className="btn btn--ghost"
           onClick={() => {

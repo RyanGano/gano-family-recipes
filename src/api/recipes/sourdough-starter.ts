@@ -2,6 +2,9 @@ import type { Recipe } from '../types';
 
 const DAY_1 = { choice: 'day', option: 'first' };
 const FEED = { choice: 'day', option: 'feed' };
+const SINK_DISCARD =
+  'Never put starter down the sink or garbage disposal, not even a little with the water running. It is flour paste: it sticks to the pipes, hardens and clogs them. Trash or compost only.';
+const SINK_WASH = 'Do not rinse starter off in the sink. Every bit you can scrape or wipe off goes in the trash first, or it can clog the pipes.';
 const FLOUR = 'Unbleached bread flour (one 5 lb bag covers the starter and the loaf)';
 const RISE_CHECK = {
   label: 'Rise check',
@@ -113,11 +116,20 @@ export const sourdoughStarter: Recipe = {
       when: DAY_1,
     },
     {
+      id: 'clean-up-1',
+      section: 'Starter',
+      title: 'Wipe everything clean before it goes in the sink',
+      text: 'Scrape what is stuck to the spoon into the trash, then wipe with a paper towel until no paste is left. Put the paper towel in the trash too. Only then wash up with dish soap and plenty of cool water.',
+      warning: SINK_WASH,
+      tip: 'Do this right away: starter dries as hard as glue. If it has dried on, wet it to soften it, then scrape and wipe it into the trash.',
+      when: DAY_1,
+    },
+    {
       id: 'look',
       section: 'Starter',
       title: 'Look for bubbles and rise',
       text: 'Before you feed it, look for bubbles, and see whether it rose above the rubber band (or left a line on the glass where it rose and fell).',
-      tip: 'A burst of bubbles on day 2 or 3, then a few quiet days, is normal: bacteria cause that first burst, and the yeast takes longer. Keep feeding. Gray liquid on top is hooch: pour it off. Fuzzy mold or pink or orange streaks mean throwing the whole starter out.',
+      tip: 'A burst of bubbles on day 2 or 3, then a few quiet days, is normal: bacteria cause that first burst, and the yeast takes longer. Keep feeding. Gray liquid on top is hooch: pour it off. Fuzzy mold or pink or orange streaks mean throwing the whole starter out, in the trash.',
       when: FEED,
     },
     {
@@ -131,10 +143,11 @@ export const sourdoughStarter: Recipe = {
     {
       id: 'discard',
       section: 'Starter',
-      title: 'Keep a little, discard the rest',
-      text: 'Stir the starter. Set a small bowl on the scale, tare it, and spoon in the starter you keep. Throw out what is left in the jar (that is the discard), give the jar a quick scrape, and spoon the starter you kept back in.',
+      title: 'Keep a little, put the rest in the trash',
+      text: 'Stir the starter. Set a small bowl on the scale, tare it, and spoon in the starter you keep. Scrape what is left in the jar (that is the discard) into the trash or compost, and spoon the starter you kept back in.',
       uses: [{ ref: 'keep' }],
-      tip: 'You do not need to wash the jar every day. Put the discard in the trash or compost, not down the sink, where it can clog the drain.',
+      warning: SINK_DISCARD,
+      tip: 'You do not need to wash the jar every day.',
       when: FEED,
     },
     {
@@ -162,13 +175,23 @@ export const sourdoughStarter: Recipe = {
       tip: 'The timer is optional: start it to see how fast it rises. Once it doubles within 4 to 8 hours, three days in a row, it is ready to bake with.',
       when: FEED,
     },
+    {
+      id: 'clean-up',
+      section: 'Starter',
+      title: 'Wipe everything clean before it goes in the sink',
+      text: 'Scrape what is stuck to the spoon and small bowl into the trash, then wipe with a paper towel until no paste is left. Put the paper towel in the trash too. Only then wash up with dish soap and plenty of cool water.',
+      warning: SINK_WASH,
+      tip: 'Do this right away: starter dries as hard as glue. If it has dried on, wet it to soften it, then scrape and wipe it into the trash.',
+      when: FEED,
+    },
   ],
   quickSteps: [
     {
       id: 'quick-start',
       section: 'Starter',
       title: 'Start the starter',
-      text: 'Tare a clean jar on the scale, add the flour and room-temperature water, and stir to a thick paste with no dry flour. Scrape down, cover loosely (never sealed), mark the level with a rubber band, and leave it at 70–75°F until tomorrow.',
+      text: 'Tare a clean jar on the scale, add the flour and room-temperature water, and stir to a thick paste with no dry flour. Scrape down, cover loosely (never sealed), mark the level with a rubber band, and leave it at 70–75°F until tomorrow. Wipe the spoon clean with a paper towel before washing it.',
+      warning: SINK_WASH,
       uses: [{ ref: 'flour-1' }, { ref: 'water-1' }],
       when: DAY_1,
     },
@@ -176,13 +199,15 @@ export const sourdoughStarter: Recipe = {
       id: 'quick-feed',
       section: 'Starter',
       title: 'Feed it',
-      text: 'Check for bubbles, rise and smell: tangy, yeasty or fruity is good, a stink in the first few days is normal, and sharp like vinegar or nail polish remover means it is hungry. Keep the starter shown and discard the rest, then stir in the water and flour until smooth. Scrape down, cover loosely, move the rubber band to the new level, and leave it at room temperature until tomorrow.',
+      text: 'Check for bubbles, rise and smell: tangy, yeasty or fruity is good, a stink in the first few days is normal, and sharp like vinegar or nail polish remover means it is hungry. Keep the starter shown and scrape the rest into the trash or compost, then stir in the water and flour until smooth. Scrape down, cover loosely, move the rubber band to the new level, and leave it at room temperature until tomorrow. Wipe the spoon and bowl clean with a paper towel before washing them.',
+      warning: SINK_DISCARD,
       uses: [{ ref: 'keep' }, { ref: 'water' }, { ref: 'flour' }],
       timers: [RISE_CHECK],
       when: FEED,
     },
   ],
   notes: [
+    'Never put starter down the sink, and never rinse a jar, bowl or spoon that still has starter on it. Scrape and wipe it into the trash first, then wash. Starter hardens in the pipes and clogs them.',
     'Most starters are ready in 7 to 14 days, and some take three weeks or more. Go by how it acts, not by the calendar.',
     'The float test (dropping a spoonful in water) is not reliable on its own. Go by the rise.',
     'Keeping it on the counter: feed it every day. In a very warm kitchen, if it rises and falls within a few hours or smells like nail polish, feed it twice a day.',

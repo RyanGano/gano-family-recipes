@@ -984,6 +984,23 @@ button {
   white-space: normal;
 }
 
+.step-warning {
+  display: block;
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: rgba(184, 67, 47, 0.12);
+  border: 2px solid var(--tomato-dark);
+  border-radius: 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.step-warning__label {
+  display: block;
+  color: var(--tomato-dark);
+  text-transform: uppercase;
+}
+
 .tip {
   margin-top: 16px;
   padding: 10px 12px;

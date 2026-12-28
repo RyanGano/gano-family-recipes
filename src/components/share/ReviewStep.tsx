@@ -20,6 +20,7 @@ export function stepTags(step: Step): string[] {
   if (step.checklist?.length) tags.push('✓ checklist');
   if (step.whileWaiting) tags.push('while you wait');
   if (step.nightBefore) tags.push('night before');
+  if (step.warning) tags.push('warning');
   if (step.tip) tags.push('tip');
   return tags;
 }

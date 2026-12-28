@@ -48,6 +48,7 @@ export function screenSpeech(recipe: Recipe, screens: CookStep[], index: number,
   parts.push(`${step.title}.`);
   if (step.nightBefore) parts.push(step.nightBefore === 'required' ? 'Do this the night before.' : 'Best done the night before.');
   if (step.uses?.length) parts.push(`You'll need ${step.uses.map((u) => lineText(scaleUse(owner, u, amount))).join(', ')}.`);
+  if (step.warning) parts.push(`Warning: ${step.warning}`);
   parts.push(step.text);
   if (step.picture) parts.push(`The picture shows: ${step.picture.alt}`);
   if (step.checklist?.length) {

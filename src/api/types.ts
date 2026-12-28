@@ -354,6 +354,11 @@ export interface Step {
   picture?: StepPicture;
   /** Oven / stove temperature callout. */
   temperature?: { degrees: number; unit: 'F' | 'C'; label?: string };
+  /**
+   * Something that does real damage if missed ("never down the sink"). Shown in a red box
+   * above the step's text in cook mode, and on the card and printed cards. Keep it rare.
+   */
+  warning?: string;
   /** Helpful hint shown under the step. */
   tip?: string;
   /** Do this step while an earlier timer runs (shown as a badge). */

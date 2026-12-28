@@ -17,6 +17,7 @@ import { useHandsFree, useHandsFreeSetting } from '../lib/handsFree';
 import { isVoiceProblem, VoiceHelp } from './VoiceHelp';
 import { Amount } from './Amount';
 import { GlossaryText } from './GlossaryText';
+import { StepWarning } from './StepWarning';
 import { SubstituteButton } from './SubstituteButton';
 import { ScalePicker } from './ScalePicker';
 import { ChoicePicker } from './ChoicePicker';
@@ -617,6 +618,8 @@ function StepScreen({
           })}
         </ul>
       ) : null}
+
+      {step.warning && <StepWarning text={step.warning} />}
 
       <p className="cook-text">
         <GlossaryText key={key} text={step.text} />
