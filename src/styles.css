@@ -3979,6 +3979,91 @@ a.share-choice {
   }
 }
 
+/* "What do you see?" on a step: big answers to tap, then what the answer means. */
+.step-check {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.step-check__question {
+  margin: 0;
+  font-weight: 700;
+}
+.step-check__options {
+  scroll-margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.step-check__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 2px solid var(--ink-soft);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--ink);
+  font-size: 0.9em;
+  font-weight: 600;
+  text-align: left;
+}
+.step-check__option.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.step-check__emoji {
+  font-size: 1.3em;
+}
+.advice {
+  padding: 12px 14px;
+  background: var(--hint-bg);
+  border-left: 6px solid var(--sage-ink);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 0.9em;
+}
+.advice--fix {
+  background: var(--own);
+  border-left-color: var(--brass);
+}
+.advice--stop {
+  background: var(--error-bg);
+  border-left-color: var(--tomato-dark);
+}
+.advice p {
+  margin: 0 0 8px;
+}
+.advice .advice__label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85em;
+}
+.advice .advice__title {
+  font-size: 1.25em;
+  font-weight: 700;
+}
+.advice .advice__next {
+  margin: 0;
+  font-weight: 700;
+}
+.advice ol {
+  margin: 4px 0 0;
+  padding-left: 1.4em;
+}
+.advice li {
+  margin-bottom: 6px;
+}
+.routine__log {
+  display: grid;
+  gap: 10px;
+}
+.routine__expect {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+}
+
 /* A recipe that runs over days (a sourdough starter): the day count, its log and reminders. */
 .routine {
   display: grid;

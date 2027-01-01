@@ -1,6 +1,6 @@
-import type { Routine } from '../api/types';
+import type { Advice, CheckOption, DayRange, Routine } from '../api/types';
 import type { Reminder } from './reminders';
-import { useStored } from './storage';
+import { readStored, useStored, writeStored } from './storage';
 
 /**
  * The cook's own record of a recipe that runs over days (`Recipe.routine`): when day 1 was, each
@@ -39,6 +39,21 @@ export function parseRoutineLog(raw: unknown): RoutineLog | null | undefined {
 }
 
 export const useRoutineLog = (slug: string) => useStored<RoutineLog | null>(`routine.${slug}`, parseRoutineLog, null);
+
+/** The log as stored right now, for a screen that only looks at it. */
+export const readRoutineLog = (slug: string) => readStored<RoutineLog | null>(`routine.${slug}`, parseRoutineLog, null);
+/** Forgets the log. Only where no `useRoutineLog` is on screen: it wouldn't notice. */
+export const clearRoutineLog = (slug: string) => writeStored(`routine.${slug}`, null);
+
+/** The entry for a day. */
+export const forDay = <T extends DayRange>(entries: T[] | undefined, day: number): T | undefined =>
+  entries?.find((e) => day >= e.from && (e.to === undefined || day <= e.to));
+
+/** The day that advice goes by: none before day 1 is logged, or once it's ready and age stops mattering. */
+export const adviceDay = (log: RoutineLog | null, now: Date): number | undefined => (log && !log.ready ? dayNumber(log, now) : undefined);
+
+/** What an answer to a step's check means on this day. */
+export const adviceFor = (option: CheckOption, day: number | undefined): Advice => (day === undefined ? undefined : forDay(option.byDay, day)) ?? option.advice;
 
 const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 

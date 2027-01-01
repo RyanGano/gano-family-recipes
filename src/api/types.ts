@@ -118,12 +118,54 @@ export interface Routine {
   readyFrom: number;
   /** By this day most are ready; past it, cook mode says to keep going. */
   usualDays: number;
+  /** What to expect on each day until it's ready, so a new cook knows what's normal. The first entry that covers the day is shown. */
+  expect?: (DayRange & { title: string; text: string })[];
   /** What ready looks like, shown with the "is it ready?" check. */
   readySigns: string[];
   /** The question asked at each daily task about how it did since the last one. */
   progress: { question: string; options: { id: string; label: string; emoji?: string }[]; good: string };
   /** Slug of the recipe to make once it's ready. */
   then?: string;
+}
+
+/** Days of a routine, counting day 1 as 1. Without `to`, every day from `from` on. */
+export interface DayRange {
+  from: number;
+  to?: number;
+}
+
+/**
+ * "What do you see?" on a step (`Step.check`): the cook taps what matches, and cook mode says
+ * what it means and what to do next.
+ */
+export interface StepCheck {
+  question: string;
+  options: CheckOption[];
+  /** The answer is also the day's `Routine.progress`, so the finish screen doesn't ask again. Offer every progress option, with the same ids. */
+  logsProgress?: boolean;
+}
+
+export interface CheckOption {
+  id: string;
+  label: string;
+  emoji?: string;
+  /** What to do. With `byDay`, this is for when the day isn't known or the routine is past "ready". */
+  advice: Advice;
+  /** What to do on certain days of the routine, where the same sign means something else. The first match wins. */
+  byDay?: (DayRange & Advice)[];
+}
+
+export interface Advice {
+  /**
+   * good: a healthy sign. okay: normal, carry on. fix: carry on, with a change.
+   * stop: it can't be saved; Next is blocked and cook mode offers to start over.
+   */
+  tone: 'good' | 'okay' | 'fix' | 'stop';
+  /** The verdict in a few words, e.g. "It's hungry". */
+  title: string;
+  text: string;
+  /** What to do next, in order. */
+  todo?: string[];
 }
 
 /** A note on the recipe, or one shown only when a choice is set to an option. */
@@ -355,6 +397,8 @@ export interface Step {
    */
   checklist?: { text?: string; use?: IngredientUse }[];
   timers?: Timer[];
+  /** Asks the cook what they see or smell and gives the next step for that answer. Shown under the step's text. */
+  check?: StepCheck;
   /** A drawing that shows what words can't, such as where to cut. Shown under the step's text. */
   picture?: StepPicture;
   /** Oven / stove temperature callout. */

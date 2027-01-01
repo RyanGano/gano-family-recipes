@@ -5,6 +5,7 @@ import { calendarFile, clearReminders, downloadCalendar, reminderState, setRemin
 import {
   dayNumber,
   doneToday,
+  forDay,
   formatTimeOfDay,
   goodStreak,
   READY_STREAK,
@@ -29,6 +30,7 @@ export function RoutinePanel({
   setPicks,
   compact,
   onDone,
+  progress,
 }: {
   recipe: Recipe;
   picks: Picks;
@@ -36,8 +38,11 @@ export function RoutinePanel({
   compact?: boolean;
   /** Called once today's task is logged, so cook mode can clear its check marks for tomorrow. */
   onDone?: () => void;
+  /** Today's progress, when a step's check already asked. */
+  progress?: string;
 }) {
   const routine = recipe.routine!;
+  const [changing, setChanging] = useState(false);
   const [log, setLog] = useRoutineLog(recipe.slug);
   const now = new Date();
   const pick = (option: string) => setPicks({ ...picks, [routine.choice]: option });
@@ -103,10 +108,12 @@ export function RoutinePanel({
               ? `Today's ${routine.task} is done.${log.remind ? ` Next reminder at ${formatTimeOfDay(log.remind.time)}.` : ''}`
               : `Today's ${routine.task} is next.`}
         </span>
+        {!log.ready && !today && <Expect routine={routine} day={day} />}
       </div>
     );
   }
 
+  const told = changing ? undefined : routine.progress.options.find((o) => o.id === progress);
   const markDone = (progress: string) => {
     const next = { ...log, done: [...log.done, { at: new Date().toISOString(), progress }] };
     void refresh(next);
@@ -118,7 +125,20 @@ export function RoutinePanel({
       <p className="cook-section">{log.ready ? 'Ready' : `Day ${day}`}</p>
       <h1 className="cook-title">{today ? `Day ${day} is done` : `Log today's ${routine.task}`}</h1>
 
-      {!today && (
+      {!today && told && (
+        <div className="routine__log">
+          <p className="cook-text">
+            Since the last {routine.task}, you said it rose: <strong>{told.label.toLowerCase()}</strong>.
+          </p>
+          <button className="btn btn--primary btn--big" onClick={() => markDone(told.id)}>
+            ✓ Day {day} is done
+          </button>
+          <button className="btn btn--ghost" onClick={() => setChanging(true)}>
+            Change how much it rose
+          </button>
+        </div>
+      )}
+      {!today && !told && (
         <div className="routine__log">
           <p className="cook-text">{routine.progress.question}</p>
           <div className="choice__options" role="group" aria-label={routine.progress.question}>
@@ -131,6 +151,8 @@ export function RoutinePanel({
           <p className="cook-hint">Tap one once you've fed it. That marks today done.</p>
         </div>
       )}
+
+      {today && !log.ready && <Expect routine={routine} day={day + 1} tomorrow />}
 
       <History log={log} routine={routine} />
 
@@ -178,6 +200,20 @@ export function RoutinePanel({
         </button>
       </details>
     </section>
+  );
+}
+
+/** What's normal on this day, so a quiet or smelly jar doesn't look like a failure. */
+function Expect({ routine, day, tomorrow }: { routine: Routine; day: number; tomorrow?: boolean }) {
+  const e = forDay(routine.expect, day);
+  if (!e) return null;
+  return (
+    <p className="routine__expect">
+      <strong>
+        {tomorrow ? 'What to expect tomorrow' : 'What to expect today'}: {e.title}.
+      </strong>{' '}
+      {e.text}
+    </p>
   );
 }
 
