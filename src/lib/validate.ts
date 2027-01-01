@@ -74,6 +74,15 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
         }
       });
       if (s.picture && !(s.picture.src.trim() && s.picture.alt.trim())) say(`${kind} "${s.id}" has a picture without a file or a description.`);
+      if (s.check) {
+        if (s.check.options.length < 2) say(`${kind} "${s.id}" has a check with fewer than two answers.`);
+        for (const id of duplicates(s.check.options.map((o) => o.id))) say(`${kind} "${s.id}" has two answers with the id "${id}".`);
+        if (s.check.logsProgress) {
+          const missing = recipe.routine?.progress.options.filter((o) => !s.check!.options.some((x) => x.id === o.id));
+          if (!missing) say(`${kind} "${s.id}" logs progress, but the recipe has no routine.`);
+          for (const o of missing ?? []) say(`${kind} "${s.id}" logs progress but doesn't offer "${o.id}".`);
+        }
+      }
       for (const t of s.timers ?? []) {
         if (!(t.seconds > 0)) say(`${kind} "${s.id}" has a timer "${t.label}" that isn't longer than zero.`);
         if (t.maxSeconds !== undefined && !(t.maxSeconds > t.seconds)) say(`${kind} "${s.id}" timer "${t.label}" ends before it starts.`);
@@ -100,7 +109,7 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
   const atNormal = (x: { when?: When }) => !(x.when?.choice === 'altitude' && x.when.option !== 'normal');
   const shown = [
     ...[...recipe.steps, ...quick].filter(atNormal).flatMap((s) => [
-      [`Step "${s.id}"`, [s.title, s.text, s.warning, s.tip, ...(s.checklist ?? []).map((c) => c.text), ...(s.timers ?? []).flatMap((t) => [t.label, t.doneWhen])]] as const,
+      [`Step "${s.id}"`, [s.title, s.text, s.warning, s.tip, ...(s.checklist ?? []).map((c) => c.text), ...checkTexts(s), ...(s.timers ?? []).flatMap((t) => [t.label, t.doneWhen])]] as const,
     ]),
     ...recipe.ingredients.filter(atNormal).map((i) => [`Ingredient "${i.id}"`, [i.name, i.note]] as const),
     ...(recipe.notes ?? []).filter((n) => typeof n === 'string' || atNormal(n)).map((n, k) => [`Note ${k + 1}`, [typeof n === 'string' ? n : n.text]] as const),
@@ -153,6 +162,11 @@ export function validateRecipe(recipe: Recipe, box: Recipe[]): string[] {
   if (box.some((r) => r !== recipe && r.slug === recipe.slug)) say(`Another recipe in the box already uses the slug "${recipe.slug}".`);
 
   return problems;
+}
+
+function checkTexts(s: Step): string[] {
+  if (!s.check) return [];
+  return [s.check.question, ...s.check.options.flatMap((o) => [o.label, ...[o.advice, ...(o.byDay ?? [])].flatMap((a) => [a.title, a.text, ...(a.todo ?? [])])])];
 }
 
 function duplicates(ids: string[]): string[] {

@@ -1,4 +1,4 @@
-import type { Recipe } from '../api/types';
+import type { Advice, Recipe } from '../api/types';
 import type { CookStep } from './cookSteps';
 import { formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse, timerChimes, type ScaledLine } from './format';
 
@@ -58,6 +58,7 @@ export function screenSpeech(recipe: Recipe, screens: CookStep[], index: number,
         .join(', then ')}.`,
     );
   }
+  if (step.check) parts.push(`${step.check.question} Tap the one that matches: ${step.check.options.map((o) => o.label).join('; ')}.`);
   for (const t of step.timers ?? []) {
     parts.push(`Say start timer for a ${formatTimerLength(t)} timer.`);
     if (t.checkEverySeconds) parts.push(timerChimes(t) ?? '');
@@ -65,6 +66,9 @@ export function screenSpeech(recipe: Recipe, screens: CookStep[], index: number,
   if (step.tip) parts.push(`Tip: ${step.tip}`);
   return forSpeech(parts.join(' '));
 }
+
+/** What an answer to a step's check says aloud. */
+export const adviceSpeech = (a: Advice): string => forSpeech([`${a.title}.`, a.text, ...(a.todo?.length ? [`What to do: ${a.todo.join(' Then: ')}`] : [])].join(' '));
 
 /** Every ingredient line for the gather screen, including those of folded-in recipes. */
 function gatherLines(recipe: Recipe, screens: CookStep[], scale: number): string[] {

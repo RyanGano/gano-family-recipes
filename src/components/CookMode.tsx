@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent } from 'react';
-import type { Recipe, Step } from '../api/types';
+import type { Advice, Recipe, Step } from '../api/types';
 import type { CookStep } from '../lib/cookSteps';
 import { findIngredient, formatTimerLength, nightBeforeNotice, scaleIngredient, scaleUse, timerChimes } from '../lib/format';
 import { toggle, useChecked, useCookLevel, useLastStep, useScale, useTextSize, type CookLevel } from '../lib/prefs';
 import { go, href } from '../lib/route';
 import { playBlip } from '../lib/sound';
-import { ingredientsSpeech, screenSpeech } from '../lib/speech';
+import { adviceSpeech, ingredientsSpeech, screenSpeech } from '../lib/speech';
 import { CookPhotoShare } from './CookPhotoShare';
 import { GoesWith } from './GoesWith';
 import { parseBoolean, useStored } from '../lib/storage';
@@ -17,7 +17,11 @@ import { useHandsFree, useHandsFreeSetting } from '../lib/handsFree';
 import { isVoiceProblem, VoiceHelp } from './VoiceHelp';
 import { Amount } from './Amount';
 import { GlossaryText } from './GlossaryText';
+import { StepCheckPanel } from './StepCheckPanel';
 import { StepWarning } from './StepWarning';
+import { clearReminders } from '../lib/reminders';
+import { adviceDay, adviceFor, clearRoutineLog, readRoutineLog } from '../lib/routine';
+import { chosenOption, withAnswer } from '../lib/stepCheck';
 import { SubstituteButton } from './SubstituteButton';
 import { ScalePicker } from './ScalePicker';
 import { ChoicePicker } from './ChoicePicker';
@@ -106,7 +110,6 @@ function CookView({
     (n: number) => go(host.cook(Math.min(Math.max(n, 0), last)), { replace: true }),
     [host, last],
   );
-  const next = useCallback(() => goTo(index + 1), [goTo, index]);
   const back = useCallback(() => goTo(index - 1), [goTo, index]);
 
   // Remember where we are so the recipe card can offer "pick up at step N".
@@ -118,6 +121,27 @@ function CookView({
     setToast(msg);
     window.setTimeout(() => setToast((t) => (t === msg ? '' : t)), 2200);
   }, []);
+
+  // A step's check ("what do you see?"): answers count for the day they were given.
+  const day = recipe.routine && !host.draft ? adviceDay(readRoutineLog(recipe.slug), new Date()) : undefined;
+  const answer = screen?.step.check && chosenOption(screen.step.check, checked, screen.key, day);
+  const stopped = !!answer && adviceFor(answer, day).tone === 'stop';
+  const next = useCallback(() => {
+    if (stopped) flash('Don’t feed this one. Start over, or change your answer.');
+    else goTo(index + 1);
+  }, [stopped, flash, goTo, index]);
+  const progressStep = recipe.steps.find((s) => s.check?.logsProgress);
+  const progress = progressStep && chosenOption(progressStep.check!, checked, progressStep.id, day)?.id;
+
+  const startRoutineOver = () => {
+    const routine = recipe.routine;
+    if (!routine || !window.confirm('Start over from day 1? This clears your day count and log.')) return;
+    void clearReminders(recipe.slug).catch(() => undefined);
+    clearRoutineLog(recipe.slug);
+    setChecked([]);
+    setPicks({ ...picks, [routine.choice]: routine.first });
+    goTo(0);
+  };
 
   const say = useCallback(
     (text: string) => speak(text, { onStart: () => setSpeaking(true), onEnd: () => setSpeaking(false) }),
@@ -340,6 +364,9 @@ function CookView({
               checked={checked}
               setChecked={setChecked}
               onStartTimer={startStepTimer}
+              day={day}
+              onAnswer={(advice) => readAloud && say(adviceSpeech(advice))}
+              onStartOver={recipe.routine && !host.draft ? startRoutineOver : undefined}
             />
           )}
           {index > total && (
@@ -348,6 +375,7 @@ function CookView({
               draft={host.draft}
               picks={picks}
               setPicks={setPicks}
+              progress={progress}
               onDayDone={() => setChecked([])}
               onRestart={() => {
                 setChecked([]);
@@ -367,7 +395,7 @@ function CookView({
         {index <= total ? (
           <button className="btn btn--primary cook-nav__next" onClick={next}>
             <span>{nextLabel} ›</span>
-            {nextStep && index > 0 && <small>{nextStep.title}</small>}
+            {nextStep && index > 0 && <small>{stopped ? 'Not with this one' : nextStep.title}</small>}
           </button>
         ) : (
           <a className="btn btn--primary cook-nav__next" href={href(host.card)}>
@@ -567,6 +595,9 @@ function StepScreen({
   checked,
   setChecked,
   onStartTimer,
+  day,
+  onAnswer,
+  onStartOver,
 }: {
   /** The recipe being cooked; timers belong to it even on folded-in steps. */
   recipeSlug: string;
@@ -574,6 +605,10 @@ function StepScreen({
   index: number;
   scale: number;
   onStartTimer: () => void;
+  /** Day of the recipe's routine, for a check whose answers depend on it. */
+  day: number | undefined;
+  onAnswer: (advice: Advice) => void;
+  onStartOver?: () => void;
 } & CheckProps) {
   const { timers } = useTimers();
   const { step, owner: recipe, key, num, part } = screen;
@@ -644,6 +679,19 @@ function StepScreen({
         </ol>
       ) : null}
 
+      {step.check && (
+        <StepCheckPanel
+          check={step.check}
+          chosen={chosenOption(step.check, checked, key, day)}
+          day={day}
+          onChoose={(option) => {
+            setChecked(withAnswer(checked, key, day, option?.id));
+            if (option) onAnswer(adviceFor(option, day));
+          }}
+          onStartOver={onStartOver}
+        />
+      )}
+
       {step.timers?.map((t) => {
         const active = timers.find((a) => a.recipeSlug === recipeSlug && a.step === index && a.label === t.label);
         return (
@@ -679,6 +727,7 @@ function FinishScreen({
   onRestart,
   picks,
   setPicks,
+  progress,
   onDayDone,
 }: {
   recipe: Recipe;
@@ -686,12 +735,13 @@ function FinishScreen({
   onRestart: () => void;
   picks: Picks;
   setPicks: (p: Picks) => void;
+  progress?: string;
   onDayDone: () => void;
 }) {
   if (recipe.routine && !draft) {
     return (
       <div className="finish">
-        <RoutinePanel recipe={recipe} picks={picks} setPicks={setPicks} onDone={onDayDone} />
+        <RoutinePanel recipe={recipe} picks={picks} setPicks={setPicks} onDone={onDayDone} progress={progress} />
         {recipe.notes?.length ? (
           <>
             <h2 className="cook-sub">Good to know</h2>
